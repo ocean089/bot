@@ -10,7 +10,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--night);color:#fff8ed;font:1rem/1.55 system-ui,sans-serif}
 main{width:min(1080px,calc(100% - 32px));margin:auto;padding:36px 0}
-header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px;flex-wrap:wrap}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
 h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:.08em}
 header p,.hint{color:var(--muted)}.brand{color:var(--gold)}
 button,input{font:inherit}button{cursor:pointer;background:#272d52;border:1px solid var(--line);border-radius:12px;color:inherit;padding:9px 15px}
@@ -18,11 +19,35 @@ button:hover{background:#353d6b}button[aria-pressed=true],button.primary{backgro
 :focus-visible{outline:3px solid var(--mint);outline-offset:4px}
 .layout{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
 .sky,.desk{border:1px solid var(--line);border-radius:24px;overflow:hidden}
-.sky{position:relative;min-height:445px;background:radial-gradient(ellipse at 55% 100%,#55447c,transparent 70%),linear-gradient(#131631,#2c315f);padding:22px}
+.sky{position:relative;min-height:445px;background:var(--scene,radial-gradient(ellipse at 55% 100%,#55447c,transparent 70%),linear-gradient(#131631,#2c315f));padding:22px}
+.sky[data-scene="deliver"]{--scene:linear-gradient(#090d32,#444b94)}
+.sky[data-scene="deliver"] .hill{bottom:-32%;background:#242d57}
+.sky[data-scene="deliver"] .house{display:none}
+.sky[data-scene="forest"]{--scene:linear-gradient(#16294f,#1e6655)}
+.sky[data-scene="beach"]{--scene:linear-gradient(#13658b 5%,#74c9e9 57%,#119da6 58%,#086d82 77%,#dca56c 78%)}
+.sky[data-scene="field"]{--scene:linear-gradient(#2b75a8 12%,#93d6f6 57%,#41985d 58%,#246549 78%,#9a4743 79%)}
+.sky[data-scene="forest"] .hill{background:#194435}
+.sky[data-scene="forest"] .hill.second{background:#102d29}
+.sky:is([data-scene="beach"],[data-scene="field"]) :is(.hill,.house){display:none}
+.sky:is([data-scene="beach"],[data-scene="field"]) .star{color:#203a62}
+.sky:is([data-scene="beach"],[data-scene="field"]) .star.lit{color:#fff0a9;text-shadow:0 1px 4px #49331b,0 0 16px #fff0a9}
+.sky-head span,.sky-head strong{background:#121831e8;padding:4px 10px;border-radius:10px}
+.landmarks{position:absolute;bottom:16%;width:100%;left:0;text-align:center;font-size:clamp(2rem,7vw,4.3rem);letter-spacing:.3em;white-space:nowrap}
+.hero{position:absolute;bottom:5%;left:7%;padding:4px 10px;border-radius:14px;background:#151a32e8;color:white;text-align:center;font-weight:700}
+.hero span{display:block;font-size:clamp(1.8rem,6vw,3rem);line-height:1.1}
+.picker{width:min(540px,100%);margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,5vw,34px)}
+.picker p{color:var(--muted);margin:8px 0 18px}
+.heroes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.heroes button{padding:12px 4px}
+.heroes span{display:block;font-size:2rem}
 .sky-head{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
 .sky-head strong{color:var(--gold)}
 .moon{position:absolute;right:13%;top:19%;width:80px;aspect-ratio:1;border-radius:50%;background:#ffdda4;box-shadow:0 0 50px #ffd99566}
 .moon:after{content:"";position:absolute;inset:23% 23% auto auto;width:18%;aspect-ratio:1;border-radius:50%;background:#ecc08c;box-shadow:-25px 24px 0 -3px #ecc08c}
+.sky:is([data-scene="beach"],[data-scene="field"]) .moon{background:#ffe690;box-shadow:0 0 46px #ffef9eaa}
+.sky:is([data-scene="beach"],[data-scene="field"]) .moon:after{display:none}
+.sky.arrival{animation:arrival .35s ease-out}
+@keyframes arrival{from{opacity:.45}to{opacity:1}}
 .stars{position:absolute;inset:13% 5% 21%}
 .star{position:absolute;transform:translate(-50%,-50%);color:#aab3dc;font-size:1.8rem;line-height:1}
 .star.lit{color:var(--gold);text-shadow:0 0 18px #ffd982;animation:glow .45s ease-out}
@@ -51,15 +76,28 @@ input[aria-invalid=true]{border-color:#ffacbc}
 .footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;flex-wrap:wrap}
 [hidden]{display:none!important}
 @media(max-width:720px){main{padding:22px 0}header{margin-bottom:14px}.layout{grid-template-columns:1fr}.sky{min-height:225px}.moon{width:51px;top:27%}.house{transform:scale(.68);transform-origin:bottom}.desk{padding:16px}.star{font-size:1.35rem}}
-@media(prefers-reduced-motion:reduce){.star.lit{animation:none}}
+@media(prefers-reduced-motion:reduce){.star.lit,.sky.arrival{animation:none}}
 </style>
 </head>
 <body>
 <main>
   <header>
     <div><h1><span class="brand" aria-hidden="true">✦</span> 星光郵局</h1><p>打對郵件上的字，把星星送回夜空。</p></div>
+    <div class="controls">
+      <button id="sound" type="button" aria-pressed="true">音效</button>
+      <button id="change-hero" type="button" hidden>換主角</button>
+    </div>
   </header>
-  <div class="layout">
+  <section id="picker" class="picker" aria-labelledby="pick-title">
+    <h2 id="pick-title">選一位星光郵差</h2>
+    <p>昨晚的大風吹落了星星。選好主角，就一起出發吧！</p>
+    <div class="heroes">
+      <button type="button" data-hero="0"><span aria-hidden="true">🐱</span>小貓</button>
+      <button type="button" data-hero="1"><span aria-hidden="true">🐰</span>小兔</button>
+      <button type="button" data-hero="2"><span aria-hidden="true">🦊</span>小狐</button>
+    </div>
+  </section>
+  <div class="layout" id="game" hidden>
     <section class="sky" aria-labelledby="sky-title">
       <div class="sky-head"><span id="sky-title">今晚的星空</span><strong id="score"></strong></div>
       <div class="moon" aria-hidden="true"></div>
@@ -67,13 +105,15 @@ input[aria-invalid=true]{border-color:#ffacbc}
       <span id="bird" class="bird" aria-hidden="true" hidden>🐦</span>
       <div class="hill" aria-hidden="true"></div><div class="hill second" aria-hidden="true"></div>
       <div class="house" aria-hidden="true"></div>
+      <div id="landmarks" class="landmarks" aria-hidden="true"></div>
+      <div class="hero"><span id="hero-icon" aria-hidden="true"></span><strong id="hero-name"></strong></div>
     </section>
     <section class="desk" aria-label="打字練習">
       <div class="languages" role="group" aria-label="選擇練習語言">
         <button type="button" data-language="zh">繁體中文</button>
         <button type="button" data-language="en">英文</button>
       </div>
-      <div class="levels" role="group" aria-label="選擇關卡">
+      <div id="english-levels" class="levels" role="group" aria-label="選擇英文關卡">
         <button type="button" data-level="0">找星星</button>
         <button type="button" data-level="1">送星星</button>
         <button type="button" data-level="2">點亮星路</button>
@@ -101,11 +141,12 @@ input[aria-invalid=true]{border-color:#ffacbc}
 <script>
 const practice = {
   zh: {
-    labels: ['找星星', '送星星', '點亮星路'],
     sets: [
       ['風', '雨', '雲', '山', '河', '橋'],
       ['郵局', '信封', '地址', '月亮', '夜空', '星星'],
       ['小鳥', '森林', '迷路', '星光', '方向', '回家'],
+      ['海', '沙', '浪', '貝殼', '彩帶', '沙灘'],
+      ['操場', '跑道', '接力', '拍手', '加油', '歡笑'],
     ],
     tip: '切到中文輸入法，選好字後會自動判題。不限時。',
   },
@@ -120,16 +161,22 @@ const practice = {
   },
 };
 const chapters = [
-  ['找星星', '昨晚一陣大風把星星吹落了。沿著山路和小河找一找，把星星帶回郵局。'],
-  ['送星星', '星星都找到了！和月亮一起核對信封上的地址，把星星一顆顆送回夜空。'],
-  ['點亮星路', '森林裡有隻迷路的小鳥。請讓星星排成一條亮亮的路，指引牠飛回家。'],
+  {id:'search', place:'山路郵局', title:'找回星星', art:'', unit:'顆星星已找到', action:'找到星星了！', story:'昨晚一陣大風把星星吹落了。沿著山路和小河找一找，把星星帶回郵局。', win:'星星找齊了', ending:'六顆星星回到郵局。月亮已經準備好信封，請你把星星送回夜空。', next:'前往月亮碼頭'},
+  {id:'deliver', place:'月亮碼頭', title:'送星星回家', art:'⛵　📮', unit:'顆星星已送達', action:'一顆星星回到夜空了！', story:'碼頭是寄往夜空的最後一站。照著信封上的文字，把星星一顆顆送回去。', win:'夜空亮起來了', ending:'星星都回家了。這時一封求救信飄到碼頭，森林裡有隻小鳥找不到家。', next:'前往森林'},
+  {id:'forest', place:'夜光森林', title:'為小鳥點亮星路', art:'🌲🌳🌲', unit:'顆星星已排成路', action:'星路又亮了一點！', story:'請讓星星排成一條亮亮的路，指引迷路的小鳥飛回家。', win:'小鳥到家了', ending:'小鳥沿著星路回到家。牠說，明天是動物運動會，可是開幕用的彩帶被風吹到海邊了。', next:'天亮後去海邊'},
+  {id:'beach', place:'晨光海灘', title:'找回開幕彩帶', art:'🐚　🌊', unit:'條彩帶已找到', action:'找到一條彩帶了！', story:'天亮了。小鳥飛在前面帶路，和你一起沿著沙灘尋找彩帶。', win:'彩帶找齊了', ending:'六條彩帶都找回來了。小鳥叼著彩帶飛向學校，你也快去操場幫忙吧！', next:'前往學校操場'},
+  {id:'field', place:'學校操場', title:'為運動會加油', art:'🏳️　🏃　🏁', unit:'面小旗已掛好', action:'掛好一面小旗了！', story:'大家已經站在起跑線上。用彩帶把小旗掛好，運動會就能開幕了。', win:'運動會開幕了', ending:'旗子飄起來了，大家跑上跑道接力。小鳥把第一張感謝卡交給你：「謝謝你！從昨晚到今天，多虧有你幫忙。」', next:'再玩一次'},
 ];
+const heroes = [['🐱','小貓郵差'],['🐰','小兔郵差'],['🦊','小狐郵差']];
 const zhuyin = {
   風:'ㄈㄥ', 雨:'ㄩˇ', 雲:'ㄩㄣˊ', 山:'ㄕㄢ', 河:'ㄏㄜˊ', 橋:'ㄑㄧㄠˊ',
   郵:'ㄧㄡˊ', 局:'ㄐㄩˊ', 信:'ㄒㄧㄣˋ', 封:'ㄈㄥ', 地:'ㄉㄧˋ', 址:'ㄓˇ',
   月:'ㄩㄝˋ', 亮:'ㄌㄧㄤˋ', 夜:'ㄧㄝˋ', 空:'ㄎㄨㄥ', 星:'ㄒㄧㄥ',
   小:'ㄒㄧㄠˇ', 鳥:'ㄋㄧㄠˇ', 森:'ㄙㄣ', 林:'ㄌㄧㄣˊ', 迷:'ㄇㄧˊ', 路:'ㄌㄨˋ',
   光:'ㄍㄨㄤ', 方:'ㄈㄤ', 向:'ㄒㄧㄤˋ', 回:'ㄏㄨㄟˊ', 家:'ㄐㄧㄚ',
+  海:'ㄏㄞˇ', 沙:'ㄕㄚ', 浪:'ㄌㄤˋ', 貝:'ㄅㄟˋ', 殼:'ㄎㄜˊ', 彩:'ㄘㄞˇ', 帶:'ㄉㄞˋ', 灘:'ㄊㄢ',
+  操:'ㄘㄠ', 場:'ㄔㄤˇ', 跑:'ㄆㄠˇ', 道:'ㄉㄠˋ', 接:'ㄐㄧㄝ', 力:'ㄌㄧˋ',
+  拍:'ㄆㄞ', 手:'ㄕㄡˇ', 加:'ㄐㄧㄚ', 油:'ㄧㄡˊ', 歡:'ㄏㄨㄢ', 笑:'ㄒㄧㄠˋ',
 };
 const positions = [[14,28],[37,19],[58,36],[25,60],[49,74],[83,64]];
 const route = [[12,82],[24,69],[36,55],[48,43],[60,32],[72,21]];
@@ -139,6 +186,8 @@ const word = byId('word');
 const status = byId('status');
 const next = byId('continue');
 const phonetics = byId('phonetics');
+const sound = byId('sound');
+const sky = document.querySelector('.sky');
 const levelButtons = [...document.querySelectorAll('[data-level]')];
 const languageButtons = [...document.querySelectorAll('[data-language]')];
 const stars = positions.map(() => {
@@ -152,12 +201,40 @@ let level = 0;
 let question = 0;
 let composing = false;
 let showPhonetics = true;
+let soundOn = true;
+let audioContext;
+let wasInvalid = false;
+let heroSelected = false;
 const questions = () => practice[language].sets[level];
 
+function playSound(notes) {
+  if (!soundOn) return;
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!AudioEngine) return;
+  audioContext ??= new AudioEngine();
+  if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+  const startTime = audioContext.currentTime;
+  notes.forEach((frequency, index) => {
+    const tone = audioContext.createOscillator();
+    const volume = audioContext.createGain();
+    const time = startTime + index * .12;
+    tone.type = 'sine';
+    tone.frequency.value = frequency;
+    volume.gain.setValueAtTime(.001, time);
+    volume.gain.exponentialRampToValueAtTime(.1, time + .025);
+    volume.gain.exponentialRampToValueAtTime(.001, time + .2);
+    tone.connect(volume);
+    volume.connect(audioContext.destination);
+    tone.start(time);
+    tone.stop(time + .21);
+  });
+}
+
 function showProgress() {
-  const unit = language === 'zh' ? ['顆星星已找到', '顆星星已送達', '盞星光已點亮'][level] : '顆星';
+  const unit = language === 'zh' ? chapters[level].unit : '顆星';
   byId('score').textContent = question + ' / ' + questions().length + ' ' + unit;
   const isRoute = language === 'zh' && level === 2;
+  const tokens = ['✦','★','★','🎀','🚩'];
   byId('bird').hidden = !(isRoute && question === questions().length);
   stars.forEach((star, index) => {
     const [x, y] = (isRoute ? route : positions)[index];
@@ -165,7 +242,7 @@ function showProgress() {
     star.style.top = y + '%';
     const lit = index < question;
     star.classList.toggle('lit', lit);
-    star.textContent = lit ? (language === 'zh' && level === 0 ? '✦' : '★') : '☆';
+    star.textContent = lit ? (language === 'zh' ? tokens[level] : '★') : '☆';
   });
 }
 
@@ -200,6 +277,7 @@ function feedback(message = '', invalid = false) {
   status.textContent = message;
   status.classList.toggle('error', invalid);
   answer.setAttribute('aria-invalid', String(invalid));
+  wasInvalid = invalid;
 }
 
 function start(selected, focus = true) {
@@ -208,16 +286,22 @@ function start(selected, focus = true) {
   composing = false;
   languageButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
   levelButtons.forEach((button, index) => {
-    button.textContent = practice[language].labels[index];
+    button.textContent = practice.en.labels[index];
     button.setAttribute('aria-pressed', String(index === level));
   });
   answer.lang = language === 'zh' ? 'zh-Hant' : 'en';
   word.lang = answer.lang;
   byId('tip').textContent = practice[language].tip;
-  byId('card-label').textContent = '這封郵件上的文字';
-  byId('story').hidden = language !== 'zh';
-  byId('chapter').textContent = chapters[level][0];
-  byId('scene').textContent = chapters[level][1];
+  byId('card-label').textContent = '照著打出這些字';
+  const storyMode = language === 'zh';
+  const chapter = chapters[level];
+  sky.dataset.scene = storyMode ? chapter.id : 'deliver';
+  byId('sky-title').textContent = storyMode ? chapter.place : '練習用星空';
+  byId('landmarks').textContent = storyMode ? chapter.art : '';
+  byId('english-levels').hidden = storyMode;
+  byId('story').hidden = !storyMode;
+  byId('chapter').textContent = storyMode ? '第 ' + (level + 1) + ' 關／共 ' + chapters.length + ' 關　' + chapter.title : '';
+  byId('scene').textContent = storyMode ? chapter.story : '';
   byId('ending').hidden = true;
   phonetics.hidden = language !== 'zh';
   byId('entry').hidden = false;
@@ -235,6 +319,7 @@ function checkAnswer() {
   const typed = answer.value.trim().toLowerCase();
   if (typed !== target) {
     const invalid = !target.startsWith(typed);
+    if (invalid && !wasInvalid) playSound([262, 196]);
     feedback(invalid ? '按退格修正，再試一次。' : '', invalid);
     showWord(typed);
     return;
@@ -243,26 +328,23 @@ function checkAnswer() {
   showProgress();
   answer.value = '';
   if (question < questions().length) {
+    playSound([659, 880]);
     showWord();
-    const actions = ['找到第 ' + question + ' 顆星星！', '送回第 ' + question + ' 顆星星！', '點亮星路上的第 ' + question + ' 顆星！'];
-    feedback(language === 'zh' ? actions[level] : '已點亮第 ' + question + ' 顆星！');
+    feedback(language === 'zh' ? chapters[level].action : '已點亮第 ' + question + ' 顆星！');
     return;
   }
-  const outcomes = [
-    ['星星找齊了', '你把六顆星星帶回郵局。月亮替每顆星星準備了信封，等你來投遞。', '去送星星'],
-    ['夜空亮起來了', '六顆星星都回到夜空。這時郵局收到求救信：森林裡有一隻小鳥找不到家。', '去點亮星路'],
-    ['小鳥到家了', '小鳥沿著六顆星星排成的路飛回樹梢，跟家人團圓。隔天，牠寄來一封信：「謝謝你，星光郵差！」', '從頭再玩'],
-  ];
-  byId('card-label').textContent = language === 'zh' ? outcomes[level][0] : '所有郵件都送到了';
-  word.textContent = language === 'zh' && level === 2 ? '🐦' : '★';
+  playSound([523, 659, 784, 1047]);
+  const chapter = chapters[level];
+  byId('card-label').textContent = language === 'zh' ? chapter.win : '所有郵件都送到了';
+  word.textContent = language === 'zh' ? ['★','🌙','🐦','🎀','🏁'][level] : '★';
   word.lang = 'zh-Hant';
   const summary = byId('ending');
-  summary.textContent = language === 'zh' ? outcomes[level][1] : '六顆星星都亮了！';
+  summary.textContent = language === 'zh' ? chapter.ending : '六顆星星都亮了！';
   summary.hidden = false;
   feedback();
   phonetics.hidden = true;
   byId('entry').hidden = true;
-  next.textContent = language === 'zh' ? outcomes[level][2] : level < 2 ? '挑戰下一關' : '再練一次';
+  next.textContent = language === 'zh' ? chapter.next : level < 2 ? '挑戰下一關' : '再練一次';
   next.hidden = false;
   next.focus();
 }
@@ -287,7 +369,40 @@ languageButtons.forEach(button => button.addEventListener('click', () => {
 }));
 levelButtons.forEach(button => button.addEventListener('click', () => start(Number(button.dataset.level))));
 byId('restart').addEventListener('click', () => start(level));
-next.addEventListener('click', () => start(language === 'zh' ? (level + 1) % 3 : Math.min(level + 1, 2)));
+next.addEventListener('click', () => {
+  playSound([440, 587, 784]);
+  start(language === 'zh' ? (level + 1) % chapters.length : Math.min(level + 1, 2));
+  sky.classList.add('arrival');
+});
+sky.addEventListener('animationend', event => {
+  if (event.animationName === 'arrival') sky.classList.remove('arrival');
+});
+sound.addEventListener('click', () => {
+  soundOn = !soundOn;
+  sound.setAttribute('aria-pressed', String(soundOn));
+  if (soundOn) playSound([659, 880]);
+  else if (audioContext) audioContext.suspend().catch(() => {});
+});
+const heroButtons = [...document.querySelectorAll('[data-hero]')];
+heroButtons.forEach(button => button.addEventListener('click', () => {
+  const [icon, name] = heroes[Number(button.dataset.hero)];
+  byId('hero-icon').textContent = icon;
+  byId('hero-name').textContent = name;
+  byId('picker').hidden = true;
+  byId('game').hidden = false;
+  byId('change-hero').hidden = false;
+  playSound([392, 523, 659]);
+  if (!heroSelected) start(0);
+  else if (next.hidden) answer.focus();
+  else next.focus();
+  heroSelected = true;
+}));
+byId('change-hero').addEventListener('click', () => {
+  byId('picker').hidden = false;
+  byId('game').hidden = true;
+  byId('change-hero').hidden = true;
+  heroButtons[0].focus();
+});
 start(0, false);
 </script>
 </body>
