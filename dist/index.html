@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="給國小三、四年級的繁體中文打字遊戲，也可以切換英文練習。">
+<title>星光郵局｜繁體中文打字遊戲</title>
+<style>
+:root{color-scheme:dark;--night:#101329;--panel:#1d2141;--line:#414873;--gold:#ffda89;--mint:#a0edcd;--muted:#c2c8e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:#fff8ed;font:1rem/1.55 system-ui,sans-serif}
+main{width:min(1080px,calc(100% - 32px));margin:auto;padding:36px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:.08em}
+header p,.hint{color:var(--muted)}.brand{color:var(--gold)}
+button,input{font:inherit}button{cursor:pointer;background:#272d52;border:1px solid var(--line);border-radius:12px;color:inherit;padding:9px 15px}
+button:hover{background:#353d6b}button[aria-pressed=true],button.primary{background:var(--gold);color:#261d30;border-color:var(--gold);font-weight:700}
+:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.sky,.desk{border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.sky{position:relative;min-height:445px;background:radial-gradient(ellipse at 55% 100%,#55447c,transparent 70%),linear-gradient(#131631,#2c315f);padding:22px}
+.sky-head{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
+.sky-head strong{color:var(--gold)}
+.moon{position:absolute;right:13%;top:19%;width:80px;aspect-ratio:1;border-radius:50%;background:#ffdda4;box-shadow:0 0 50px #ffd99566}
+.moon:after{content:"";position:absolute;inset:23% 23% auto auto;width:18%;aspect-ratio:1;border-radius:50%;background:#ecc08c;box-shadow:-25px 24px 0 -3px #ecc08c}
+.stars{position:absolute;inset:13% 5% 21%}
+.star{position:absolute;transform:translate(-50%,-50%);color:#aab3dc;font-size:1.8rem;line-height:1}
+.star.lit{color:var(--gold);text-shadow:0 0 18px #ffd982;animation:glow .45s ease-out}
+@keyframes glow{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}
+.hill{position:absolute;bottom:-27%;left:-25%;width:100%;height:47%;border-radius:50%;background:#24264b}
+.hill.second{left:32%;bottom:-32%;background:#191e3e}
+.house{position:absolute;bottom:9%;left:42%;width:80px;height:56px;background:#644f78;border-radius:4px}
+.house:before{content:"";position:absolute;bottom:100%;left:-10px;border:50px solid transparent;border-top:0;border-bottom:35px solid #87678f}
+.house:after{content:"";position:absolute;bottom:0;left:30px;width:20px;height:33px;border-radius:10px 10px 0 0;background:var(--gold);box-shadow:0 0 18px #ffda8955}
+.desk{background:var(--panel);padding:22px;display:flex;flex-direction:column;gap:15px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.languages{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.levels button{padding:9px 4px}
+.prompt{background:#151932;border:1px solid var(--line);border-radius:16px;text-align:center;padding:16px}
+.word{font:700 clamp(2rem,6vw,3.4rem)/1.4 system-ui,sans-serif;letter-spacing:.06em}
+.done{color:var(--mint)}.next{color:var(--gold);text-decoration:underline;text-underline-offset:.12em}
+.glyph{display:inline-flex;align-items:center;gap:.18em;margin:0 .1em}
+.phonetic{font-size:.36em;letter-spacing:0;color:#d8dafa;white-space:nowrap}
+.story{color:var(--muted)}.story strong{display:block;color:var(--gold);font-size:1.15rem}
+.ending{color:var(--mint);background:#132b39;border-radius:12px;padding:12px}
+.bird{position:absolute;left:76%;top:21%;font-size:2rem;filter:drop-shadow(0 0 10px #ffda89)}
+label{display:block;margin-bottom:6px}
+input{width:100%;padding:12px 14px;border:1px solid #7780aa;border-radius:10px;background:#11152e;color:white}
+input[aria-invalid=true]{border-color:#ffacbc}
+.status{min-height:1.6em;color:var(--mint)}.status.error{color:#ffb9c6}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:720px){main{padding:22px 0}header{margin-bottom:14px}.layout{grid-template-columns:1fr}.sky{min-height:225px}.moon{width:51px;top:27%}.house{transform:scale(.68);transform-origin:bottom}.desk{padding:16px}.star{font-size:1.35rem}}
+@media(prefers-reduced-motion:reduce){.star.lit{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1><span class="brand" aria-hidden="true">✦</span> 星光郵局</h1><p>打對郵件上的字，把星星送回夜空。</p></div>
+  </header>
+  <div class="layout">
+    <section class="sky" aria-labelledby="sky-title">
+      <div class="sky-head"><span id="sky-title">今晚的星空</span><strong id="score"></strong></div>
+      <div class="moon" aria-hidden="true"></div>
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <span id="bird" class="bird" aria-hidden="true" hidden>🐦</span>
+      <div class="hill" aria-hidden="true"></div><div class="hill second" aria-hidden="true"></div>
+      <div class="house" aria-hidden="true"></div>
+    </section>
+    <section class="desk" aria-label="打字練習">
+      <div class="languages" role="group" aria-label="選擇練習語言">
+        <button type="button" data-language="zh">繁體中文</button>
+        <button type="button" data-language="en">英文</button>
+      </div>
+      <div class="levels" role="group" aria-label="選擇關卡">
+        <button type="button" data-level="0">找星星</button>
+        <button type="button" data-level="1">送星星</button>
+        <button type="button" data-level="2">點亮星路</button>
+      </div>
+      <p id="story" class="story"><strong id="chapter"></strong><span id="scene"></span></p>
+      <div class="prompt">
+        <p class="hint" id="card-label">這封郵件的代號</p>
+        <div class="word" id="word"></div>
+        <button id="phonetics" type="button" aria-pressed="true">顯示注音</button>
+      </div>
+      <div id="entry">
+        <label for="answer">照著輸入</label>
+        <input id="answer" type="text" lang="zh-Hant" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="tip">
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <p id="ending" class="ending" role="status" hidden></p>
+      <div class="footer">
+        <p id="tip" class="hint">不限時，大小寫都可以。</p>
+        <button id="restart" type="button">重新練習</button>
+      </div>
+      <button id="continue" class="primary" type="button" hidden></button>
+    </section>
+  </div>
+</main>
+<script>
+const practice = {
+  zh: {
+    labels: ['找星星', '送星星', '點亮星路'],
+    sets: [
+      ['風', '雨', '雲', '山', '河', '橋'],
+      ['郵局', '信封', '地址', '月亮', '夜空', '星星'],
+      ['小鳥', '森林', '迷路', '星光', '方向', '回家'],
+    ],
+    tip: '切到中文輸入法，選好字後會自動判題。不限時。',
+  },
+  en: {
+    labels: ['單字母', '兩字母', '三字母'],
+    sets: [
+      ['f', 'j', 'a', 's', 'd', 'k'],
+      ['hi', 'go', 'up', 'me', 'no', 'in'],
+      ['cat', 'dog', 'sun', 'pen', 'box', 'cup'],
+    ],
+    tip: '切到英文輸入法。不限時，大小寫都可以。',
+  },
+};
+const chapters = [
+  ['找星星', '昨晚一陣大風把星星吹落了。沿著山路和小河找一找，把星星帶回郵局。'],
+  ['送星星', '星星都找到了！和月亮一起核對信封上的地址，把星星一顆顆送回夜空。'],
+  ['點亮星路', '森林裡有隻迷路的小鳥。請讓星星排成一條亮亮的路，指引牠飛回家。'],
+];
+const zhuyin = {
+  風:'ㄈㄥ', 雨:'ㄩˇ', 雲:'ㄩㄣˊ', 山:'ㄕㄢ', 河:'ㄏㄜˊ', 橋:'ㄑㄧㄠˊ',
+  郵:'ㄧㄡˊ', 局:'ㄐㄩˊ', 信:'ㄒㄧㄣˋ', 封:'ㄈㄥ', 地:'ㄉㄧˋ', 址:'ㄓˇ',
+  月:'ㄩㄝˋ', 亮:'ㄌㄧㄤˋ', 夜:'ㄧㄝˋ', 空:'ㄎㄨㄥ', 星:'ㄒㄧㄥ',
+  小:'ㄒㄧㄠˇ', 鳥:'ㄋㄧㄠˇ', 森:'ㄙㄣ', 林:'ㄌㄧㄣˊ', 迷:'ㄇㄧˊ', 路:'ㄌㄨˋ',
+  光:'ㄍㄨㄤ', 方:'ㄈㄤ', 向:'ㄒㄧㄤˋ', 回:'ㄏㄨㄟˊ', 家:'ㄐㄧㄚ',
+};
+const positions = [[14,28],[37,19],[58,36],[25,60],[49,74],[83,64]];
+const route = [[12,82],[24,69],[36,55],[48,43],[60,32],[72,21]];
+const byId = id => document.getElementById(id);
+const answer = byId('answer');
+const word = byId('word');
+const status = byId('status');
+const next = byId('continue');
+const phonetics = byId('phonetics');
+const levelButtons = [...document.querySelectorAll('[data-level]')];
+const languageButtons = [...document.querySelectorAll('[data-language]')];
+const stars = positions.map(() => {
+  const star = document.createElement('span');
+  star.className = 'star';
+  byId('stars').append(star);
+  return star;
+});
+let language = 'zh';
+let level = 0;
+let question = 0;
+let composing = false;
+let showPhonetics = true;
+const questions = () => practice[language].sets[level];
+
+function showProgress() {
+  const unit = language === 'zh' ? ['顆星星已找到', '顆星星已送達', '盞星光已點亮'][level] : '顆星';
+  byId('score').textContent = question + ' / ' + questions().length + ' ' + unit;
+  const isRoute = language === 'zh' && level === 2;
+  byId('bird').hidden = !(isRoute && question === questions().length);
+  stars.forEach((star, index) => {
+    const [x, y] = (isRoute ? route : positions)[index];
+    star.style.left = x + '%';
+    star.style.top = y + '%';
+    const lit = index < question;
+    star.classList.toggle('lit', lit);
+    star.textContent = lit ? (language === 'zh' && level === 0 ? '✦' : '★') : '☆';
+  });
+}
+
+function showWord(typed = '') {
+  word.replaceChildren();
+  const target = questions()[question];
+  let matches = true;
+  [...target].forEach((letter, index) => {
+    const span = document.createElement('span');
+    span.textContent = letter;
+    if (matches && typed[index] === letter) {
+      span.className = 'done';
+    } else if (matches) {
+      span.className = 'next';
+      matches = false;
+    }
+    if (language === 'zh' && showPhonetics) {
+      const glyph = document.createElement('span');
+      const pronunciation = document.createElement('span');
+      glyph.className = 'glyph';
+      pronunciation.className = 'phonetic';
+      pronunciation.textContent = zhuyin[letter];
+      glyph.append(span, pronunciation);
+      word.append(glyph);
+    } else {
+      word.append(span);
+    }
+  });
+}
+
+function feedback(message = '', invalid = false) {
+  status.textContent = message;
+  status.classList.toggle('error', invalid);
+  answer.setAttribute('aria-invalid', String(invalid));
+}
+
+function start(selected, focus = true) {
+  level = selected;
+  question = 0;
+  composing = false;
+  languageButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
+  levelButtons.forEach((button, index) => {
+    button.textContent = practice[language].labels[index];
+    button.setAttribute('aria-pressed', String(index === level));
+  });
+  answer.lang = language === 'zh' ? 'zh-Hant' : 'en';
+  word.lang = answer.lang;
+  byId('tip').textContent = practice[language].tip;
+  byId('card-label').textContent = '這封郵件上的文字';
+  byId('story').hidden = language !== 'zh';
+  byId('chapter').textContent = chapters[level][0];
+  byId('scene').textContent = chapters[level][1];
+  byId('ending').hidden = true;
+  phonetics.hidden = language !== 'zh';
+  byId('entry').hidden = false;
+  next.hidden = true;
+  answer.value = '';
+  showProgress();
+  showWord();
+  feedback();
+  if (focus) answer.focus();
+}
+
+function checkAnswer() {
+  const target = questions()[question];
+  if (!target) return;
+  const typed = answer.value.trim().toLowerCase();
+  if (typed !== target) {
+    const invalid = !target.startsWith(typed);
+    feedback(invalid ? '按退格修正，再試一次。' : '', invalid);
+    showWord(typed);
+    return;
+  }
+  question++;
+  showProgress();
+  answer.value = '';
+  if (question < questions().length) {
+    showWord();
+    const actions = ['找到第 ' + question + ' 顆星星！', '送回第 ' + question + ' 顆星星！', '點亮星路上的第 ' + question + ' 顆星！'];
+    feedback(language === 'zh' ? actions[level] : '已點亮第 ' + question + ' 顆星！');
+    return;
+  }
+  const outcomes = [
+    ['星星找齊了', '你把六顆星星帶回郵局。月亮替每顆星星準備了信封，等你來投遞。', '去送星星'],
+    ['夜空亮起來了', '六顆星星都回到夜空。這時郵局收到求救信：森林裡有一隻小鳥找不到家。', '去點亮星路'],
+    ['小鳥到家了', '小鳥沿著六顆星星排成的路飛回樹梢，跟家人團圓。隔天，牠寄來一封信：「謝謝你，星光郵差！」', '從頭再玩'],
+  ];
+  byId('card-label').textContent = language === 'zh' ? outcomes[level][0] : '所有郵件都送到了';
+  word.textContent = language === 'zh' && level === 2 ? '🐦' : '★';
+  word.lang = 'zh-Hant';
+  const summary = byId('ending');
+  summary.textContent = language === 'zh' ? outcomes[level][1] : '六顆星星都亮了！';
+  summary.hidden = false;
+  feedback();
+  phonetics.hidden = true;
+  byId('entry').hidden = true;
+  next.textContent = language === 'zh' ? outcomes[level][2] : level < 2 ? '挑戰下一關' : '再練一次';
+  next.hidden = false;
+  next.focus();
+}
+
+answer.addEventListener('compositionstart', () => { composing = true; });
+answer.addEventListener('input', event => {
+  if (!composing && !event.isComposing) checkAnswer();
+});
+answer.addEventListener('compositionend', () => {
+  composing = false;
+  checkAnswer();
+});
+phonetics.addEventListener('click', () => {
+  showPhonetics = !showPhonetics;
+  phonetics.setAttribute('aria-pressed', String(showPhonetics));
+  showWord(composing ? '' : answer.value.trim());
+});
+languageButtons.forEach(button => button.addEventListener('click', () => {
+  if (language === button.dataset.language) return;
+  language = button.dataset.language;
+  start(0);
+}));
+levelButtons.forEach(button => button.addEventListener('click', () => start(Number(button.dataset.level))));
+byId('restart').addEventListener('click', () => start(level));
+next.addEventListener('click', () => start(language === 'zh' ? (level + 1) % 3 : Math.min(level + 1, 2)));
+start(0, false);
+</script>
+</body>
+</html>
