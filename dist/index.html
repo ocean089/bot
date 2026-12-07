@@ -9,8 +9,8 @@
 :root{color-scheme:light;--night:#f5f1e2;--panel:#fffdf4;--line:#d5c9aa;--gold:#f6ce77;--mint:#27644a;--muted:#526151}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#fffaf0,var(--night) 68%);color:#263c2f;font:1rem/1.55 system-ui,sans-serif}
-main{width:min(1080px,calc(100% - 32px));margin:auto;padding:36px 0}
-header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px;flex-wrap:wrap}
+main{width:min(1180px,calc(100% - 28px));margin:auto;padding:14px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:12px;flex-wrap:wrap}
 .controls{display:flex;gap:8px;flex-wrap:wrap}
 h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:.08em}
 header p,.hint{color:var(--muted)}
@@ -74,6 +74,9 @@ button:hover{background:#f0ead7}button[aria-pressed=true],button.primary{backgro
 .desk.chinese #entry,.desk.chinese .status{grid-column:1/-1}
 .desk.chinese #entry{width:min(640px,100%);justify-self:center}
 .desk.chinese .status{text-align:center}
+.desk.chinese #entry{order:-4}
+.desk.chinese .status{order:-3}
+.desk.chinese #continue{order:-4;grid-column:1/-1}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .languages{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .levels button{padding:9px 4px}
@@ -107,6 +110,16 @@ button:hover{background:#f0ead7}button[aria-pressed=true],button.primary{backgro
 @keyframes harvest-hop{10%{opacity:1}40%{transform:translate(var(--dx),-35px) rotate(var(--turn));opacity:1}72%{transform:translate(var(--dx),-43px) rotate(0);opacity:1}100%{transform:translate(var(--dx),-50px) scale(.2);opacity:0}}
 .farm-plots .target-word:not(:empty){background:#fffaf0;border-radius:10px;padding:2px 8px;box-shadow:0 2px 0 #7e624a33}
 .farm-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.harvest-basket{display:inline-flex;align-items:center;gap:4px}
+.harvest-icons{display:inline-flex;gap:1px;line-height:1;font-size:1.12rem}
+.harvest-icons b{font-weight:400}
+.harvest-icons.basket-pop b:last-child{animation:card-pop .42s ease-out}
+.cabin-room{display:grid;place-items:center;min-height:185px;border-radius:16px;background:linear-gradient(#ffe6ae 0 72%,#c7946a 72%);font-size:clamp(2rem,8vw,4.5rem);text-align:center}
+.cabin-room[data-state="water"]{background:linear-gradient(#cdeaf3 0 72%,#c7946a 72%)}
+.cabin-room[data-state="sleep"]{background:linear-gradient(#9ca5d9 0 72%,#8b6d92 72%)}
+.cabin-room[data-state] span{animation:cabin-pop .55s ease-out}
+@keyframes cabin-pop{0%{transform:translateY(10px);opacity:.45}45%{transform:translateY(-6px)}100%{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.cabin-room[data-state] span,.harvest-icons.basket-pop b:last-child{animation:none}}
 .inventory{display:flex;flex-wrap:wrap;gap:6px}
 .inventory span{border:1px solid var(--line);background:var(--panel);border-radius:24px;padding:5px 10px}
 .farm-actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -137,6 +150,17 @@ button:hover{background:#f0ead7}button[aria-pressed=true],button.primary{backgro
 #throw-prompt{font-size:1.55rem;color:#305740}
 .seed-ball{position:absolute;left:10%;bottom:14%;width:25px;height:25px;border-radius:50%;background:#e7b85f;border:3px solid #fff1c6;box-shadow:0 0 0 2px #81622d}
 .encounter-copy{margin:12px 0}
+.outing-scene{min-height:215px;display:grid;align-content:center;gap:18px;padding:18px;border-radius:18px;position:relative;overflow:hidden;text-align:center}
+.outing-scene[data-place="woods"]{background:linear-gradient(#bce8bd 43%,#7baa6d 44%,#4c835c)}
+.outing-scene[data-place="river"]{background:linear-gradient(#d5eef2 42%,#61b3cf 43%,#348eaa 75%,#8abd7f 76%)}
+.outing-scene[data-place="hill"]{background:linear-gradient(#f5d1ca 34%,#ffdd9d 53%,#b9ba79 54%,#8fa27d)}
+.outing-art{font-size:clamp(2.1rem,8vw,4.2rem);line-height:1.2;letter-spacing:.08em;filter:drop-shadow(0 5px #31473840)}
+.outing-spots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.outing-spots button{min-height:52px;padding:5px 3px;box-shadow:0 3px #233c3950}
+.outing-spots button[data-found="true"]{background:#fff0b4;border-color:#8c6d33;animation:card-pop .42s ease-out}
+.outing-spots button:disabled{color:#394538}
+.outing-result{min-height:2.8em;margin:10px 0 0}
+.farm-actions #outing:not(:disabled){background:#e5edbf;border-color:#6e8c49;font-weight:700}
 @keyframes card-pop{50%{transform:scale(1.06);box-shadow:0 0 18px #fff5b8}}
 .target .glyph{display:flex;flex-direction:column-reverse;gap:0;margin:0}
 .target .phonetic{font-size:.48em}
@@ -156,7 +180,33 @@ input[aria-invalid=true]{border-color:#bd544f}
 .status{min-height:1.6em;color:var(--mint)}.status.error{color:#a3322b}
 .footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;flex-wrap:wrap}
 [hidden]{display:none!important}
-@media(max-width:600px){main{padding:16px 0}header{margin-bottom:12px}.sky{min-height:310px;padding:10px}.targets{gap:35px 6px;margin-top:20px}.target{min-height:64px}.moon{width:51px;top:27%}.house{transform:scale(.68);transform-origin:bottom}.desk{padding:12px;gap:8px}.star{font-size:1.35rem}}
+@media(min-width:760px){
+  .layout{grid-template-columns:minmax(0,1fr) minmax(290px,355px);align-items:start}
+  .desk{gap:8px 12px}
+  .desk.chinese #entry{width:100%}
+  .desk.chinese .status{text-align:left}
+}
+@media(max-width:759px){
+  main{padding:8px 0}
+  main>header{margin-bottom:8px}
+  main>header p{display:none}
+  .controls button,.farm-actions button{padding:4px 8px}
+  .farm-tools{gap:4px;margin-bottom:6px}
+  .inventory span{padding:2px 7px}
+  .layout{gap:7px}
+  .sky{min-height:0;padding:7px}
+  .targets.farm-plots{gap:19px 6px;margin:9px auto 34px}
+  .farm-plots .target{min-height:73px;padding:2px;gap:1px}
+  .plot-stage b{font-size:1.15rem}
+  .moon{width:51px;top:27%}
+  .house{transform:scale(.68);transform-origin:bottom}
+  .desk{padding:7px 10px;gap:5px 8px}
+  #entry label{margin-bottom:2px}
+  #answer{padding:8px 11px}
+  .desk.chinese .status{min-height:1.25em}
+  .star{font-size:1.35rem}
+  .sky:has(#stars:not([hidden])){min-height:165px}
+}
 @media(prefers-reduced-motion:reduce){.star.lit,.sky.arrival,.target.just-solved,.plot-fx span,#guest .mascot{animation:none}.hero{transition:none}}
 </style>
 </head>
@@ -183,9 +233,13 @@ input[aria-invalid=true]{border-color:#bd544f}
   <div id="game" hidden>
   <div class="farm-tools" id="farm-tools">
     <div class="inventory" id="inventory" aria-label="農場背包">
-      <span id="day"></span><span id="berries"></span><span id="balls"></span>
+      <span id="day"></span>
+      <span class="harvest-basket"><b id="berries"></b><i class="harvest-icons" id="harvest-icons" aria-hidden="true"></i></span>
+      <span id="balls"></span>
     </div>
     <div class="farm-actions">
+      <button id="outing" type="button" disabled>短探險</button>
+      <button id="cabin" type="button" disabled>進屋休息</button>
       <button id="encounter" type="button">去草地找精靈</button>
       <button id="book" type="button">圖鑑</button>
     </div>
@@ -248,6 +302,23 @@ input[aria-invalid=true]{border-color:#bd544f}
       <input id="throw-answer" type="text" lang="zh-Hant" autocomplete="off" spellcheck="false" required>
       <button class="primary" id="toss" type="submit">投出種子球</button>
     </form>
+  </dialog>
+  <dialog class="album" id="outing-dialog" aria-labelledby="outing-title">
+    <header><h2 id="outing-title"></h2><button id="close-outing" type="button">回農場</button></header>
+    <div class="outing-scene" id="outing-scene">
+      <div class="outing-art" id="outing-art" aria-hidden="true"></div>
+      <div class="outing-spots" id="outing-spots" role="group" aria-label="選一個地方看看"></div>
+    </div>
+    <p class="outing-result" id="outing-result" role="status"></p>
+  </dialog>
+  <dialog class="album" id="cabin-dialog" aria-labelledby="cabin-title">
+    <header><h2 id="cabin-title">農場小屋</h2><button id="close-cabin" type="button">回農場</button></header>
+    <div class="cabin-room" id="cabin-room" aria-hidden="true"><span id="cabin-art"></span></div>
+    <p class="outing-result" id="cabin-result" role="status"></p>
+    <div class="farm-actions">
+      <button id="cabin-water" type="button">喝杯水</button>
+      <button class="primary" id="cabin-sleep" type="button">睡到隔天</button>
+    </div>
   </dialog>
   <dialog class="album" id="records-dialog" aria-labelledby="records-title">
     <header><h2 id="records-title">學習紀錄</h2><button id="close-records" type="button">關閉</button></header>
@@ -395,6 +466,20 @@ const recordLabels = [['farm','中文農場'],['throw','中文投球'],['en','�
 
 const palette = ['#bce2a0','#f6b49d','#c7bdf6','#ffe190','#a9dff2','#f3aaca','#ffca95','#e4daf2'];
 const catchCost = 2;
+const outingInterval = 6;
+const outings = [
+  {place:'woods', name:'蘑菇森林', art:'🌲 🍄 🌳', prompt:'森林裡飄來甜甜的香味。你想去哪裡找找看？', spots:[['大蘑菇','蘑菇底下躲著一顆莓果。'],['落葉堆','落葉翻開了，裡頭有一顆莓果。'],['老樹洞','樹洞口放著一顆莓果。']]},
+  {place:'river', name:'小溪石灘', art:'🦆 🌊 🪨', prompt:'一隻小鴨在溪邊等你。點一個地方，看看牠發現了什麼。', spots:[['溪邊石頭','石頭旁有一顆莓果。'],['蘆葦叢','小鴨從蘆葦叢叼來一顆莓果。'],['木橋下','木橋下漂來一片葉子，上頭托著一顆莓果。']]},
+  {place:'hill', name:'風車山丘', art:'🌼 🌬️ 🪁', prompt:'山丘上吹著涼風。沿著小路找找看。', spots:[['小風車','風車旁的小籃子裡有一顆莓果。'],['黃花叢','黃花後面藏著一顆莓果。'],['風箏旁','風箏落在草地上，旁邊有一顆莓果。']]},
+];
+const initialFarmAnswers = getRecord('farm').done;
+if (farm.harvestRemainder !== 0 && farm.harvestRemainder !== 1) {
+  farm.harvestRemainder = harvestedPlots() % 2;
+}
+if (!Number.isSafeInteger(farm.outingCount) || farm.outingCount < 0) farm.outingCount = 0;
+if (!Number.isSafeInteger(farm.nextOuting) || farm.nextOuting < outingInterval) {
+  farm.nextOuting = initialFarmAnswers + outingInterval;
+}
 
 function loadFarm() {
   try {
@@ -494,12 +579,95 @@ function mascot(index) {
 function updateInventory() {
   byId('day').textContent = '第 ' + farm.day + ' 天';
   byId('berries').textContent = '莓果 ' + farm.berries;
+  const icons = byId('harvest-icons');
+  if (icons.dataset.count !== String(farm.berries)) {
+    const gained = farm.berries > Number(icons.dataset.count ?? farm.berries);
+    icons.dataset.count = String(farm.berries);
+    icons.replaceChildren(...Array.from({length: Math.min(farm.berries, 5)}, () => {
+      const fruit = document.createElement('b');
+      fruit.textContent = '🍓';
+      return fruit;
+    }));
+    icons.classList.toggle('basket-pop', gained);
+    if (!farm.berries) icons.textContent = '🧺';
+    else if (farm.berries > 5) icons.append('＋');
+  }
   byId('balls').textContent = '種子球 ' + farm.balls;
   byId('book').textContent = '圖鑑 ' + farm.caught.length + '／' + species.length;
   const allFound = farm.caught.length === species.length;
   const ready = farm.berries >= catchCost && farm.balls >= 1;
   byId('encounter').disabled = !ready || allFound;
   byId('encounter').textContent = allFound ? '圖鑑已集齊' : ready ? '去草地找精靈' : '找精靈需 2 莓果＋1 球';
+  const remaining = farm.nextOuting - getRecord('farm').done;
+  byId('outing').disabled = remaining > 0;
+  byId('outing').textContent = remaining > 0 ? '短探險・差 ' + remaining + ' 題' : '出發去短探險';
+  const cabinReady = harvestedPlots() >= 2;
+  byId('cabin').disabled = !cabinReady;
+  byId('cabin').textContent = cabinReady ? '進屋休息' : '採收兩塊可進屋';
+}
+
+function harvestedPlots() {
+  return farm.plots.filter(plot => plot.step === 4).length;
+}
+
+function cabinScene(state, art, message) {
+  byId('cabin-room').dataset.state = state;
+  byId('cabin-art').textContent = art;
+  byId('cabin-result').textContent = message;
+}
+
+function openCabin() {
+  if (byId('cabin').disabled) return;
+  cabinScene('rest', '🪟 🪴 🛋️', '進屋歇一下。喝杯水可以回去繼續種，也可以睡到隔天。');
+  byId('cabin-water').disabled = false;
+  byId('cabin-sleep').disabled = false;
+  byId('cabin-dialog').showModal();
+  byId('cabin-water').focus();
+}
+
+function advanceFarmDay() {
+  farm.day++;
+  for (const plot of farm.plots) {
+    if (plot.step !== 4) continue;
+    plot.step = 0;
+    plot.missed = false;
+    plot.word = nextWord(farm.plots, '', activeLesson());
+  }
+  saveFarm();
+}
+
+function openOuting() {
+  if (byId('outing').disabled) return;
+  const trip = outings[farm.outingCount % outings.length];
+  byId('outing-title').textContent = trip.name;
+  byId('outing-scene').dataset.place = trip.place;
+  byId('outing-art').textContent = trip.art;
+  const result = byId('outing-result');
+  const spots = byId('outing-spots');
+  result.textContent = trip.prompt;
+  spots.replaceChildren(...trip.spots.map(([label, discovery]) => {
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.textContent = label;
+    choice.addEventListener('click', () => {
+      const done = getRecord('farm').done;
+      if (done < farm.nextOuting) return;
+      farm.berries++;
+      farm.outingCount++;
+      farm.nextOuting = done + outingInterval;
+      saveFarm();
+      updateInventory();
+      for (const spot of spots.children) spot.disabled = true;
+      choice.dataset.found = 'true';
+      choice.textContent = '🍓 ' + label;
+      result.textContent = discovery + ' 莓果＋1！';
+      playSound([523,659,784]);
+      byId('close-outing').focus();
+    });
+    return choice;
+  }));
+  byId('outing-dialog').showModal();
+  spots.firstElementChild.focus();
 }
 
 function openBook() {
@@ -651,7 +819,7 @@ function playSound(notes) {
 
 function showProgress() {
   if (language === 'zh') {
-    const harvested = farm.plots.filter(plot => plot.step === 4).length;
+    const harvested = harvestedPlots();
     byId('score').textContent = harvested + '／6 塊田已採收';
     updateInventory();
     return;
@@ -857,20 +1025,22 @@ function checkFarmAnswer(typed) {
   plot.word = '';
   if (plot.step === 4) {
     farm.berries++;
-    const harvested = farm.plots.filter(item => item.step === 4).length;
-    if (harvested % 2 === 0) {
+    farm.harvestRemainder = 1 - farm.harvestRemainder;
+    if (farm.harvestRemainder === 0) {
       farm.balls++;
       message += ' 也領到一顆種子球！';
     }
   } else {
     plot.word = nextWord(farm.plots, typed, activeLesson());
   }
+  if (plot.step === 4 && harvestedPlots() === 2) message += ' 現在可以進屋休息了！';
   saveFarm();
   selectedTarget = plot.step < 4 ? match : farm.plots.findIndex(item => item.step < 4);
   answer.value = '';
   renderTargets(match);
   moveHero(match, true);
   showProgress();
+  if (getRecord('farm').done === farm.nextOuting) message += ' 可以去短探險了！';
   feedback(message);
   playSound(plot.step === 4 ? [523,659,784] : [659,880]);
   readAnswer(typed);
@@ -939,9 +1109,7 @@ byId('restart').addEventListener('click', () => start(level));
 next.addEventListener('click', () => {
   playSound([440, 587, 784]);
   if (language === 'zh') {
-    farm.day++;
-    farm.plots = newPlots(activeLesson());
-    saveFarm();
+    advanceFarmDay();
   }
   start(language === 'zh' ? 0 : Math.min(level + 1, 2));
   sky.classList.add('arrival');
@@ -988,6 +1156,32 @@ byId('book').addEventListener('click', openBook);
 byId('close-book').addEventListener('click', () => byId('album').close());
 byId('encounter').addEventListener('click', openEncounter);
 byId('close-encounter').addEventListener('click', () => byId('encounter-dialog').close());
+byId('outing').addEventListener('click', openOuting);
+byId('close-outing').addEventListener('click', () => byId('outing-dialog').close());
+byId('outing-dialog').addEventListener('close', () => {
+  (byId('entry').hidden ? next : answer).focus();
+});
+byId('cabin').addEventListener('click', openCabin);
+byId('close-cabin').addEventListener('click', () => byId('cabin-dialog').close());
+byId('cabin-dialog').addEventListener('close', () => {
+  (byId('entry').hidden ? next : answer).focus();
+});
+byId('cabin-water').addEventListener('click', () => {
+  cabinScene('water', '🪟 💧 🥛', '喝完水，休息好了！回農場就能繼續照顧原來的田。');
+  byId('cabin-water').disabled = true;
+  byId('close-cabin').focus();
+  playSound([587,784]);
+});
+byId('cabin-sleep').addEventListener('click', () => {
+  if (byId('cabin-sleep').disabled) return;
+  byId('cabin-sleep').disabled = true;
+  byId('cabin-water').disabled = true;
+  advanceFarmDay();
+  start(0, false);
+  cabinScene('sleep', '🌙 🛏️ 💤', '睡醒就是第 ' + farm.day + ' 天！已採收的田可以重種，還在種的田會保留進度。');
+  byId('close-cabin').focus();
+  playSound([523,659,784]);
+});
 byId('encounter-dialog').addEventListener('close', () => {
   guestIndex = -1;
   ballMotion?.cancel();
