@@ -4,37 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="給國小三、四年級的繁體中文打字遊戲，也可以切換英文練習。">
-<title>動物探險隊｜繁體中文打字遊戲</title>
+<title>莓果小隊｜繁體中文打字農場</title>
 <style>
-:root{color-scheme:dark;--night:#101329;--panel:#1d2141;--line:#414873;--gold:#ffda89;--mint:#a0edcd;--muted:#c2c8e8}
+:root{color-scheme:light;--night:#f5f1e2;--panel:#fffdf4;--line:#d5c9aa;--gold:#f6ce77;--mint:#27644a;--muted:#526151}
 *{box-sizing:border-box}
-body{margin:0;background:var(--night);color:#fff8ed;font:1rem/1.55 system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at top,#fffaf0,var(--night) 68%);color:#263c2f;font:1rem/1.55 system-ui,sans-serif}
 main{width:min(1080px,calc(100% - 32px));margin:auto;padding:36px 0}
 header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px;flex-wrap:wrap}
 .controls{display:flex;gap:8px;flex-wrap:wrap}
 h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:.08em}
 header p,.hint{color:var(--muted)}
-button,input{font:inherit}button{cursor:pointer;background:#272d52;border:1px solid var(--line);border-radius:12px;color:inherit;padding:9px 15px}
-button:hover{background:#353d6b}button[aria-pressed=true],button.primary{background:var(--gold);color:#261d30;border-color:var(--gold);font-weight:700}
+button,input{font:inherit}button{cursor:pointer;background:#fffdf4;border:1px solid var(--line);border-radius:12px;color:inherit;padding:9px 15px}
+button:hover{background:#f0ead7}button[aria-pressed=true],button.primary{background:var(--gold);color:#302819;border-color:#bb8b3b;font-weight:700}
 :focus-visible{outline:3px solid var(--mint);outline-offset:4px}
-.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.layout{display:grid;gap:14px}
 .sky,.desk{border:1px solid var(--line);border-radius:24px;overflow:hidden}
-.sky{position:relative;min-height:445px;background:var(--scene,linear-gradient(#21688c 12%,#8fd3ef 64%,#66964e 65%,#45814a));padding:22px}
-.sky[data-scene="deliver"]{--scene:linear-gradient(#287b9c 10%,#9bdfed 60%,#349ab1 61%,#256b87)}
-.sky[data-scene="deliver"] .hill{bottom:-32%;background:#242d57}
-.sky[data-scene="deliver"] .house{display:none}
-.sky[data-scene="forest"]{--scene:linear-gradient(#16294f,#1e6655)}
-.sky[data-scene="beach"]{--scene:linear-gradient(#13658b 5%,#74c9e9 57%,#119da6 58%,#086d82 77%,#dca56c 78%)}
-.sky[data-scene="field"]{--scene:linear-gradient(#2b75a8 12%,#93d6f6 57%,#41985d 58%,#246549 78%,#9a4743 79%)}
-.sky[data-scene="forest"] .hill{background:#194435}
-.sky[data-scene="forest"] .hill.second{background:#102d29}
-.sky:is([data-scene="beach"],[data-scene="field"]) :is(.hill,.house){display:none}
+.sky{position:relative;min-height:390px;background:var(--scene,linear-gradient(#91d4ea,#e3f3ce 48%,#a3c970 49%,#6ca669));padding:18px;isolation:isolate}
+.sky::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 12% 5% at 18% 28%,#fff7e0df 95%,transparent),radial-gradient(ellipse 9% 4% at 28% 26%,#fff7e0cf 95%,transparent),radial-gradient(ellipse 8% 3% at 67% 22%,#fff7e0c9 95%,transparent),radial-gradient(ellipse 11% 5% at 76% 26%,#fff7e0b8 95%,transparent)}
+.sky::after{content:"";position:absolute;inset:49% 0 0;pointer-events:none;background:radial-gradient(ellipse 42% 110% at 50% 105%,#f3d497a8 0 47%,transparent 48%),radial-gradient(circle at 20% 35%,#f9f6c8a8 0 2px,transparent 3px) 0 0/30px 24px;opacity:.75}
+.sky[data-scene="deliver"]{--scene:linear-gradient(#9ed8e7,#e2edb2 48%,#a8c582 49%,#71945a)}
+.sky[data-scene="forest"]{--scene:linear-gradient(#f2b878,#f5de99 47%,#acb672 48%,#778d62)}
+.sky[data-scene="beach"]{--scene:linear-gradient(#7284b0,#e9aa86 51%,#7b955b 52%,#4d7059)}
+.sky[data-scene="field"]{--scene:linear-gradient(#343c63,#b4849a 48%,#777e59 49%,#475e47)}
+.sky[data-weather="morning"]{--scene:linear-gradient(#95d9ee,#f7e8bd 48%,#a6cb80 49%,#71a575)}
+.sky[data-weather="sunset"]{--scene:linear-gradient(#b797c5,#ffc78b 48%,#a8b06e 49%,#767e58)}
+.sky[data-weather="night"]{--scene:linear-gradient(#303965,#77769f 48%,#657d68 49%,#43624f)}
+.sky[data-weather="night"]::before{background:radial-gradient(circle,#fff4ca 0 1px,transparent 2px) 8px 3px/37px 27px;bottom:53%}
+.sky[data-weather="night"] .moon{background:#fff3c9;box-shadow:0 0 36px #f8dd9a8c}
+.sky[data-weather="night"] .moon::after{display:block}
+.sky[data-weather="sunset"] .moon{top:32%;background:#ffcb76}
+.sky[data-weather="night"] .house{display:block}
+.sky[data-scene="field"]::before{background:radial-gradient(circle,#fff7cf 0 1px,transparent 2px) 12px 4px/43px 29px;bottom:53%}
+.sky[data-scene="beach"]::after{background:radial-gradient(ellipse 58% 160% at 52% 106%,#f4cb92a8 0 45%,transparent 46%)}
 .sky:is([data-scene="beach"],[data-scene="field"]) .star{color:#203a62}
 .sky:is([data-scene="beach"],[data-scene="field"]) .star.lit{color:#fff0a9;text-shadow:0 1px 4px #49331b,0 0 16px #fff0a9}
 .sky-head span,.sky-head strong{background:#121831e8;padding:4px 10px;border-radius:10px}
-.landmarks{position:absolute;bottom:16%;width:100%;left:0;text-align:center;font-size:clamp(2rem,7vw,4.3rem);letter-spacing:.3em;white-space:nowrap}
-.hero{position:absolute;bottom:5%;left:7%;padding:4px 10px;border-radius:14px;background:#151a32e8;color:white;text-align:center;font-weight:700}
-.hero span{display:block;font-size:clamp(1.8rem,6vw,3rem);line-height:1.1}
+.landmarks{position:absolute;z-index:1;bottom:6%;left:5%;right:5%;display:flex;justify-content:space-between;font-size:clamp(2.2rem,7vw,5.2rem);pointer-events:none;filter:drop-shadow(0 8px 1px #2946353b)}
+.hero{position:absolute;z-index:3;top:var(--hero-y,86%);left:var(--hero-x,12%);transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:left .54s cubic-bezier(.3,.65,.4,1),top .54s cubic-bezier(.3,.65,.4,1)}
+.hero strong{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#fff9e7;color:#304330;border:1px solid #d1bd91;border-radius:20px;padding:0 7px;font-size:.75rem;white-space:nowrap}
+.hero-body{position:relative;display:block;border-radius:50%;background:#fff4d9;border:2px solid #edc683;padding:3px;box-shadow:0 4px 2px #35433144;font-size:clamp(1.45rem,4vw,2.4rem);line-height:1.05}
+.hero-body::after{content:"";position:absolute;bottom:-4px;left:20%;width:23%;height:5px;border-radius:50%;background:#845847;box-shadow:calc(.45em) 0 #845847;z-index:-1}
 .picker{width:min(540px,100%);margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,5vw,34px)}
 .picker p{color:var(--muted);margin:8px 0 18px}
 .heroes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -52,78 +61,164 @@ button:hover{background:#353d6b}button[aria-pressed=true],button.primary{backgro
 .star{position:absolute;transform:translate(-50%,-50%);color:#aab3dc;font-size:1.8rem;line-height:1}
 .star.lit{color:var(--gold);text-shadow:0 0 18px #ffd982;animation:glow .45s ease-out}
 @keyframes glow{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}
-.hill{position:absolute;bottom:-27%;left:-25%;width:100%;height:47%;border-radius:50%;background:#24264b}
-.hill.second{left:32%;bottom:-32%;background:#191e3e}
-.house{position:absolute;bottom:9%;left:42%;width:80px;height:56px;background:#644f78;border-radius:4px}
+.hill{position:absolute;bottom:25%;left:-25%;width:100%;height:40%;border-radius:50%;background:#679c74b5}
+.hill.second{left:42%;bottom:30%;background:#7ba38dc2}
+.sky[data-scene="field"] .hill{background:#4d6d62}
+.house{position:absolute;bottom:18%;left:81%;width:80px;height:56px;background:#e6b478;border-radius:4px;display:none}
+.sky[data-scene="field"] .house{display:block}
 .house:before{content:"";position:absolute;bottom:100%;left:-10px;border:50px solid transparent;border-top:0;border-bottom:35px solid #87678f}
-.house:after{content:"";position:absolute;bottom:0;left:30px;width:20px;height:33px;border-radius:10px 10px 0 0;background:var(--gold);box-shadow:0 0 18px #ffda8955}
-.desk{background:var(--panel);padding:22px;display:flex;flex-direction:column;gap:15px}
+.house:after{content:"";position:absolute;bottom:0;left:30px;width:20px;height:33px;border-radius:10px 10px 0 0;background:var(--gold);box-shadow:0 0 24px 10px #ffda8985}
+.desk{background:var(--panel);padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px 20px;align-items:center}
+.desk :is(.languages,.levels,.story,.ending,.footer,.lesson-picker){grid-column:1/-1}
+.desk .status{grid-column:2}
+.desk.chinese #entry,.desk.chinese .status{grid-column:1/-1}
+.desk.chinese #entry{width:min(640px,100%);justify-self:center}
+.desk.chinese .status{text-align:center}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .languages{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .levels button{padding:9px 4px}
-.prompt{background:#151932;border:1px solid var(--line);border-radius:16px;text-align:center;padding:16px}
+.trail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0 0 14px;padding:0;gap:6px}
+.trail li{text-align:center;background:#fffdf4;border:1px solid var(--line);border-radius:12px;padding:7px 2px;font-size:.85rem;color:var(--muted)}
+.trail li[aria-current="step"]{border-color:#bd8239;background:#fff0c9;color:#62471c;font-weight:700}
+.trail li[data-earned="true"]{background:#ddedcf;color:var(--mint)}
+.trail li span{display:block;font-size:1.25rem}
+.targets{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 12px;width:min(650px,100%);margin:34px auto 58px}
+.target{min-width:0;min-height:83px;padding:4px 2px;display:flex;justify-content:center;align-items:center;font-size:clamp(1.15rem,4vw,1.7rem);font-weight:700;gap:5px;border:2px solid #d5bd88;background:#fff9e7;box-shadow:0 5px 0 #31583d66}
+.target[aria-pressed=true]{background:#fff0b4;color:#493314;border-color:#ac792b}
+.target:disabled{cursor:default;background:#deebca;color:var(--mint);border-color:#83a772;opacity:1}
+.target.just-solved{animation:card-pop .42s ease-out}
+.targets.farm-plots{gap:25px 14px;margin:26px auto 56px}
+.farm-plots .target{position:relative;flex-direction:column;min-height:116px;gap:3px;border-radius:18px;background:linear-gradient(145deg,#edf3cf,#d5e8af);border-color:#668952}
+.farm-plots .target[data-step="1"]{background:repeating-linear-gradient(155deg,#e3c49b 0 17px,#d6b286 17px 19px);border-color:#937048}
+.farm-plots .target[data-step="2"]{background:#eae2b7;border-color:#a39458}
+.farm-plots .target[data-step="3"]{background:#d4e7a9;border-color:#648c51}
+.farm-plots .target[data-step="4"]{background:#fff0cd;border-color:#a98551}
+.farm-plots .target[aria-pressed="true"]{outline:3px solid #9b581d;outline-offset:-4px}
+.plot-stage{font-size:.82rem;color:#29412e}
+.plot-stage b{font-size:1.4rem;margin-right:.24em}
+.plot-fx{position:absolute;inset:0;z-index:2;pointer-events:none}
+.plot-fx span{position:absolute;left:50%;top:40%;font-size:1.45rem;opacity:0;animation:scatter .78s cubic-bezier(.15,.7,.35,1) both;animation-delay:var(--delay)}
+.plot-fx[data-step="2"] span{animation-name:seed-drop}
+.plot-fx[data-step="3"] span{animation-name:water-drop}
+.plot-fx[data-step="4"] span{animation-name:harvest-hop}
+@keyframes scatter{10%{opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),-46px) rotate(var(--turn));opacity:0}}
+@keyframes seed-drop{0%{transform:translate(var(--dx),-41px) rotate(var(--turn));opacity:0}22%{opacity:1}70%{transform:translate(var(--dx),8px);opacity:1}100%{transform:translate(var(--dx),12px) scale(.35);opacity:0}}
+@keyframes water-drop{0%{transform:translate(var(--dx),-45px);opacity:0}20%{opacity:1}66%{transform:translate(var(--dx),12px);opacity:1}100%{transform:translate(var(--dx),17px) scaleX(1.8) scaleY(.22);opacity:0}}
+@keyframes harvest-hop{10%{opacity:1}40%{transform:translate(var(--dx),-35px) rotate(var(--turn));opacity:1}72%{transform:translate(var(--dx),-43px) rotate(0);opacity:1}100%{transform:translate(var(--dx),-50px) scale(.2);opacity:0}}
+.farm-plots .target-word:not(:empty){background:#fffaf0;border-radius:10px;padding:2px 8px;box-shadow:0 2px 0 #7e624a33}
+.farm-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.inventory{display:flex;flex-wrap:wrap;gap:6px}
+.inventory span{border:1px solid var(--line);background:var(--panel);border-radius:24px;padding:5px 10px}
+.farm-actions{display:flex;gap:6px;flex-wrap:wrap}
+.album{width:min(620px,calc(100% - 24px));max-height:calc(100% - 28px);border:1px solid var(--line);border-radius:24px;background:var(--panel);color:inherit;padding:20px}
+.album::backdrop{background:#1b372ca8}
+.album header{margin:0 0 12px}
+.creatures{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;padding:0;list-style:none}
+.creatures li{padding:8px;border-radius:12px;background:#edf2dc;text-align:center}
+.creatures span{display:block;font-size:1.9rem}
+.encounter-stage{height:150px;position:relative;display:grid;place-items:center;border-radius:16px;background:linear-gradient(#cfeac5,#91bd81);overflow:hidden}
+.mascot{display:block;position:relative;width:92px;height:62px;margin:24px auto 8px;border:2px solid #674c5e;border-radius:49% 49% 44% 44%;background:var(--fur,#f5c2be);box-shadow:inset 0 -8px #60446015,0 5px #496f4d38;isolation:isolate}
+.mascot::before,.mascot::after{content:"";position:absolute;z-index:-1;top:-23px;width:26px;height:34px;border:2px solid #674c5e;border-radius:70% 60% 48% 35%;background:var(--fur,#f5c2be);box-shadow:inset 0 0 0 5px #ffffff35}
+.mascot::before{left:8px;transform:rotate(-24deg)}.mascot::after{right:8px;transform:rotate(24deg)}
+.mascot[data-shape="1"]{border-radius:46% 46% 30% 30%}.mascot[data-shape="1"]::before,.mascot[data-shape="1"]::after{height:25px;top:-14px;border-radius:50%}
+.mascot[data-shape="2"]{width:78px;border-radius:45% 45% 49% 49%}.mascot[data-shape="2"]::before,.mascot[data-shape="2"]::after{width:19px;height:41px;top:-27px}
+.mascot[data-shape="3"]{width:100px;height:54px;border-radius:60% 58% 40% 42%}.mascot[data-shape="3"]::before,.mascot[data-shape="3"]::after{transform:rotate(0);height:22px;top:-12px}
+.mascot-face{position:absolute;inset:0;display:grid;place-items:center;color:#39273c;font:bold 1.35rem system-ui;background:radial-gradient(ellipse 7px 4px at 23% 60%,#ef8f9d 95%,transparent),radial-gradient(ellipse 7px 4px at 77% 60%,#ef8f9d 95%,transparent)}
+.mascot-badge{position:absolute;top:-14px;left:0;right:0;text-align:center;font-size:1.4rem}
+#guest .mascot{transform:scale(1.32);animation:mascot-wiggle 2s ease-in-out infinite}
+@keyframes mascot-wiggle{50%{transform:translateY(-6px) scale(1.32) rotate(3deg)}}
+.creatures li .mascot-face{font-size:1.35rem}.creatures li .mascot-badge{font-size:1.4rem}
+.accuracy-table{width:100%;border-collapse:collapse;text-align:left}
+.accuracy-table :is(td,th){padding:8px 5px;border-bottom:1px solid var(--line)}
+#throw-form{display:grid;gap:8px}
+.lesson-picker{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.lesson-picker label{margin:0;font-weight:700}
+.lesson-picker select{font:inherit;max-width:100%;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:inherit}
+#throw-prompt{font-size:1.55rem;color:#305740}
+.seed-ball{position:absolute;left:10%;bottom:14%;width:25px;height:25px;border-radius:50%;background:#e7b85f;border:3px solid #fff1c6;box-shadow:0 0 0 2px #81622d}
+.encounter-copy{margin:12px 0}
+@keyframes card-pop{50%{transform:scale(1.06);box-shadow:0 0 18px #fff5b8}}
+.target .glyph{display:flex;flex-direction:column-reverse;gap:0;margin:0}
+.target .phonetic{font-size:.48em}
+.target-word{display:flex;gap:.15em}
+.target .done{color:#27644a}
+.target .next{color:#784512}
+.prompt{background:#f7f1dc;border:1px solid var(--line);border-radius:16px;text-align:center;padding:8px}
 .word{font:700 clamp(2rem,6vw,3.4rem)/1.4 system-ui,sans-serif;letter-spacing:.06em}
-.done{color:var(--mint)}.next{color:var(--gold);text-decoration:underline;text-underline-offset:.12em}
+.done{color:var(--mint)}.next{color:#7c4b16;text-decoration:underline;text-underline-offset:.12em}
 .glyph{display:inline-flex;align-items:center;gap:.18em;margin:0 .1em}
-.phonetic{font-size:.36em;letter-spacing:0;color:#d8dafa;white-space:nowrap}
-.story{color:var(--muted)}.story strong{display:block;color:var(--gold);font-size:1.15rem}
-.ending{color:var(--mint);background:#132b39;border-radius:12px;padding:12px}
-.bird{position:absolute;left:76%;top:21%;font-size:2rem;filter:drop-shadow(0 0 10px #ffda89)}
+.phonetic{font-size:.36em;letter-spacing:0;color:#4d6252;white-space:nowrap}
+.story{color:var(--muted)}.story strong{display:block;color:#315a40;font-size:1.15rem}
+.ending{color:var(--mint);background:#e9f1dc;border-radius:12px;padding:12px}
 label{display:block;margin-bottom:6px}
-input{width:100%;padding:12px 14px;border:1px solid #7780aa;border-radius:10px;background:#11152e;color:white}
-input[aria-invalid=true]{border-color:#ffacbc}
-.status{min-height:1.6em;color:var(--mint)}.status.error{color:#ffb9c6}
+input{width:100%;padding:12px 14px;border:1px solid #798c70;border-radius:10px;background:#fffdf6;color:#253629}
+input[aria-invalid=true]{border-color:#bd544f}
+.status{min-height:1.6em;color:var(--mint)}.status.error{color:#a3322b}
 .footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;flex-wrap:wrap}
 [hidden]{display:none!important}
-@media(max-width:720px){main{padding:22px 0}header{margin-bottom:14px}.layout{grid-template-columns:1fr}.sky{min-height:225px}.moon{width:51px;top:27%}.house{transform:scale(.68);transform-origin:bottom}.desk{padding:16px}.star{font-size:1.35rem}}
-@media(prefers-reduced-motion:reduce){.star.lit,.sky.arrival{animation:none}}
+@media(max-width:600px){main{padding:16px 0}header{margin-bottom:12px}.sky{min-height:310px;padding:10px}.targets{gap:35px 6px;margin-top:20px}.target{min-height:64px}.moon{width:51px;top:27%}.house{transform:scale(.68);transform-origin:bottom}.desk{padding:12px;gap:8px}.star{font-size:1.35rem}}
+@media(prefers-reduced-motion:reduce){.star.lit,.sky.arrival,.target.just-solved,.plot-fx span,#guest .mascot{animation:none}.hero{transition:none}}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div><h1>動物探險隊</h1><p>打字解鎖線索，幫動物們辦一場同樂會。</p></div>
+    <div><h1>莓果小隊</h1><p>種出莓果，拜訪草地上的小精靈。</p></div>
     <div class="controls">
       <button id="sound" type="button" aria-pressed="true">音效</button>
       <button id="speech" type="button" aria-pressed="true">朗讀答對的字詞</button>
+      <button id="records" type="button" hidden>學習紀錄</button>
       <button id="change-hero" type="button" hidden>換主角</button>
     </div>
   </header>
   <section id="picker" class="picker" aria-labelledby="pick-title">
-    <h2 id="pick-title">選一位探險隊長</h2>
-    <p>動物園的同樂會快開始了，幾位動物朋友需要幫忙。選好隊長，一起出發！</p>
+    <h2 id="pick-title">選一位農場小幫手</h2>
+    <p>這座農場的莓果會吸引小精靈。選一位小幫手，開始照顧莓果田吧！</p>
     <div class="heroes">
       <button type="button" data-hero="0"><span aria-hidden="true">🐱</span>小貓</button>
       <button type="button" data-hero="1"><span aria-hidden="true">🐰</span>小兔</button>
       <button type="button" data-hero="2"><span aria-hidden="true">🦊</span>小狐</button>
     </div>
   </section>
-  <div class="layout" id="game" hidden>
-    <section class="sky" aria-labelledby="sky-title">
-      <div class="sky-head"><span id="sky-title">今晚的星空</span><strong id="score"></strong></div>
+  <div id="game" hidden>
+  <div class="farm-tools" id="farm-tools">
+    <div class="inventory" id="inventory" aria-label="農場背包">
+      <span id="day"></span><span id="berries"></span><span id="balls"></span>
+    </div>
+    <div class="farm-actions">
+      <button id="encounter" type="button">去草地找精靈</button>
+      <button id="book" type="button">圖鑑</button>
+    </div>
+  </div>
+  <div class="layout">
+    <section class="sky" aria-labelledby="sky-title" tabindex="0" aria-describedby="tip">
+      <div class="sky-head"><span id="sky-title">莓果田</span><strong id="score"></strong></div>
       <div class="moon" aria-hidden="true"></div>
       <div class="stars" id="stars" aria-hidden="true"></div>
-      <span id="bird" class="bird" aria-hidden="true" hidden>🐦</span>
       <div class="hill" aria-hidden="true"></div><div class="hill second" aria-hidden="true"></div>
       <div class="house" aria-hidden="true"></div>
       <div id="landmarks" class="landmarks" aria-hidden="true"></div>
-      <div class="hero"><span id="hero-icon" aria-hidden="true"></span><strong id="hero-name"></strong></div>
+      <div class="targets" id="targets" role="group" aria-label="選擇這一關的打字目標"></div>
+      <div class="hero" id="hero"><span class="hero-body" id="hero-icon" aria-hidden="true"></span><strong id="hero-name"></strong></div>
     </section>
-    <section class="desk" aria-label="打字練習">
+    <section class="desk" id="desk" aria-label="打字練習">
       <div class="languages" role="group" aria-label="選擇練習語言">
         <button type="button" data-language="zh">繁體中文</button>
         <button type="button" data-language="en">英文</button>
       </div>
+      <div class="lesson-picker" id="lesson-picker">
+        <label for="lesson-option">康軒國語・三年級上學期</label>
+        <select id="lesson-option"></select>
+      </div>
       <div id="english-levels" class="levels" role="group" aria-label="選擇英文關卡">
-        <button type="button" data-level="0">找星星</button>
-        <button type="button" data-level="1">送星星</button>
-        <button type="button" data-level="2">點亮星路</button>
+        <button type="button" data-level="0">單字母</button>
+        <button type="button" data-level="1">兩字母</button>
+        <button type="button" data-level="2">三字母</button>
       </div>
       <p id="story" class="story"><strong id="chapter"></strong><span id="scene"></span></p>
-      <div class="prompt">
-        <p class="hint" id="card-label">這封郵件的代號</p>
+      <div class="prompt" id="english-prompt">
+        <p class="hint" id="card-label">照著打出這些字</p>
         <div class="word" id="word"></div>
-        <button id="phonetics" type="button" aria-pressed="true">顯示注音</button>
       </div>
       <div id="entry">
         <label for="answer">照著輸入</label>
@@ -133,23 +228,38 @@ input[aria-invalid=true]{border-color:#ffacbc}
       <p id="ending" class="ending" role="status" hidden></p>
       <div class="footer">
         <p id="tip" class="hint">不限時，大小寫都可以。</p>
+        <button id="phonetics" type="button" aria-pressed="true">顯示注音</button>
         <button id="restart" type="button">重新練習</button>
       </div>
       <button id="continue" class="primary" type="button" hidden></button>
     </section>
   </div>
+  </div>
+  <dialog class="album" id="album" aria-labelledby="album-title">
+    <header><h2 id="album-title">精靈圖鑑</h2><button id="close-book" type="button">關閉</button></header>
+    <ul class="creatures" id="creatures"></ul>
+  </dialog>
+  <dialog class="album" id="encounter-dialog" aria-labelledby="encounter-title">
+    <header><h2 id="encounter-title">莓果草地</h2><button id="close-encounter" type="button">回農場</button></header>
+    <div class="encounter-stage" id="encounter-stage" aria-hidden="true"><span id="guest"></span><span class="seed-ball" id="seed-ball" hidden></span></div>
+    <p class="encounter-copy" role="status" id="encounter-copy"></p>
+    <form id="throw-form" autocomplete="off">
+      <label for="throw-answer">打出 <strong id="throw-prompt"></strong> 再按 Enter 投球</label>
+      <input id="throw-answer" type="text" lang="zh-Hant" autocomplete="off" spellcheck="false" required>
+      <button class="primary" id="toss" type="submit">投出種子球</button>
+    </form>
+  </dialog>
+  <dialog class="album" id="records-dialog" aria-labelledby="records-title">
+    <header><h2 id="records-title">學習紀錄</h2><button id="close-records" type="button">關閉</button></header>
+    <p>首次正確率＝一次打對的題數 ÷ 已完成題數。選字中的注音不計分。</p>
+    <table class="accuracy-table"><thead><tr><th scope="col">練習</th><th scope="col">完成</th><th scope="col">首次正確</th><th scope="col">正確率</th></tr></thead><tbody id="record-rows"></tbody></table>
+    <p class="hint">紀錄保存在這台裝置的瀏覽器。</p>
+  </dialog>
 </main>
 <script>
 const practice = {
   zh: {
-    sets: [
-      ['山', '河', '橋', '路', '門', '入口', '地圖', '背包', '石頭', '腳印', '方向', '木牌'],
-      ['水', '魚', '船', '蝦', '浪', '池塘', '小鴨', '浮板', '水草', '岸邊', '划船', '救生'],
-      ['風', '葉', '果', '鳥', '樹', '小鳥', '森林', '迷路', '月亮', '星光', '松鼠', '回家'],
-      ['海', '沙', '蟹', '螺', '貝', '貝殼', '彩帶', '沙灘', '海星', '螃蟹', '沙堡', '腳丫'],
-      ['跑', '跳', '鼓', '旗', '球', '操場', '跑道', '接力', '拍手', '加油', '歡笑', '點心'],
-    ],
-    tip: '切到中文輸入法，選好字後會自動判題。不限時。',
+    tip: '可點選田地，或在場景用方向鍵移動。中文選字後自動判題，不限時。',
   },
   en: {
     labels: ['單字母', '兩字母', '三字母'],
@@ -161,32 +271,84 @@ const practice = {
     tip: '切到英文輸入法。不限時，大小寫都可以。',
   },
 };
-const chapters = [
-  {id:'search', place:'動物園入口', title:'拼出探險地圖', art:'🗺️　🌳', token:'🧩', unit:'塊地圖已拼好', action:'找到一塊地圖！', story:'一陣風吹散了導覽地圖。把六塊地圖拼起來，看看誰需要幫忙。', win:'地圖拼好了', ending:'地圖上畫著池塘，旁邊有小鴨留下的求助記號。走，我們去看看！', next:'前往池塘'},
-  {id:'deliver', place:'小鴨池塘', title:'搭一座浮橋', art:'🦆　🪷', token:'🪵', unit:'塊浮板已放好', action:'浮橋又長了一點！', story:'橋被水沖走了，小鴨過不了河。每答對一題，就放一塊浮板。', win:'小鴨過橋了', ending:'小鴨帶你走到森林入口。天色暗了，樹叢裡傳來小鳥的叫聲。', next:'前往森林'},
-  {id:'forest', place:'夜光森林', title:'為小鳥點亮回家的路', art:'🌲🌳🌲', token:'💡', unit:'盞路燈已點亮', action:'路燈亮了！', story:'小鳥在森林裡迷路了。點亮樹間的路燈，牠就能找到自己的鳥巢。', win:'小鳥到家了', ending:'小鳥說，牠在海邊看到同樂會的彩帶被風吹散了。天亮後，牠願意帶你去找。', next:'天亮後去海邊'},
-  {id:'beach', place:'晨光海灘', title:'找回同樂會彩帶', art:'🐚　🌊', token:'🎀', unit:'條彩帶已找到', action:'找到一條彩帶了！', story:'小鳥在空中帶路。沿著沙灘找一找，彩帶可能藏在貝殼或沙堡旁。', win:'彩帶找齊了', ending:'彩帶找齊了！小鳥帶著彩帶飛向操場，動物朋友們已經在那裡集合。', next:'前往操場'},
-  {id:'field', place:'動物操場', title:'掛旗開同樂會', art:'🐻　🐵　🏁', token:'🚩', unit:'面小旗已掛好', action:'掛好一面小旗了！', story:'大家排好隊，等著玩接力。把小旗用彩帶掛起來，同樂會就能開始了。', win:'同樂會開始了', ending:'小鴨跑第一棒，小鳥飛過終點，大家拍手大笑。牠們把第一份點心留給你：「隊長，今天一起玩吧！」', next:'再玩一次'},
+const heroes = [['🐱','小貓'],['🐰','小兔'],['🦊','小狐']];
+const steps = [
+  ['🌾','開墾','泥土翻好了！'],
+  ['🟫','播種','莓果種子種下去了！'],
+  ['🌱','澆水','喝飽水，莓果變紅了！'],
+  ['🍓','採收','收下一顆莓果！'],
+  ['🧺','已採收'],
 ];
-const heroes = [['🐱','小貓隊長'],['🐰','小兔隊長'],['🦊','小狐隊長']];
+const species = [
+  ['🍃','葉耳','喜歡把落葉堆成自己的小床。'],
+  ['🍄','菇帽','下雨後會戴著大帽子出門。'],
+  ['🌙','月絨','天黑後才伸懶腰，最愛看月亮。'],
+  ['🐝','蜜翅','飛過花叢時會發出輕輕的嗡嗡聲。'],
+  ['🫧','泡尾','開心時會用尾巴吹出一串泡泡。'],
+  ['🌷','花鼻','鼻尖聞到莓果香就會變紅。'],
+  ['✨','光蹄','跑過草地時會留下亮亮的腳印。'],
+  ['☁️','雲朵仔','吃飽後會像一朵雲一樣慢慢飄走。'],
+];
+const curriculum = {
+  "3": {
+    label: "三年級上學期", edition: "115 康軒版", lessons: [
+      {"number":1,"title":"字的小旅行","characters":["字","舟","灑","載","航","忌","妒","失","讓"],"words":["心字","輕舟","航行","忌妒","消失","小舟"]},
+      {"number":2,"title":"妙故事點點名","characters":["窗","戶","名","板","答","案","專","穫","賽","已","傘","似","追","喊","歪","霧","晃","亂"],"words":["窗戶","點名","黑板","答案","專心","收穫","比賽","已經","雨傘","晃動","喊叫","窗外"]},
+      {"number":3,"title":"繞口令村","characters":["由","暴","迷","岸","撞","扶","店","闆","機","料","實","繞","留","觀","獅"],"words":["由於","暴風雨","迷失","上岸","撞到","扶著","老闆","飛機","用料","實在","繞口令","停留","參觀","獅子"]},
+      {"number":4,"title":"小丑魚和海葵","characters":["擺","露","懷","準","射","刺","痛","使","毒","欺","負","感","遇","危","葵","丑","觸"],"words":["擺動","露出","抓準","射出","刺針","好痛","使出","有毒","欺負","感動","遇到","危險","海葵","小丑魚","觸手"]},
+      {"number":5,"title":"飛舞的絲帶","characters":["球","練","習","努","總","段","利","壓","秒","整","該","必","通","場","導","貴","絲","綁","鬆","翩"],"words":["金球","練習","努力","總指導","利用","壓住","秒針","整排","必定","操場","絲帶","翩翩","通通"]},
+      {"number":6,"title":"小女生","characters":["非","關","澡","怕","奮","應","平","毛","肚","蓋","柔","揉","副","膠","喵","茸","黏"],"words":["非常","關門","洗澡","哪怕","奮力","回應","平時","肚子","蓋上","柔細","膠水貓","喵喵","毛茸茸","黏人"]},
+      {"number":7,"title":"淡水小鎮","characters":["統","商","古","阿","婆","鐵","硬","愈","蒼","坡","憶","夕","盪","網","嚼"],"words":["傳統","商行","古老","阿婆","鐵蛋","蒼老","山坡","回憶","夕陽","搖盪","網魚"]},
+      {"number":8,"title":"安平古堡參觀記","characters":["育","博","史","型","功","敗","守","護","勇","兵","附","瞭","頂","標","荷","蘭","鄭","駐","炮"],"words":["教育","博物館","史料","模型","成功","打敗","守護","勇敢","士兵","附近","瞭望臺","屋頂","地標","荷蘭","駐守","古炮","炮口"]},
+      {"number":9,"title":"馬太鞍的巴拉告","characters":["蓮","溼","族","別","式","造","語","層","植","或","釣","智","慧","態","鞍","蝦"],"words":["花蓮","溼地","阿美族","特別","方式","打造","族語","底層","植物","釣魚","智慧","生態","馬太鞍","小蝦"]},
+      {"number":10,"title":"狐狸的故事","characters":["里","狐","兄","密","呀","踢","泥","棄","酸","鴉","肉","塊","計","壯","萬","狸","葡","萄"],"words":["萬里","狐狸","兄弟","祕密","飛踢","放棄","烏鴉","肉塊","妙計","強壯"]},
+      {"number":11,"title":"巨人的花園","characters":["曲","悅","拜","訪","免","離","漫","盼","枯","鑽","悟","拆","盛","隨","築","顯","恍","極"],"words":["歌曲","愉悅","拜訪","免得","離開","漫長","乾枯","鑽進","大悟","拆除","盛開","隨著","顯得","恍然"]},
+      {"number":12,"title":"模仿貓","characters":["農","羨","慕","仿","冠","優","雅","救","淚","松","咬","羽","易","揮","啼","啞","脖","齒","髒","掌"],"words":["農場","羨慕","模仿","雞冠","優雅","眼淚","松鼠","咬開","羽毛","容易","發揮","啼聲","沙啞","脖子","牙齒","掌聲","救起"]}
+    ]
+  }
+};
 const zhuyin = {
-  風:'ㄈㄥ', 山:'ㄕㄢ', 河:'ㄏㄜˊ', 橋:'ㄑㄧㄠˊ', 地:'ㄉㄧˋ',
-  月:'ㄩㄝˋ', 亮:'ㄌㄧㄤˋ', 星:'ㄒㄧㄥ',
-  小:'ㄒㄧㄠˇ', 鳥:'ㄋㄧㄠˇ', 森:'ㄙㄣ', 林:'ㄌㄧㄣˊ', 迷:'ㄇㄧˊ', 路:'ㄌㄨˋ',
-  光:'ㄍㄨㄤ', 方:'ㄈㄤ', 向:'ㄒㄧㄤˋ', 回:'ㄏㄨㄟˊ', 家:'ㄐㄧㄚ',
-  海:'ㄏㄞˇ', 沙:'ㄕㄚ', 浪:'ㄌㄤˋ', 貝:'ㄅㄟˋ', 殼:'ㄎㄜˊ', 彩:'ㄘㄞˇ', 帶:'ㄉㄞˋ', 灘:'ㄊㄢ',
-  操:'ㄘㄠ', 場:'ㄔㄤˇ', 跑:'ㄆㄠˇ', 道:'ㄉㄠˋ', 接:'ㄐㄧㄝ', 力:'ㄌㄧˋ',
-  拍:'ㄆㄞ', 手:'ㄕㄡˇ', 加:'ㄐㄧㄚ', 油:'ㄧㄡˊ', 歡:'ㄏㄨㄢ', 笑:'ㄒㄧㄠˋ',
-  門:'ㄇㄣˊ', 入:'ㄖㄨˋ', 口:'ㄎㄡˇ', 圖:'ㄊㄨˊ', 背:'ㄅㄟ', 包:'ㄅㄠ', 石:'ㄕˊ', 頭:'ㄊㄡ˙',
-  腳:'ㄐㄧㄠˇ', 印:'ㄧㄣˋ', 木:'ㄇㄨˋ', 牌:'ㄆㄞˊ', 水:'ㄕㄨㄟˇ', 魚:'ㄩˊ', 船:'ㄔㄨㄢˊ', 蝦:'ㄒㄧㄚ',
-  池:'ㄔˊ', 塘:'ㄊㄤˊ', 鴨:'ㄧㄚ', 浮:'ㄈㄨˊ', 板:'ㄅㄢˇ', 草:'ㄘㄠˇ', 岸:'ㄢˋ', 邊:'ㄅㄧㄢ',
-  划:'ㄏㄨㄚˊ', 救:'ㄐㄧㄡˋ', 生:'ㄕㄥ', 葉:'ㄧㄝˋ', 果:'ㄍㄨㄛˇ', 樹:'ㄕㄨˋ', 松:'ㄙㄨㄥ', 鼠:'ㄕㄨˇ',
-  蟹:'ㄒㄧㄝˋ', 螺:'ㄌㄨㄛˊ', 螃:'ㄆㄤˊ', 堡:'ㄅㄠˇ', 丫:'ㄧㄚ',
-  跳:'ㄊㄧㄠˋ', 鼓:'ㄍㄨˇ', 旗:'ㄑㄧˊ', 球:'ㄑㄧㄡˊ', 點:'ㄉㄧㄢˇ', 心:'ㄒㄧㄣ',
+  上: "ㄕㄤˋ", 丑: "ㄔㄡˇ", 乾: "ㄍㄢ", 亂: "ㄌㄨㄢˋ", 人: "ㄖㄣˊ", 令: "ㄌㄧㄥˋ", 仿: "ㄈㄤˇ", 似: "ㄙˋ",
+  住: "ㄓㄨˋ", 使: "ㄕˇ", 停: "ㄊㄧㄥˊ", 傘: "ㄙㄢˇ", 傳: "ㄔㄨㄢˊ", 優: "ㄧㄡ", 兄: "ㄒㄩㄥ", 免: "ㄇㄧㄢˇ",
+  兵: "ㄅㄧㄥ", 冠: "ㄍㄨㄢ", 出: "ㄔㄨ", 別: "ㄅㄧㄝˊ", 利: "ㄌㄧˋ", 到: "ㄉㄠˋ", 刺: "ㄘˋ", 副: "ㄈㄨˋ",
+  力: "ㄌㄧˋ", 功: "ㄍㄨㄥ", 努: "ㄋㄨˇ", 勇: "ㄩㄥˇ", 動: "ㄉㄨㄥˋ", 博: "ㄅㄛˊ", 危: "ㄨㄟ", 參: "ㄘㄢ",
+  口: "ㄎㄡˇ", 古: "ㄍㄨˇ", 叫: "ㄐㄧㄠˋ", 史: "ㄕˇ", 名: "ㄇㄧㄥˊ", 呀: "ㄧㄚ", 咬: "ㄧㄠˇ", 哪: "ㄋㄚˇ",
+  商: "ㄕㄤ", 啞: "ㄧㄚˇ", 啼: "ㄊㄧˊ", 喊: "ㄏㄢˇ", 喵: "ㄇㄧㄠ", 嚼: "ㄐㄧㄠˊ", 回: "ㄏㄨㄟˊ", 在: "ㄗㄞˋ",
+  地: "ㄉㄧˋ", 坡: "ㄆㄛ", 型: "ㄒㄧㄥˊ", 場: "ㄔㄤˇ", 塊: "ㄎㄨㄞˋ", 壓: "ㄧㄚ", 士: "ㄕˋ", 壯: "ㄓㄨㄤˋ",
+  夕: "ㄒㄧˋ", 外: "ㄨㄞˋ", 大: "ㄉㄚˋ", 太: "ㄊㄞˋ", 失: "ㄕ", 奮: "ㄈㄣˋ", 好: "ㄏㄠˇ", 妒: "ㄉㄨˋ",
+  妙: "ㄇㄧㄠˋ", 婆: "ㄆㄛˊ", 子: "ㄗ˙", 字: "ㄗˋ", 守: "ㄕㄡˇ", 定: "ㄉㄧㄥˋ", 容: "ㄖㄨㄥˊ", 密: "ㄇㄧˋ",
+  實: "ㄕˊ", 射: "ㄕㄜˋ", 專: "ㄓㄨㄢ", 導: "ㄉㄠˇ", 小: "ㄒㄧㄠˇ", 屋: "ㄨ", 層: "ㄘㄥˊ", 山: "ㄕㄢ",
+  岸: "ㄢˋ", 已: "ㄧˇ", 帶: "ㄉㄞˋ", 常: "ㄔㄤˊ", 平: "ㄆㄧㄥˊ", 底: "ㄉㄧˇ", 店: "ㄉㄧㄢˋ", 式: "ㄕˋ",
+  弟: "ㄉㄧˋ", 強: "ㄑㄧㄤˊ", 得: "ㄉㄜ˙", 心: "ㄒㄧㄣ", 必: "ㄅㄧˋ", 忌: "ㄐㄧˋ", 怕: "ㄆㄚˋ", 恍: "ㄏㄨㄤˇ",
+  悅: "ㄩㄝˋ", 悟: "ㄨˋ", 愈: "ㄩˋ", 愉: "ㄩˊ", 感: "ㄍㄢˇ", 態: "ㄊㄞˋ", 慕: "ㄇㄨˋ", 慧: "ㄏㄨㄟˋ",
+  憶: "ㄧˋ", 應: "ㄧㄥˋ", 懷: "ㄏㄨㄞˊ", 成: "ㄔㄥˊ", 或: "ㄏㄨㄛˋ", 戶: "ㄏㄨˋ", 手: "ㄕㄡˇ", 打: "ㄉㄚˇ",
+  扶: "ㄈㄨˊ", 抓: "ㄓㄨㄚ", 拆: "ㄔㄞ", 拜: "ㄅㄞˋ", 指: "ㄓˇ", 掌: "ㄓㄤˇ", 排: "ㄆㄞˊ", 揉: "ㄖㄡˊ",
+  揮: "ㄏㄨㄟ", 搖: "ㄧㄠˊ", 撞: "ㄓㄨㄤˋ", 操: "ㄘㄠ", 擺: "ㄅㄞˇ", 收: "ㄕㄡ", 放: "ㄈㄤˋ", 救: "ㄐㄧㄡˋ",
+  敗: "ㄅㄞˋ", 教: "ㄐㄧㄠˋ", 敢: "ㄍㄢˇ", 整: "ㄓㄥˇ", 料: "ㄌㄧㄠˋ", 方: "ㄈㄤ", 於: "ㄩˊ", 族: "ㄗㄨˊ",
+  易: "ㄧˋ", 時: "ㄕˊ", 晃: "ㄏㄨㄤˋ", 智: "ㄓˋ", 暴: "ㄅㄠˋ", 曲: "ㄑㄩˇ", 有: "ㄧㄡˇ", 望: "ㄨㄤˋ",
+  松: "ㄙㄨㄥ", 板: "ㄅㄢˇ", 枯: "ㄎㄨ", 柔: "ㄖㄡˊ", 案: "ㄢˋ", 棄: "ㄑㄧˋ", 植: "ㄓˊ", 極: "ㄐㄧˊ",
+  標: "ㄅㄧㄠ", 模: "ㄇㄛˊ", 機: "ㄐㄧ", 欺: "ㄑㄧ", 歌: "ㄍㄜ", 歪: "ㄨㄞ", 段: "ㄉㄨㄢˋ", 毒: "ㄉㄨˊ",
+  比: "ㄅㄧˇ", 毛: "ㄇㄠˊ", 水: "ㄕㄨㄟˇ", 沙: "ㄕㄚ", 泥: "ㄋㄧˊ", 洗: "ㄒㄧˇ", 海: "ㄏㄞˇ", 消: "ㄒㄧㄠ",
+  淚: "ㄌㄟˋ", 準: "ㄓㄨㄣˇ", 溼: "ㄕ", 漫: "ㄇㄢˋ", 澡: "ㄗㄠˇ", 灑: "ㄙㄚˇ", 炮: "ㄆㄠˋ", 烏: "ㄨ",
+  然: "ㄖㄢˊ", 牙: "ㄧㄚˊ", 物: "ㄨˋ", 特: "ㄊㄜˋ", 狐: "ㄏㄨˊ", 狸: "ㄌㄧˊ", 獅: "ㄕ", 球: "ㄑㄧㄡˊ",
+  生: "ㄕㄥ", 用: "ㄩㄥˋ", 由: "ㄧㄡˊ", 留: "ㄌㄧㄡˊ", 痛: "ㄊㄨㄥˋ", 發: "ㄈㄚ", 盛: "ㄕㄥˋ", 盪: "ㄉㄤˋ",
+  盼: "ㄆㄢˋ", 眼: "ㄧㄢˇ", 瞭: "ㄌㄧㄠˋ", 硬: "ㄧㄥˋ", 祕: "ㄇㄧˋ", 秒: "ㄇㄧㄠˇ", 穫: "ㄏㄨㄛˋ", 窗: "ㄔㄨㄤ",
+  答: "ㄉㄚˊ", 築: "ㄓㄨˋ", 細: "ㄒㄧˋ", 統: "ㄊㄨㄥˇ", 絲: "ㄙ", 綁: "ㄅㄤˇ", 經: "ㄐㄧㄥ", 網: "ㄨㄤˇ",
+  練: "ㄌㄧㄢˋ", 總: "ㄗㄨㄥˇ", 繞: "ㄖㄠˋ", 美: "ㄇㄟˇ", 羨: "ㄒㄧㄢˋ", 羽: "ㄩˇ", 習: "ㄒㄧˊ", 翩: "ㄆㄧㄢ",
+  老: "ㄌㄠˇ", 聲: "ㄕㄥ", 肉: "ㄖㄡˋ", 肚: "ㄉㄨˋ", 育: "ㄩˋ", 脖: "ㄅㄛˊ", 膠: "ㄐㄧㄠ", 臺: "ㄊㄞˊ",
+  舟: "ㄓㄡ", 航: "ㄏㄤˊ", 花: "ㄏㄨㄚ", 茸: "ㄖㄨㄥˊ", 荷: "ㄏㄜˊ", 萄: "ㄊㄠˊ", 萬: "ㄨㄢˋ", 著: "ㄓㄜ˙",
+  葡: "ㄆㄨˊ", 葵: "ㄎㄨㄟˊ", 蒼: "ㄘㄤ", 蓋: "ㄍㄞˋ", 蓮: "ㄌㄧㄢˊ", 蘭: "ㄌㄢˊ", 蛋: "ㄉㄢˋ", 蝦: "ㄒㄧㄚ",
+  行: "ㄒㄧㄥˊ", 觀: "ㄍㄨㄢ", 觸: "ㄔㄨˋ", 計: "ㄐㄧˋ", 訪: "ㄈㄤˇ", 該: "ㄍㄞ", 語: "ㄩˇ", 護: "ㄏㄨˋ",
+  讓: "ㄖㄤˋ", 貓: "ㄇㄠ", 負: "ㄈㄨˋ", 貴: "ㄍㄨㄟˋ", 賽: "ㄙㄞˋ", 起: "ㄑㄧˇ", 踢: "ㄊㄧ", 載: "ㄗㄞˋ",
+  輕: "ㄑㄧㄥ", 農: "ㄋㄨㄥˊ", 近: "ㄐㄧㄣˋ", 迷: "ㄇㄧˊ", 追: "ㄓㄨㄟ", 通: "ㄊㄨㄥ", 造: "ㄗㄠˋ", 進: "ㄐㄧㄣˋ",
+  遇: "ㄩˋ", 鄭: "ㄓㄥˋ", 酸: "ㄙㄨㄢ", 里: "ㄌㄧˇ", 金: "ㄐㄧㄣ", 針: "ㄓㄣ", 釣: "ㄉㄧㄠˋ", 鐵: "ㄊㄧㄝˇ",
+  鑽: "ㄗㄨㄢ", 長: "ㄔㄤˊ", 門: "ㄇㄣˊ", 開: "ㄎㄞ", 闆: "ㄅㄢˇ", 關: "ㄍㄨㄢ", 阿: "ㄚ", 附: "ㄈㄨˋ",
+  除: "ㄔㄨˊ", 陽: "ㄧㄤˊ", 隨: "ㄙㄨㄟˊ", 險: "ㄒㄧㄢˇ", 雅: "ㄧㄚˇ", 雞: "ㄐㄧ", 離: "ㄌㄧˊ", 雨: "ㄩˇ",
+  霧: "ㄨˋ", 露: "ㄌㄨˋ", 非: "ㄈㄟ", 鞍: "ㄢ", 頂: "ㄉㄧㄥˇ", 顯: "ㄒㄧㄢˇ", 風: "ㄈㄥ", 飛: "ㄈㄟ",
+  館: "ㄍㄨㄢˇ", 馬: "ㄇㄚˇ", 駐: "ㄓㄨˋ", 髒: "ㄗㄤ", 鬆: "ㄙㄨㄥ", 魚: "ㄩˊ", 鴉: "ㄧㄚ", 黏: "ㄋㄧㄢˊ",
+  黑: "ㄏㄟ", 點: "ㄉㄧㄢˇ", 鼠: "ㄕㄨˇ", 齒: "ㄔˇ"
 };
 const positions = [[14,28],[37,19],[58,36],[25,60],[49,74],[83,64]];
-const route = [[12,82],[24,69],[36,55],[48,43],[60,32],[72,21]];
-const bridge = [[13,79],[27,79],[41,79],[55,79],[69,79],[83,79]];
 const byId = id => document.getElementById(id);
 const answer = byId('answer');
 const word = byId('word');
@@ -218,6 +380,233 @@ let wasInvalid = false;
 let heroSelected = false;
 let activeQuestions = [];
 const questions = () => activeQuestions;
+const course = curriculum['3'];
+const wordBank = [...new Set(course.lessons.flatMap(lesson => [...lesson.characters, ...lesson.words]))];
+const farm = loadFarm();
+let selectedTarget = 0;
+let heroMotion;
+let guestIndex = -1;
+let ballMotion;
+let throwWord = '';
+let throwMissed = false;
+let throwComposing = false;
+let englishMissed = false;
+const recordLabels = [['farm','中文農場'],['throw','中文投球'],['en','英文']];
+
+const palette = ['#bce2a0','#f6b49d','#c7bdf6','#ffe190','#a9dff2','#f3aaca','#ffca95','#e4daf2'];
+const catchCost = 2;
+
+function loadFarm() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem('berry-farm-v1'));
+    const validCount = value => Number.isSafeInteger(value) && value >= 0;
+    const validPlots = saved?.plots?.length === 6 && saved.plots.every(plot =>
+      Number.isInteger(plot.step) && plot.step >= 0 && plot.step <= 4 &&
+      (plot.step === 4 ? plot.word === '' : typeof plot.word === 'string')
+    );
+    if (validPlots && validCount(saved.day) && saved.day >= 1 && validCount(saved.berries) &&
+        validCount(saved.balls) && Array.isArray(saved.caught) &&
+        saved.caught.every(index => Number.isInteger(index) && index >= 0 && index < species.length)) {
+      saved.caught = [...new Set(saved.caught)];
+      if (!saved.records || typeof saved.records !== 'object' || Array.isArray(saved.records)) saved.records = {};
+      saved.lesson = course.lessons.some(lesson => lesson.number === saved.lesson) ? saved.lesson : 0;
+      return saved;
+    }
+  } catch {}
+  return {day:1, berries:0, balls:0, caught:[], plots:newPlots(), records:{}, lesson:0};
+}
+
+function newPlots(lesson) {
+  const plots = [];
+  for (let i = 0; i < 6; i++) plots.push({step:0, word:nextWord(plots, '', lesson)});
+  return plots;
+}
+
+function activeLesson() {
+  return course.lessons.find(lesson => lesson.number === farm.lesson);
+}
+
+function refreshPrompts() {
+  const previous = farm.plots.map(plot => plot.word);
+  farm.plots.forEach(plot => { plot.word = ''; plot.missed = false; });
+  farm.plots.forEach((plot, index) => {
+    if (plot.step < 4) plot.word = nextWord(farm.plots, previous[index], activeLesson());
+  });
+  saveFarm();
+}
+
+function nextWord(plots, previous = '', lesson) {
+  const pool = lesson ? [...new Set([...lesson.characters, ...lesson.words])] : wordBank;
+  const available = pool.filter(term => term !== previous && plots.every(plot =>
+    !plot.word || (!plot.word.startsWith(term) && !term.startsWith(plot.word))
+  ));
+  return sample(available, 1)[0];
+}
+
+function saveFarm() {
+  try { window.localStorage.setItem('berry-farm-v1', JSON.stringify(farm)); } catch {}
+}
+
+function getRecord(key) {
+  const record = farm.records[key];
+  if (Number.isSafeInteger(record?.done) && Number.isSafeInteger(record?.first) &&
+      record.done >= record.first && record.first >= 0) return record;
+  return {done:0,first:0};
+}
+
+function recordAnswer(key, firstTry) {
+  const record = getRecord(key);
+  record.done++;
+  if (firstTry) record.first++;
+  farm.records[key] = record;
+}
+
+function openRecords() {
+  byId('record-rows').replaceChildren(...recordLabels.map(([key, label]) => {
+    const {done, first} = getRecord(key);
+    const row = document.createElement('tr');
+    for (const value of [label, done, first, done ? Math.round(first * 100 / done) + '%' : '—']) {
+      const cell = document.createElement('td');
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    return row;
+  }));
+  byId('records-dialog').showModal();
+}
+
+function mascot(index) {
+  const body = document.createElement('span');
+  body.className = 'mascot';
+  body.dataset.shape = String(index % 4);
+  body.style.setProperty('--fur', palette[index]);
+  body.setAttribute('aria-hidden', 'true');
+  const face = document.createElement('span');
+  face.className = 'mascot-face';
+  face.textContent = ['• ᴗ •','ᵔ ▽ ᵔ','◕ ᴗ ◕','• ᵕ •'][index % 4];
+  const badge = document.createElement('span');
+  badge.className = 'mascot-badge';
+  badge.textContent = species[index][0];
+  body.append(face, badge);
+  return body;
+}
+
+function updateInventory() {
+  byId('day').textContent = '第 ' + farm.day + ' 天';
+  byId('berries').textContent = '莓果 ' + farm.berries;
+  byId('balls').textContent = '種子球 ' + farm.balls;
+  byId('book').textContent = '圖鑑 ' + farm.caught.length + '／' + species.length;
+  const allFound = farm.caught.length === species.length;
+  const ready = farm.berries >= catchCost && farm.balls >= 1;
+  byId('encounter').disabled = !ready || allFound;
+  byId('encounter').textContent = allFound ? '圖鑑已集齊' : ready ? '去草地找精靈' : '找精靈需 2 莓果＋1 球';
+}
+
+function openBook() {
+  const list = byId('creatures');
+  list.replaceChildren(...species.map(([, name, note], index) => {
+    const entry = document.createElement('li');
+    const picture = document.createElement('span');
+    const found = farm.caught.includes(index);
+    picture.textContent = '？';
+    picture.setAttribute('aria-hidden','true');
+    entry.append(found ? mascot(index) : picture, found ? name + '｜' + note : '尚未遇見');
+    return entry;
+  }));
+  byId('album').showModal();
+}
+
+function openEncounter() {
+  if (byId('encounter').disabled) return;
+  const undiscovered = species.map((_, index) => index).filter(index => !farm.caught.includes(index));
+  guestIndex = sample(undiscovered, 1)[0];
+  byId('guest').replaceChildren(mascot(guestIndex));
+  const vocabulary = (activeLesson() ? [activeLesson()] : course.lessons).flatMap(lesson => lesson.words);
+  const shortWords = [...new Set(vocabulary.filter(term => term.length === 2))];
+  throwWord = sample(shortWords, 1)[0];
+  throwMissed = false;
+  throwComposing = false;
+  byId('throw-answer').value = '';
+  byId('throw-form').hidden = false;
+  renderWord(byId('throw-prompt'), throwWord);
+  byId('encounter-copy').textContent = species[guestIndex][1] + '聞到莓果香，從草叢探出頭了！';
+  byId('toss').disabled = false;
+  byId('seed-ball').hidden = true;
+  byId('encounter-dialog').showModal();
+  byId('throw-answer').focus();
+}
+
+function tossBall(event) {
+  event.preventDefault();
+  if (throwComposing) return;
+  if (guestIndex < 0 || farm.berries < catchCost || farm.balls < 1 || farm.caught.includes(guestIndex)) return;
+  const input = byId('throw-answer');
+  const typed = input.value.trim();
+  if (!typed) return;
+  if (typed !== throwWord) {
+    throwMissed = true;
+    byId('encounter-copy').textContent = '差一點，再看看上面的字詞。莓果和球還在背包裡。';
+    playSound([262,196]);
+    input.focus();
+    return;
+  }
+  const creature = species[guestIndex];
+  byId('toss').disabled = true;
+  farm.berries -= catchCost;
+  farm.balls--;
+  farm.caught.push(guestIndex);
+  recordAnswer('throw', !throwMissed);
+  saveFarm();
+  updateInventory();
+  playSound([523,659,784,1047]);
+  byId('encounter-copy').textContent = creature[1] + '收下莓果，成為你的朋友了！已登錄圖鑑。';
+  byId('throw-form').hidden = true;
+  byId('close-encounter').focus();
+  readAnswer(typed);
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const ball = byId('seed-ball');
+  ball.hidden = false;
+  const distance = byId('encounter-stage').clientWidth * .4 - ball.offsetWidth / 2;
+  ballMotion?.cancel();
+  ballMotion = ball.animate?.([
+    {transform:'translate(0,0)'},
+    {transform:'translate(' + distance * .53 + 'px,-100px) rotate(185deg)',offset:.55},
+    {transform:'translate(' + distance + 'px,-42px) rotate(360deg)',opacity:0},
+  ], {duration:620,easing:'ease-out'});
+  if (ballMotion) ballMotion.onfinish = () => { ball.hidden = true; };
+  else ball.hidden = true;
+}
+
+function moveHero(index, celebrate = false) {
+  const card = byId('targets').children[index];
+  const stage = sky.getBoundingClientRect();
+  const box = card.getBoundingClientRect();
+  if (!stage.width || !stage.height) return;
+  const hero = byId('hero');
+  const x = Math.max(24, Math.min(stage.width - 24, box.right - stage.left - 12));
+  const y = Math.min(stage.height - 40, box.bottom - stage.top + 9);
+  hero.style.setProperty('--hero-x', (x / stage.width * 100) + '%');
+  hero.style.setProperty('--hero-y', (y / stage.height * 100) + '%');
+  heroMotion?.cancel();
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const walk = [
+    {transform:'translateY(0) rotate(0)'},
+    {transform:'translateY(-7px) rotate(-8deg)'},
+    {transform:'translateY(0) rotate(6deg)'},
+    {transform:'translateY(-8px) rotate(-5deg)'},
+    {transform:'translateY(0) rotate(0)'},
+  ];
+  if (celebrate) {
+    walk.push(
+      {transform:'translateY(-28px) rotate(13deg) scale(1.12)'},
+      {transform:'translateY(0) rotate(0) scale(1)'},
+    );
+  }
+  heroMotion = byId('hero-icon').animate?.(walk, {
+    duration: celebrate ? 830 : 540,
+    easing:'ease-in-out',
+  });
+}
 
 function sample(items, count) {
   const pool = [...items];
@@ -261,31 +650,32 @@ function playSound(notes) {
 }
 
 function showProgress() {
-  const unit = language === 'zh' ? chapters[level].unit : '顆星';
-  byId('score').textContent = question + ' / ' + questions().length + ' ' + unit;
-  const isRoute = language === 'zh' && level === 2;
-  const coordinates = isRoute ? route : language === 'zh' && level === 1 ? bridge : positions;
-  byId('bird').hidden = !(isRoute && question === questions().length);
+  if (language === 'zh') {
+    const harvested = farm.plots.filter(plot => plot.step === 4).length;
+    byId('score').textContent = harvested + '／6 塊田已採收';
+    updateInventory();
+    return;
+  }
+  byId('score').textContent = question + ' / ' + questions().length + ' 顆星';
   stars.forEach((star, index) => {
-    const [x, y] = coordinates[index];
+    const [x, y] = positions[index];
     star.style.left = x + '%';
     star.style.top = y + '%';
     const lit = index < question;
     star.classList.toggle('lit', lit);
-    star.textContent = lit ? (language === 'zh' ? chapters[level].token : '★') : '·';
+    star.textContent = lit ? '★' : '·';
   });
 }
 
-function showWord(typed = '') {
-  word.replaceChildren();
-  const target = questions()[question];
+function renderWord(container, target, typed = '', highlight = false) {
+  container.replaceChildren();
   let matches = true;
   [...target].forEach((letter, index) => {
     const span = document.createElement('span');
     span.textContent = letter;
-    if (matches && typed[index] === letter) {
+    if (highlight && matches && typed[index] === letter) {
       span.className = 'done';
-    } else if (matches) {
+    } else if (highlight && matches) {
       span.className = 'next';
       matches = false;
     }
@@ -296,10 +686,72 @@ function showWord(typed = '') {
       pronunciation.className = 'phonetic';
       pronunciation.textContent = zhuyin[letter];
       glyph.append(span, pronunciation);
-      word.append(glyph);
+      container.append(glyph);
     } else {
-      word.append(span);
+      container.append(span);
     }
+  });
+}
+
+function showWord(typed = '') {
+  if (language === 'zh') {
+    const card = byId('targets').children[selectedTarget];
+    if (card) renderWord(card.lastElementChild, farm.plots[selectedTarget].word, typed, true);
+    return;
+  }
+  renderWord(word, questions()[question], typed, true);
+}
+
+function renderTargets(justSolved = -1) {
+  const board = byId('targets');
+  board.hidden = language !== 'zh';
+  board.replaceChildren();
+  if (board.hidden) return;
+  farm.plots.forEach(({step, word:target}, index) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = index === justSolved ? 'target just-solved' : 'target';
+    card.dataset.step = String(step);
+    card.disabled = step === 4;
+    card.setAttribute('aria-pressed', String(index === selectedTarget));
+    const [icon, action] = steps[step];
+    card.setAttribute('aria-label', '第 ' + (index + 1) + ' 塊田，' + action + (target ? '，' + target : ''));
+    const stageLabel = document.createElement('span');
+    stageLabel.className = 'plot-stage';
+    const marker = document.createElement('b');
+    marker.textContent = icon;
+    marker.setAttribute('aria-hidden', 'true');
+    stageLabel.append(marker, action);
+    const letters = document.createElement('span');
+    letters.className = 'target-word';
+    renderWord(letters, target, '', index === selectedTarget);
+    card.append(stageLabel);
+    if (index === justSolved) {
+      const effects = document.createElement('span');
+      effects.className = 'plot-fx';
+      effects.dataset.step = String(step);
+      effects.setAttribute('aria-hidden','true');
+      const icons = ['','🟤','🌰','💧','🍓'];
+      [-54,-31,-9,14,36].forEach((offset, i) => {
+        const particle = document.createElement('span');
+        particle.textContent = icons[step];
+        particle.style.setProperty('--dx', offset + 'px');
+        particle.style.setProperty('--delay', i * .055 + 's');
+        particle.style.setProperty('--turn', (offset * 1.2) + 'deg');
+        effects.append(particle);
+      });
+      card.append(effects);
+    }
+    card.append(letters);
+    card.addEventListener('click', () => {
+      selectedTarget = index;
+      answer.value = '';
+      feedback();
+      renderTargets();
+      moveHero(index);
+      answer.focus();
+    });
+    board.append(card);
   });
 }
 
@@ -313,10 +765,12 @@ function feedback(message = '', invalid = false) {
 function start(selected, focus = true) {
   level = selected;
   question = 0;
-  const bank = practice[language].sets[level];
-  activeQuestions = language === 'zh'
-    ? [...sample(bank.slice(0, 5), 2), ...sample(bank.slice(5), 4)]
-    : bank;
+  englishMissed = false;
+  activeQuestions = practice.en.sets[level];
+  selectedTarget = farm.plots.findIndex(plot => plot.step < 4);
+  heroMotion?.cancel();
+  byId('hero').style.removeProperty('--hero-x');
+  byId('hero').style.removeProperty('--hero-y');
   composing = false;
   languageButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
   levelButtons.forEach((button, index) => {
@@ -326,16 +780,31 @@ function start(selected, focus = true) {
   answer.lang = language === 'zh' ? 'zh-Hant' : 'en';
   word.lang = answer.lang;
   byId('tip').textContent = practice[language].tip;
-  byId('card-label').textContent = '照著打出這些字';
+  byId('card-label').textContent = language === 'zh' ? '六張卡任選一張打字' : '照著打出這些字';
   const storyMode = language === 'zh';
-  const chapter = chapters[level];
-  sky.dataset.scene = storyMode ? chapter.id : 'deliver';
-  byId('sky-title').textContent = storyMode ? chapter.place : '英文練習';
-  byId('landmarks').textContent = storyMode ? chapter.art : '';
+  byId('english-prompt').hidden = storyMode;
+  byId('desk').classList.toggle('chinese', storyMode);
+  sky.dataset.scene = storyMode ? 'search' : 'deliver';
+  const times = [['morning','晴朗早晨'],['sunset','金色黃昏'],['night','星光夜晚']];
+  const [weather, timeName] = times[(farm.day - 1) % times.length];
+  sky.dataset.weather = storyMode ? weather : '';
+  byId('sky-title').textContent = storyMode ? '莓果田 · ' + timeName : '英文練習';
+  byId('stars').hidden = storyMode;
+  byId('farm-tools').hidden = !storyMode;
+  byId('lesson-picker').hidden = !storyMode;
+  byId('restart').hidden = storyMode;
+  byId('targets').classList.toggle('farm-plots', storyMode);
+  const landmarks = byId('landmarks');
+  landmarks.replaceChildren();
+  if (storyMode) ['🌳','🏡'].forEach(icon => {
+    const decoration = document.createElement('span');
+    decoration.textContent = icon;
+    landmarks.append(decoration);
+  });
   byId('english-levels').hidden = storyMode;
   byId('story').hidden = !storyMode;
-  byId('chapter').textContent = storyMode ? '第 ' + (level + 1) + ' 關／共 ' + chapters.length + ' 關　' + chapter.title : '';
-  byId('scene').textContent = storyMode ? chapter.story : '';
+  byId('chapter').textContent = '從一塊荒地種出莓果';
+  byId('scene').textContent = '挑任一塊田打字。每採收兩塊田，就能領到一顆種子球。';
   byId('ending').hidden = true;
   phonetics.hidden = language !== 'zh';
   speech.hidden = language !== 'zh';
@@ -343,47 +812,107 @@ function start(selected, focus = true) {
   next.hidden = true;
   answer.value = '';
   showProgress();
-  showWord();
+  renderTargets();
+  if (!storyMode) showWord();
   feedback();
-  if (focus) answer.focus();
+  if (storyMode && selectedTarget < 0) finishFarm(focus);
+  else if (focus) answer.focus();
+}
+
+function finishFarm(focus = true) {
+  const summary = byId('ending');
+  summary.textContent = '今天的莓果都收好了！可以去草地找精靈，也可以開始新的一天。';
+  summary.hidden = false;
+  byId('entry').hidden = true;
+  next.textContent = '開始新的一天';
+  next.hidden = false;
+  if (focus) next.focus();
+}
+
+function checkFarmAnswer(typed) {
+  const match = farm.plots.findIndex(plot => plot.word && typed === plot.word);
+  if (match < 0) {
+    const possible = typed ? farm.plots.findIndex(plot => plot.word?.startsWith(typed)) : -1;
+    if (possible >= 0 && !farm.plots[selectedTarget]?.word.startsWith(typed)) {
+      selectedTarget = possible;
+      renderTargets();
+    }
+    const invalid = Boolean(typed) && possible < 0;
+    const selected = farm.plots[selectedTarget];
+    if (invalid && selected?.step < 4 && !selected.missed) {
+      selected.missed = true;
+      saveFarm();
+    }
+    if (invalid && !wasInvalid) playSound([262,196]);
+    feedback(invalid ? '按退格修正，或試試另一塊田。' : '', invalid);
+    showWord(typed);
+    return;
+  }
+
+  const plot = farm.plots[match];
+  recordAnswer('farm', !plot.missed);
+  plot.missed = false;
+  let message = steps[plot.step][2];
+  plot.step++;
+  plot.word = '';
+  if (plot.step === 4) {
+    farm.berries++;
+    const harvested = farm.plots.filter(item => item.step === 4).length;
+    if (harvested % 2 === 0) {
+      farm.balls++;
+      message += ' 也領到一顆種子球！';
+    }
+  } else {
+    plot.word = nextWord(farm.plots, typed, activeLesson());
+  }
+  saveFarm();
+  selectedTarget = plot.step < 4 ? match : farm.plots.findIndex(item => item.step < 4);
+  answer.value = '';
+  renderTargets(match);
+  moveHero(match, true);
+  showProgress();
+  feedback(message);
+  playSound(plot.step === 4 ? [523,659,784] : [659,880]);
+  readAnswer(typed);
+  if (selectedTarget < 0) finishFarm();
 }
 
 function checkAnswer() {
+  const typed = answer.value.trim().toLowerCase();
+  if (language === 'zh') {
+    if (selectedTarget >= 0) checkFarmAnswer(typed);
+    return;
+  }
   const target = questions()[question];
   if (!target) return;
-  const typed = answer.value.trim().toLowerCase();
   if (typed !== target) {
     const invalid = !target.startsWith(typed);
-    if (invalid && !wasInvalid) playSound([262, 196]);
+    if (invalid) englishMissed = true;
+    if (invalid && !wasInvalid) playSound([262,196]);
     feedback(invalid ? '按退格修正，再試一次。' : '', invalid);
     showWord(typed);
     return;
   }
+  recordAnswer('en', !englishMissed);
+  englishMissed = false;
+  saveFarm();
   question++;
-  showProgress();
   answer.value = '';
+  showProgress();
   if (question < questions().length) {
-    playSound([659, 880]);
+    playSound([659,880]);
     showWord();
-    feedback(language === 'zh' ? chapters[level].action : '已點亮第 ' + question + ' 顆星！');
-    readAnswer(target);
+    feedback('已點亮第 ' + question + ' 顆星！');
     return;
   }
-  playSound([523, 659, 784, 1047]);
-  const chapter = chapters[level];
-  byId('card-label').textContent = language === 'zh' ? chapter.win : '所有郵件都送到了';
-  word.textContent = language === 'zh' ? chapter.token : '★';
-  word.lang = 'zh-Hant';
-  const summary = byId('ending');
-  summary.textContent = language === 'zh' ? chapter.ending : '六顆星星都亮了！';
-  summary.hidden = false;
+  playSound([523,659,784,1047]);
+  byId('card-label').textContent = '六顆星星都亮了！';
+  word.textContent = '★';
   feedback();
-  phonetics.hidden = true;
   byId('entry').hidden = true;
-  next.textContent = language === 'zh' ? chapter.next : level < 2 ? '挑戰下一關' : '再練一次';
+  next.textContent = level < 2 ? '挑戰下一關' : '再練一次';
   next.hidden = false;
   next.focus();
-  readAnswer(target);
 }
 
 answer.addEventListener('compositionstart', () => { composing = true; });
@@ -397,6 +926,7 @@ answer.addEventListener('compositionend', () => {
 phonetics.addEventListener('click', () => {
   showPhonetics = !showPhonetics;
   phonetics.setAttribute('aria-pressed', String(showPhonetics));
+  renderTargets();
   showWord(composing ? '' : answer.value.trim());
 });
 languageButtons.forEach(button => button.addEventListener('click', () => {
@@ -408,7 +938,12 @@ levelButtons.forEach(button => button.addEventListener('click', () => start(Numb
 byId('restart').addEventListener('click', () => start(level));
 next.addEventListener('click', () => {
   playSound([440, 587, 784]);
-  start(language === 'zh' ? (level + 1) % chapters.length : Math.min(level + 1, 2));
+  if (language === 'zh') {
+    farm.day++;
+    farm.plots = newPlots(activeLesson());
+    saveFarm();
+  }
+  start(language === 'zh' ? 0 : Math.min(level + 1, 2));
   sky.classList.add('arrival');
 });
 sky.addEventListener('animationend', event => {
@@ -436,6 +971,7 @@ heroButtons.forEach(button => button.addEventListener('click', () => {
   byId('picker').hidden = true;
   byId('game').hidden = false;
   byId('change-hero').hidden = false;
+  byId('records').hidden = false;
   playSound([392, 523, 659]);
   if (!heroSelected) start(0);
   else if (next.hidden) answer.focus();
@@ -448,6 +984,48 @@ byId('change-hero').addEventListener('click', () => {
   byId('change-hero').hidden = true;
   heroButtons[0].focus();
 });
+byId('book').addEventListener('click', openBook);
+byId('close-book').addEventListener('click', () => byId('album').close());
+byId('encounter').addEventListener('click', openEncounter);
+byId('close-encounter').addEventListener('click', () => byId('encounter-dialog').close());
+byId('encounter-dialog').addEventListener('close', () => {
+  guestIndex = -1;
+  ballMotion?.cancel();
+  byId('seed-ball').hidden = true;
+  if (byId('encounter').disabled) byId('book').focus();
+});
+byId('throw-form').addEventListener('submit', tossBall);
+byId('throw-answer').addEventListener('compositionstart', () => { throwComposing = true; });
+byId('throw-answer').addEventListener('compositionend', () => { throwComposing = false; });
+byId('records').addEventListener('click', openRecords);
+byId('close-records').addEventListener('click', () => byId('records-dialog').close());
+sky.addEventListener('keydown', event => {
+  if (language !== 'zh' || event.target !== sky) return;
+  const direction = {'ArrowLeft':-1,'ArrowRight':1,'ArrowUp':-3,'ArrowDown':3}[event.key];
+  if (!direction) return;
+  event.preventDefault();
+  const index = Math.max(0, selectedTarget);
+  selectedTarget = (index + direction + farm.plots.length) % farm.plots.length;
+  renderTargets();
+  moveHero(selectedTarget);
+});
+const lessonOption = byId('lesson-option');
+lessonOption.replaceChildren(...[
+  [0, '全冊隨機'],
+  ...course.lessons.map(lesson => [lesson.number, '第 ' + lesson.number + ' 課　' + lesson.title]),
+].map(([value, label]) => {
+  const option = document.createElement('option');
+  option.value = value;
+  option.textContent = label;
+  return option;
+}));
+lessonOption.value = String(farm.lesson);
+lessonOption.addEventListener('change', () => {
+  farm.lesson = Number(lessonOption.value);
+  refreshPrompts();
+  start(0);
+});
+refreshPrompts();
 start(0, false);
 </script>
 </body>
