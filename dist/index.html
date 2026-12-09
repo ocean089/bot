@@ -239,8 +239,6 @@ input[aria-invalid=true]{border-color:#bd544f}
     </div>
     <div class="farm-actions">
       <button id="outing" type="button" disabled>短探險</button>
-      <button id="cabin" type="button" disabled>進屋休息</button>
-      <button id="encounter" type="button">去草地找精靈</button>
       <button id="book" type="button">圖鑑</button>
     </div>
   </div>
@@ -318,6 +316,15 @@ input[aria-invalid=true]{border-color:#bd544f}
     <div class="farm-actions">
       <button id="cabin-water" type="button">喝杯水</button>
       <button class="primary" id="cabin-sleep" type="button">睡到隔天</button>
+    </div>
+  </dialog>
+  <dialog class="album" id="break-dialog" aria-labelledby="break-title" aria-describedby="break-copy">
+    <header><h2 id="break-title">收成告一段落，休息一下？</h2></header>
+    <p class="outing-result" id="break-copy"></p>
+    <div class="farm-actions">
+      <button id="break-cabin" type="button">🏡 進屋休息</button>
+      <button id="break-meadow" type="button">🌿 去草地找精靈</button>
+      <button id="break-skip" type="button">繼續種田</button>
     </div>
   </dialog>
   <dialog class="album" id="records-dialog" aria-labelledby="records-title">
@@ -594,16 +601,30 @@ function updateInventory() {
   }
   byId('balls').textContent = '種子球 ' + farm.balls;
   byId('book').textContent = '圖鑑 ' + farm.caught.length + '／' + species.length;
-  const allFound = farm.caught.length === species.length;
-  const ready = farm.berries >= catchCost && farm.balls >= 1;
-  byId('encounter').disabled = !ready || allFound;
-  byId('encounter').textContent = allFound ? '圖鑑已集齊' : ready ? '去草地找精靈' : '找精靈需 2 莓果＋1 球';
   const remaining = farm.nextOuting - getRecord('farm').done;
   byId('outing').disabled = remaining > 0;
   byId('outing').textContent = remaining > 0 ? '短探險・差 ' + remaining + ' 題' : '出發去短探險';
+}
+
+function canVisitMeadow() {
+  return farm.caught.length < species.length && farm.berries >= catchCost && farm.balls >= 1;
+}
+
+function focusFarm() {
+  (byId('entry').hidden ? next : answer).focus();
+}
+
+function offerFarmBreak() {
   const cabinReady = harvestedPlots() >= 2;
-  byId('cabin').disabled = !cabinReady;
-  byId('cabin').textContent = cabinReady ? '進屋休息' : '採收兩塊可進屋';
+  const meadowReady = canVisitMeadow();
+  if (!cabinReady && !meadowReady) return;
+  byId('break-cabin').hidden = !cabinReady;
+  byId('break-meadow').hidden = !meadowReady;
+  byId('break-copy').textContent = meadowReady
+    ? '背包有足夠的莓果和種子球，可以去草地找精靈。'
+    : '農場小屋有水可以喝。休息一下，再回來照顧田地吧。';
+  byId('break-dialog').showModal();
+  byId('break-skip').focus();
 }
 
 function harvestedPlots() {
@@ -617,7 +638,7 @@ function cabinScene(state, art, message) {
 }
 
 function openCabin() {
-  if (byId('cabin').disabled) return;
+  if (harvestedPlots() < 2) return;
   cabinScene('rest', '🪟 🪴 🛋️', '進屋歇一下。喝杯水可以回去繼續種，也可以睡到隔天。');
   byId('cabin-water').disabled = false;
   byId('cabin-sleep').disabled = false;
@@ -685,7 +706,7 @@ function openBook() {
 }
 
 function openEncounter() {
-  if (byId('encounter').disabled) return;
+  if (!canVisitMeadow()) return;
   const undiscovered = species.map((_, index) => index).filter(index => !farm.caught.includes(index));
   guestIndex = sample(undiscovered, 1)[0];
   byId('guest').replaceChildren(mascot(guestIndex));
@@ -1018,6 +1039,7 @@ function checkFarmAnswer(typed) {
   }
 
   const plot = farm.plots[match];
+  const meadowWasReady = canVisitMeadow();
   recordAnswer('farm', !plot.missed);
   plot.missed = false;
   let message = steps[plot.step][2];
@@ -1033,7 +1055,6 @@ function checkFarmAnswer(typed) {
   } else {
     plot.word = nextWord(farm.plots, typed, activeLesson());
   }
-  if (plot.step === 4 && harvestedPlots() === 2) message += ' 現在可以進屋休息了！';
   saveFarm();
   selectedTarget = plot.step < 4 ? match : farm.plots.findIndex(item => item.step < 4);
   answer.value = '';
@@ -1045,6 +1066,9 @@ function checkFarmAnswer(typed) {
   playSound(plot.step === 4 ? [523,659,784] : [659,880]);
   readAnswer(typed);
   if (selectedTarget < 0) finishFarm();
+  if (plot.step === 4 && (harvestedPlots() % 2 === 0 || (!meadowWasReady && canVisitMeadow()))) {
+    offerFarmBreak();
+  }
 }
 
 function checkAnswer() {
@@ -1154,14 +1178,25 @@ byId('change-hero').addEventListener('click', () => {
 });
 byId('book').addEventListener('click', openBook);
 byId('close-book').addEventListener('click', () => byId('album').close());
-byId('encounter').addEventListener('click', openEncounter);
 byId('close-encounter').addEventListener('click', () => byId('encounter-dialog').close());
 byId('outing').addEventListener('click', openOuting);
 byId('close-outing').addEventListener('click', () => byId('outing-dialog').close());
 byId('outing-dialog').addEventListener('close', () => {
   (byId('entry').hidden ? next : answer).focus();
 });
-byId('cabin').addEventListener('click', openCabin);
+const breakDialog = byId('break-dialog');
+byId('break-cabin').addEventListener('click', () => {
+  breakDialog.close();
+  openCabin();
+});
+byId('break-meadow').addEventListener('click', () => {
+  breakDialog.close();
+  openEncounter();
+});
+byId('break-skip').addEventListener('click', () => breakDialog.close());
+breakDialog.addEventListener('close', () => {
+  if (!byId('cabin-dialog').open && !byId('encounter-dialog').open) focusFarm();
+});
 byId('close-cabin').addEventListener('click', () => byId('cabin-dialog').close());
 byId('cabin-dialog').addEventListener('close', () => {
   (byId('entry').hidden ? next : answer).focus();
@@ -1186,7 +1221,7 @@ byId('encounter-dialog').addEventListener('close', () => {
   guestIndex = -1;
   ballMotion?.cancel();
   byId('seed-ball').hidden = true;
-  if (byId('encounter').disabled) byId('book').focus();
+  focusFarm();
 });
 byId('throw-form').addEventListener('submit', tossBall);
 byId('throw-answer').addEventListener('compositionstart', () => { throwComposing = true; });
