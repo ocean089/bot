@@ -161,6 +161,14 @@ button:hover{background:#f0ead7}button[aria-pressed=true],button.primary{backgro
 .outing-spots button:disabled{color:#394538}
 .outing-result{min-height:2.8em;margin:10px 0 0}
 .farm-actions #outing:not(:disabled){background:#e5edbf;border-color:#6e8c49;font-weight:700}
+#cabin-dialog{background:#fff1d9;border-color:#c3966f}
+#encounter-dialog{background:#e9f4df;border-color:#84a075}
+#outing-dialog{background:#e7f1fb;border-color:#86a6bd}
+.cabin-room{background:repeating-linear-gradient(90deg,transparent 0 51px,#8d5d3621 52px 54px) bottom/100% 28% no-repeat,linear-gradient(#ffe6ae 0 72%,#c7946a 72%)}
+.encounter-stage{background:radial-gradient(ellipse at 18% 100%,#73a26b 0 22%,transparent 23%),radial-gradient(ellipse at 84% 100%,#628a59 0 24%,transparent 25%),linear-gradient(#d7efc5 42%,#aacd8b 43%,#8bb477)}
+.cabin-command{display:grid;gap:8px;margin-top:10px}
+.cabin-options{display:flex;gap:10px}
+.cabin-options strong{background:#fff9eb;border:1px solid #c3966f;padding:5px 12px;border-radius:9px;font-size:1.2rem}
 @keyframes card-pop{50%{transform:scale(1.06);box-shadow:0 0 18px #fff5b8}}
 .target .glyph{display:flex;flex-direction:column-reverse;gap:0;margin:0}
 .target .phonetic{font-size:.48em}
@@ -259,7 +267,7 @@ input[aria-invalid=true]{border-color:#bd544f}
         <button type="button" data-language="en">英文</button>
       </div>
       <div class="lesson-picker" id="lesson-picker">
-        <label for="lesson-option">康軒國語・三年級上學期</label>
+        <label for="lesson-option">中文題庫</label>
         <select id="lesson-option"></select>
       </div>
       <div id="english-levels" class="levels" role="group" aria-label="選擇英文關卡">
@@ -294,6 +302,7 @@ input[aria-invalid=true]{border-color:#bd544f}
   <dialog class="album" id="encounter-dialog" aria-labelledby="encounter-title">
     <header><h2 id="encounter-title">莓果草地</h2><button id="close-encounter" type="button">回農場</button></header>
     <div class="encounter-stage" id="encounter-stage" aria-hidden="true"><span id="guest"></span><span class="seed-ball" id="seed-ball" hidden></span></div>
+    <p class="hint" id="encounter-stock">投球使用 🍓 2 顆莓果和 🌰 1 顆種子球。</p>
     <p class="encounter-copy" role="status" id="encounter-copy"></p>
     <form id="throw-form" autocomplete="off">
       <label for="throw-answer">打出 <strong id="throw-prompt"></strong> 再按 Enter 投球</label>
@@ -313,17 +322,20 @@ input[aria-invalid=true]{border-color:#bd544f}
     <header><h2 id="cabin-title">農場小屋</h2><button id="close-cabin" type="button">回農場</button></header>
     <div class="cabin-room" id="cabin-room" aria-hidden="true"><span id="cabin-art"></span></div>
     <p class="outing-result" id="cabin-result" role="status"></p>
-    <div class="farm-actions">
-      <button id="cabin-water" type="button">喝杯水</button>
-      <button class="primary" id="cabin-sleep" type="button">睡到隔天</button>
-    </div>
+    <form class="cabin-command" id="cabin-form" autocomplete="off">
+      <label for="cabin-answer">打出想做的事，再按 Enter</label>
+      <div class="cabin-options"><strong id="water-prompt">喝水</strong><strong id="sleep-prompt">睡覺</strong></div>
+      <input id="cabin-answer" type="text" lang="zh-Hant" required>
+      <button class="primary" type="submit">送出</button>
+    </form>
   </dialog>
   <dialog class="album" id="break-dialog" aria-labelledby="break-title" aria-describedby="break-copy">
-    <header><h2 id="break-title">收成告一段落，休息一下？</h2></header>
+    <header><h2 id="break-title">要換個地方嗎？</h2></header>
     <p class="outing-result" id="break-copy"></p>
     <div class="farm-actions">
       <button id="break-cabin" type="button">🏡 進屋休息</button>
       <button id="break-meadow" type="button">🌿 去草地找精靈</button>
+      <button id="break-outing" type="button">🧭 出發去短探險</button>
       <button id="break-skip" type="button">繼續種田</button>
     </div>
   </dialog>
@@ -332,6 +344,13 @@ input[aria-invalid=true]{border-color:#bd544f}
     <p>首次正確率＝一次打對的題數 ÷ 已完成題數。選字中的注音不計分。</p>
     <table class="accuracy-table"><thead><tr><th scope="col">練習</th><th scope="col">完成</th><th scope="col">首次正確</th><th scope="col">正確率</th></tr></thead><tbody id="record-rows"></tbody></table>
     <p class="hint">紀錄保存在這台裝置的瀏覽器。</p>
+    <button id="clear-records" type="button">清除學習紀錄</button>
+    <div id="confirm-clear" hidden>
+      <p>確定要清除這台瀏覽器中的所有學習紀錄嗎？</p>
+      <button id="cancel-clear" type="button">取消</button>
+      <button id="apply-clear" type="button">確定清除</button>
+    </div>
+    <p id="records-status" role="status"></p>
   </dialog>
 </main>
 <script>
@@ -458,8 +477,15 @@ let wasInvalid = false;
 let heroSelected = false;
 let activeQuestions = [];
 const questions = () => activeQuestions;
-const course = curriculum['3'];
-const wordBank = [...new Set(course.lessons.flatMap(lesson => [...lesson.characters, ...lesson.words]))];
+const generalWords = ["我們","可以","沒有","因為","所以","自己","代表","經驗","台北","準備","之前","經過","處理","增加","合作","是否","企業","總統","那些","方法","進入","更多","產生","情況","醫院","相當","如此","安全","傳統","社區","利用","作品","面對","成功","藝術","相關","父親","地區","不斷","超過","就是說","人生","謝謝","系統","方面","到底","臺灣","產業","幾乎","所謂","辦法","簡單","嚴重","照顧","事實","提出","政策","就是","常常","小孩","強調","得到","相信","由於","出來","獲得","參與","兩岸","清楚","慢慢","找到","解決","尤其","母親","土地","現場","父母","成長","基本","個人","表現","全球","真正","有時候","管理","調查","兒子","討論","行為","回來","分鐘","聲音","不少","建議","同學","原來","以上","了解","人類","產品","認識","資源","持續","組織","力量","協助","女兒","願意","回到","音樂","中央","根本","資料","當中","價值","只有","投資","市長","事件","曾經","動物","意義","於是","網路","習慣","共同","媒體","歡迎","分享","離開","本身","當地","有點","病人","記得","好好","在一起","通過","叫做","提到","自由","辛苦","至少","減少","一樣","注意","重新","實際","鼓勵","同樣","擁有","科技","專業","內容","正在","形成","生態","回家","植物","知識","說明","附近","結束","看起來","變化","心情"];
+const banks = {
+  general: {label:'通用字', words:generalWords, vocabulary:generalWords},
+  ...Object.fromEntries(Object.entries(curriculum).map(([grade, course]) => {
+    const vocabulary = [...new Set(course.lessons.flatMap(lesson => lesson.words))];
+    const words = [...new Set(course.lessons.flatMap(lesson => [...lesson.characters, ...lesson.words]))];
+    return [grade, {label:course.label.replace('上學期', '全冊（上學期）'), words, vocabulary}];
+  })),
+};
 const farm = loadFarm();
 let selectedTarget = 0;
 let heroMotion;
@@ -469,7 +495,9 @@ let throwWord = '';
 let throwMissed = false;
 let throwComposing = false;
 let englishMissed = false;
-const recordLabels = [['farm','中文農場'],['throw','中文投球'],['en','英文']];
+const recordLabels = [['farm','中文農場'],['throw','中文投球'],['cabin','中文小屋'],['en','英文']];
+let cabinComposing = false;
+let cabinMissed = false;
 
 const palette = ['#bce2a0','#f6b49d','#c7bdf6','#ffe190','#a9dff2','#f3aaca','#ffca95','#e4daf2'];
 const catchCost = 2;
@@ -484,7 +512,7 @@ if (farm.harvestRemainder !== 0 && farm.harvestRemainder !== 1) {
   farm.harvestRemainder = harvestedPlots() % 2;
 }
 if (!Number.isSafeInteger(farm.outingCount) || farm.outingCount < 0) farm.outingCount = 0;
-if (!Number.isSafeInteger(farm.nextOuting) || farm.nextOuting < outingInterval) {
+if (!Number.isSafeInteger(farm.nextOuting) || farm.nextOuting < 0) {
   farm.nextOuting = initialFarmAnswers + outingInterval;
 }
 
@@ -501,34 +529,34 @@ function loadFarm() {
         saved.caught.every(index => Number.isInteger(index) && index >= 0 && index < species.length)) {
       saved.caught = [...new Set(saved.caught)];
       if (!saved.records || typeof saved.records !== 'object' || Array.isArray(saved.records)) saved.records = {};
-      saved.lesson = course.lessons.some(lesson => lesson.number === saved.lesson) ? saved.lesson : 0;
+      saved.bank = Object.hasOwn(banks, saved.bank) ? saved.bank : 'general';
       return saved;
     }
   } catch {}
-  return {day:1, berries:0, balls:0, caught:[], plots:newPlots(), records:{}, lesson:0};
+  return {day:1, berries:0, balls:0, caught:[], plots:newPlots(), records:{}, bank:'general'};
 }
 
-function newPlots(lesson) {
+function newPlots(bank) {
   const plots = [];
-  for (let i = 0; i < 6; i++) plots.push({step:0, word:nextWord(plots, '', lesson)});
+  for (let i = 0; i < 6; i++) plots.push({step:0, word:nextWord(plots, '', bank)});
   return plots;
 }
 
-function activeLesson() {
-  return course.lessons.find(lesson => lesson.number === farm.lesson);
+function activeBank() {
+  return banks[farm.bank];
 }
 
 function refreshPrompts() {
   const previous = farm.plots.map(plot => plot.word);
   farm.plots.forEach(plot => { plot.word = ''; plot.missed = false; });
   farm.plots.forEach((plot, index) => {
-    if (plot.step < 4) plot.word = nextWord(farm.plots, previous[index], activeLesson());
+    if (plot.step < 4) plot.word = nextWord(farm.plots, previous[index], activeBank());
   });
   saveFarm();
 }
 
-function nextWord(plots, previous = '', lesson) {
-  const pool = lesson ? [...new Set([...lesson.characters, ...lesson.words])] : wordBank;
+function nextWord(plots, previous = '', bank = banks.general) {
+  const pool = bank.words;
   const available = pool.filter(term => term !== previous && plots.every(plot =>
     !plot.word || (!plot.word.startsWith(term) && !term.startsWith(plot.word))
   ));
@@ -553,7 +581,7 @@ function recordAnswer(key, firstTry) {
   farm.records[key] = record;
 }
 
-function openRecords() {
+function renderRecords() {
   byId('record-rows').replaceChildren(...recordLabels.map(([key, label]) => {
     const {done, first} = getRecord(key);
     const row = document.createElement('tr');
@@ -564,6 +592,12 @@ function openRecords() {
     }
     return row;
   }));
+}
+
+function openRecords() {
+  renderRecords();
+  byId('confirm-clear').hidden = true;
+  byId('records-status').textContent = '';
   byId('records-dialog').showModal();
 }
 
@@ -617,12 +651,20 @@ function focusFarm() {
 function offerFarmBreak() {
   const cabinReady = harvestedPlots() >= 2;
   const meadowReady = canVisitMeadow();
-  if (!cabinReady && !meadowReady) return;
+  const outingReady = getRecord('farm').done >= farm.nextOuting;
+  if (!cabinReady && !meadowReady && !outingReady) return;
   byId('break-cabin').hidden = !cabinReady;
   byId('break-meadow').hidden = !meadowReady;
-  byId('break-copy').textContent = meadowReady
-    ? '背包有足夠的莓果和種子球，可以去草地找精靈。'
-    : '農場小屋有水可以喝。休息一下，再回來照顧田地吧。';
+  byId('break-outing').hidden = !outingReady;
+  if (outingReady) {
+    farm.offeredOuting = farm.nextOuting;
+    saveFarm();
+  }
+  const messages = [];
+  if (outingReady) messages.push('短探險已開放！');
+  if (meadowReady) messages.push('到草地可以用 2 顆莓果和 1 顆種子球找精靈。');
+  if (cabinReady && !messages.length) messages.push('可以進農場小屋喝水或休息。');
+  byId('break-copy').textContent = messages.join(' ');
   byId('break-dialog').showModal();
   byId('break-skip').focus();
 }
@@ -640,10 +682,14 @@ function cabinScene(state, art, message) {
 function openCabin() {
   if (harvestedPlots() < 2) return;
   cabinScene('rest', '🪟 🪴 🛋️', '進屋歇一下。喝杯水可以回去繼續種，也可以睡到隔天。');
-  byId('cabin-water').disabled = false;
-  byId('cabin-sleep').disabled = false;
+  cabinComposing = false;
+  cabinMissed = false;
+  byId('cabin-form').hidden = false;
+  byId('cabin-answer').value = '';
+  renderWord(byId('water-prompt'), '喝水');
+  renderWord(byId('sleep-prompt'), '睡覺');
   byId('cabin-dialog').showModal();
-  byId('cabin-water').focus();
+  byId('cabin-answer').focus();
 }
 
 function advanceFarmDay() {
@@ -652,7 +698,7 @@ function advanceFarmDay() {
     if (plot.step !== 4) continue;
     plot.step = 0;
     plot.missed = false;
-    plot.word = nextWord(farm.plots, '', activeLesson());
+    plot.word = nextWord(farm.plots, '', activeBank());
   }
   saveFarm();
 }
@@ -710,13 +756,14 @@ function openEncounter() {
   const undiscovered = species.map((_, index) => index).filter(index => !farm.caught.includes(index));
   guestIndex = sample(undiscovered, 1)[0];
   byId('guest').replaceChildren(mascot(guestIndex));
-  const vocabulary = (activeLesson() ? [activeLesson()] : course.lessons).flatMap(lesson => lesson.words);
+  const vocabulary = activeBank().vocabulary;
   const shortWords = [...new Set(vocabulary.filter(term => term.length === 2))];
   throwWord = sample(shortWords, 1)[0];
   throwMissed = false;
   throwComposing = false;
   byId('throw-answer').value = '';
   byId('throw-form').hidden = false;
+  byId('encounter-stock').hidden = false;
   renderWord(byId('throw-prompt'), throwWord);
   byId('encounter-copy').textContent = species[guestIndex][1] + '聞到莓果香，從草叢探出頭了！';
   byId('toss').disabled = false;
@@ -750,6 +797,7 @@ function tossBall(event) {
   playSound([523,659,784,1047]);
   byId('encounter-copy').textContent = creature[1] + '收下莓果，成為你的朋友了！已登錄圖鑑。';
   byId('throw-form').hidden = true;
+  byId('encounter-stock').hidden = true;
   byId('close-encounter').focus();
   readAnswer(typed);
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -856,6 +904,15 @@ function showProgress() {
   });
 }
 
+const cabinPronunciation = {'喝水':['ㄏㄜ','ㄕㄨㄟˇ'], '睡覺':['ㄕㄨㄟˋ','ㄐㄧㄠˋ']};
+
+const generalPronunciation = {"我":"ㄨㄛˇ","們":"ㄇㄣ˙","可":"ㄎㄜˇ","以":"ㄧˇ","沒":"ㄇㄟˊ","因":"ㄧㄣ","為":"ㄨㄟˊ","所":"ㄙㄨㄛˇ","自":"ㄗˋ","己":"ㄐㄧˇ","代":"ㄉㄞˋ","表":"ㄅㄧㄠˇ","驗":"ㄧㄢˋ","台":"ㄊㄞˊ","北":"ㄅㄟˇ","備":"ㄅㄟˋ","之":"ㄓ","前":"ㄑㄧㄢˊ","過":"ㄍㄨㄛˋ","處":"ㄔㄨˇ","理":"ㄌㄧˇ","增":"ㄗㄥ","加":"ㄐㄧㄚ","合":"ㄏㄜˊ","作":"ㄗㄨㄛˋ","是":"ㄕˋ","否":"ㄈㄡˇ","企":"ㄑㄧˋ","業":"ㄧㄝˋ","那":"ㄋㄚˋ","些":"ㄒㄧㄝ","法":"ㄈㄚˇ","入":"ㄖㄨˋ","更":"ㄍㄥˋ","多":"ㄉㄨㄛ","產":"ㄔㄢˇ","情":"ㄑㄧㄥˊ","況":"ㄎㄨㄤˋ","醫":"ㄧ","院":"ㄩㄢˋ","相":"ㄒㄧㄤ","當":"ㄉㄤ","如":"ㄖㄨˊ","此":"ㄘˇ","安":"ㄢ","全":"ㄑㄩㄢˊ","社":"ㄕㄜˋ","區":"ㄑㄩ","品":"ㄆㄧㄣˇ","面":"ㄇㄧㄢˋ","對":"ㄉㄨㄟˋ","藝":"ㄧˋ","術":"ㄕㄨˋ","父":"ㄈㄨˋ","親":"ㄑㄧㄣ","不":"ㄅㄨˋ","斷":"ㄉㄨㄢˋ","超":"ㄔㄠ","就":"ㄐㄧㄡˋ","說":"ㄕㄨㄛ","謝":"ㄒㄧㄝˋ","系":"ㄒㄧˋ","灣":"ㄨㄢ","幾":"ㄐㄧ","乎":"ㄏㄨ","謂":"ㄨㄟˋ","辦":"ㄅㄢˋ","簡":"ㄐㄧㄢˇ","單":"ㄉㄢ","嚴":"ㄧㄢˊ","重":"ㄓㄨㄥˋ","照":"ㄓㄠˋ","顧":"ㄍㄨˋ","事":"ㄕˋ","提":"ㄊㄧˊ","政":"ㄓㄥˋ","策":"ㄘㄜˋ","孩":"ㄏㄞˊ","調":"ㄉㄧㄠˋ","信":"ㄒㄧㄣˋ","來":"ㄌㄞˊ","獲":"ㄏㄨㄛˋ","與":"ㄩˋ","兩":"ㄌㄧㄤˇ","清":"ㄑㄧㄥ","楚":"ㄔㄨˇ","慢":"ㄇㄢˋ","找":"ㄓㄠˇ","解":"ㄐㄧㄝˇ","決":"ㄐㄩㄝˊ","尤":"ㄧㄡˊ","其":"ㄑㄧˊ","母":"ㄇㄨˇ","土":"ㄊㄨˇ","現":"ㄒㄧㄢˋ","基":"ㄐㄧ","本":"ㄅㄣˇ","個":"ㄍㄜˋ","真":"ㄓㄣ","正":"ㄓㄥˋ","候":"ㄏㄡˋ","管":"ㄍㄨㄢˇ","查":"ㄔㄚˊ","兒":"ㄦˊ","討":"ㄊㄠˇ","論":"ㄌㄨㄣˋ","分":"ㄈㄣ","鐘":"ㄓㄨㄥ","音":"ㄧㄣ","少":"ㄕㄠˇ","建":"ㄐㄧㄢˋ","議":"ㄧˋ","同":"ㄊㄨㄥˊ","學":"ㄒㄩㄝˊ","原":"ㄩㄢˊ","了":"ㄌㄧㄠˇ","類":"ㄌㄟˋ","認":"ㄖㄣˋ","識":"ㄕˋ","資":"ㄗ","源":"ㄩㄢˊ","持":"ㄔˊ","續":"ㄒㄩˋ","組":"ㄗㄨˇ","織":"ㄓ","量":"ㄌㄧㄤˋ","協":"ㄒㄧㄝˊ","助":"ㄓㄨˋ","女":"ㄋㄩˇ","願":"ㄩㄢˋ","意":"ㄧˋ","樂":"ㄩㄝˋ","中":"ㄓㄨㄥ","央":"ㄧㄤ","根":"ㄍㄣ","價":"ㄐㄧㄚˋ","值":"ㄓˊ","只":"ㄓˇ","投":"ㄊㄡˊ","市":"ㄕˋ","件":"ㄐㄧㄢˋ","曾":"ㄘㄥˊ","義":"ㄧˋ","路":"ㄌㄨˋ","慣":"ㄍㄨㄢˋ","共":"ㄍㄨㄥˋ","媒":"ㄇㄟˊ","體":"ㄊㄧˇ","歡":"ㄏㄨㄢ","迎":"ㄧㄥˊ","享":"ㄒㄧㄤˇ","身":"ㄕㄣ","病":"ㄅㄧㄥˋ","記":"ㄐㄧˋ","一":"ㄧ","做":"ㄗㄨㄛˋ","辛":"ㄒㄧㄣ","苦":"ㄎㄨˇ","至":"ㄓˋ","減":"ㄐㄧㄢˇ","樣":"ㄧㄤˋ","注":"ㄓㄨˋ","新":"ㄒㄧㄣ","際":"ㄐㄧˋ","鼓":"ㄍㄨˇ","勵":"ㄌㄧˋ","擁":"ㄩㄥˇ","科":"ㄎㄜ","技":"ㄐㄧˋ","內":"ㄋㄟˋ","形":"ㄒㄧㄥˊ","家":"ㄐㄧㄚ","知":"ㄓ","明":"ㄇㄧㄥˊ","結":"ㄐㄧㄝˊ","束":"ㄕㄨˋ","看":"ㄎㄢˋ","變":"ㄅㄧㄢˋ","化":"ㄏㄨㄚˋ"};
+const wordPronunciation = {
+  因為:['ㄧㄣ','ㄨㄟˋ'], 得到:['ㄉㄜˊ','ㄉㄠˋ'], 行為:['ㄒㄧㄥˊ','ㄨㄟˊ'],
+  重新:['ㄔㄨㄥˊ','ㄒㄧㄣ'], 好好:['ㄏㄠˇ','ㄏㄠˇ'], 長大:['ㄓㄤˇ','ㄉㄚˋ'],
+  成長:['ㄔㄥˊ','ㄓㄤˇ'], 市長:['ㄕˋ','ㄓㄤˇ'], 記得:['ㄐㄧˋ','ㄉㄜ˙'],
+};
+
 function renderWord(container, target, typed = '', highlight = false) {
   container.replaceChildren();
   let matches = true;
@@ -873,7 +930,8 @@ function renderWord(container, target, typed = '', highlight = false) {
       const pronunciation = document.createElement('span');
       glyph.className = 'glyph';
       pronunciation.className = 'phonetic';
-      pronunciation.textContent = zhuyin[letter];
+      pronunciation.textContent = cabinPronunciation[target]?.[index] ?? wordPronunciation[target]?.[index] ??
+        (farm.bank === 'general' ? generalPronunciation[letter] : undefined) ?? zhuyin[letter];
       glyph.append(span, pronunciation);
       container.append(glyph);
     } else {
@@ -1053,7 +1111,7 @@ function checkFarmAnswer(typed) {
       message += ' 也領到一顆種子球！';
     }
   } else {
-    plot.word = nextWord(farm.plots, typed, activeLesson());
+    plot.word = nextWord(farm.plots, typed, activeBank());
   }
   saveFarm();
   selectedTarget = plot.step < 4 ? match : farm.plots.findIndex(item => item.step < 4);
@@ -1066,7 +1124,8 @@ function checkFarmAnswer(typed) {
   playSound(plot.step === 4 ? [523,659,784] : [659,880]);
   readAnswer(typed);
   if (selectedTarget < 0) finishFarm();
-  if (plot.step === 4 && (harvestedPlots() % 2 === 0 || (!meadowWasReady && canVisitMeadow()))) {
+  const outingUnlocked = getRecord('farm').done >= farm.nextOuting && farm.offeredOuting !== farm.nextOuting;
+  if (outingUnlocked || (plot.step === 4 && (harvestedPlots() % 2 === 0 || (!meadowWasReady && canVisitMeadow())))) {
     offerFarmBreak();
   }
 }
@@ -1193,29 +1252,43 @@ byId('break-meadow').addEventListener('click', () => {
   breakDialog.close();
   openEncounter();
 });
+byId('break-outing').addEventListener('click', () => {
+  breakDialog.close();
+  openOuting();
+});
 byId('break-skip').addEventListener('click', () => breakDialog.close());
 breakDialog.addEventListener('close', () => {
-  if (!byId('cabin-dialog').open && !byId('encounter-dialog').open) focusFarm();
+  if (!byId('cabin-dialog').open && !byId('encounter-dialog').open && !byId('outing-dialog').open) focusFarm();
 });
 byId('close-cabin').addEventListener('click', () => byId('cabin-dialog').close());
 byId('cabin-dialog').addEventListener('close', () => {
   (byId('entry').hidden ? next : answer).focus();
 });
-byId('cabin-water').addEventListener('click', () => {
-  cabinScene('water', '🪟 💧 🥛', '喝完水，休息好了！回農場就能繼續照顧原來的田。');
-  byId('cabin-water').disabled = true;
-  byId('close-cabin').focus();
-  playSound([587,784]);
-});
-byId('cabin-sleep').addEventListener('click', () => {
-  if (byId('cabin-sleep').disabled) return;
-  byId('cabin-sleep').disabled = true;
-  byId('cabin-water').disabled = true;
-  advanceFarmDay();
-  start(0, false);
-  cabinScene('sleep', '🌙 🛏️ 💤', '睡醒就是第 ' + farm.day + ' 天！已採收的田可以重種，還在種的田會保留進度。');
+const cabinAnswer = byId('cabin-answer');
+cabinAnswer.addEventListener('compositionstart', () => { cabinComposing = true; });
+cabinAnswer.addEventListener('compositionend', () => { cabinComposing = false; });
+byId('cabin-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (cabinComposing || byId('cabin-form').hidden) return;
+  const command = cabinAnswer.value.trim();
+  if (command !== '喝水' && command !== '睡覺') {
+    cabinMissed = true;
+    byId('cabin-result').textContent = '再試一次。請打「喝水」或「睡覺」。';
+    return;
+  }
+  recordAnswer('cabin', !cabinMissed);
+  if (command === '睡覺') {
+    advanceFarmDay();
+    start(0, false);
+    cabinScene('sleep', '🌙 🛏️ 💤', '睡醒就是第 ' + farm.day + ' 天！已採收的田可以重種，還在種的田會保留進度。');
+  } else {
+    saveFarm();
+    cabinScene('water', '🪟 💧 🥛', '喝完水，休息好了！回農場就能繼續照顧原來的田。');
+  }
+  byId('cabin-form').hidden = true;
   byId('close-cabin').focus();
   playSound([523,659,784]);
+  readAnswer(command);
 });
 byId('encounter-dialog').addEventListener('close', () => {
   guestIndex = -1;
@@ -1228,6 +1301,29 @@ byId('throw-answer').addEventListener('compositionstart', () => { throwComposing
 byId('throw-answer').addEventListener('compositionend', () => { throwComposing = false; });
 byId('records').addEventListener('click', openRecords);
 byId('close-records').addEventListener('click', () => byId('records-dialog').close());
+byId('clear-records').addEventListener('click', () => {
+  byId('confirm-clear').hidden = false;
+  byId('cancel-clear').focus();
+});
+byId('cancel-clear').addEventListener('click', () => {
+  byId('confirm-clear').hidden = true;
+  byId('clear-records').focus();
+});
+byId('apply-clear').addEventListener('click', () => {
+  if (byId('confirm-clear').hidden) return;
+  const remaining = Math.max(0, farm.nextOuting - getRecord('farm').done);
+  farm.nextOuting = remaining;
+  delete farm.offeredOuting;
+  farm.records = {};
+  farm.plots.forEach(plot => { plot.missed = false; });
+  englishMissed = false;
+  saveFarm();
+  renderRecords();
+  updateInventory();
+  byId('confirm-clear').hidden = true;
+  byId('records-status').textContent = '學習紀錄已清除。';
+  byId('clear-records').focus();
+});
 sky.addEventListener('keydown', event => {
   if (language !== 'zh' || event.target !== sky) return;
   const direction = {'ArrowLeft':-1,'ArrowRight':1,'ArrowUp':-3,'ArrowDown':3}[event.key];
@@ -1239,18 +1335,15 @@ sky.addEventListener('keydown', event => {
   moveHero(selectedTarget);
 });
 const lessonOption = byId('lesson-option');
-lessonOption.replaceChildren(...[
-  [0, '全冊隨機'],
-  ...course.lessons.map(lesson => [lesson.number, '第 ' + lesson.number + ' 課　' + lesson.title]),
-].map(([value, label]) => {
+lessonOption.replaceChildren(...['general', ...Object.keys(curriculum)].map(key => {
   const option = document.createElement('option');
-  option.value = value;
-  option.textContent = label;
+  option.value = key;
+  option.textContent = banks[key].label;
   return option;
 }));
-lessonOption.value = String(farm.lesson);
+lessonOption.value = farm.bank;
 lessonOption.addEventListener('change', () => {
-  farm.lesson = Number(lessonOption.value);
+  farm.bank = lessonOption.value;
   refreshPrompts();
   start(0);
 });
