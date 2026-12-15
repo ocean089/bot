@@ -98,7 +98,11 @@ body.fever .world::after{content:"";position:absolute;inset:0;pointer-events:non
 /* glyphs + zhuyin */
 .g{display:inline-flex;align-items:center;margin:0 .04em;position:relative}
 .g .c{display:inline-block;transition:color .15s}
-.g .zy{writing-mode:vertical-rl;text-orientation:upright;font-size:.38em;font-weight:700;letter-spacing:-.12em;margin-left:.05em;color:#8a6c55;line-height:1.05;max-height:3.4em}
+.g .zy{display:inline-flex;align-items:center;margin-left:.06em;font-size:.32em;font-weight:700;color:#8a6c55;line-height:1}
+.g .zs{display:flex;flex-direction:column;align-items:center}
+.g .zs>span{display:block;height:1.02em;line-height:1.02em}
+.g .zs>.zl{height:.6em;line-height:.6em}
+.g .zt{display:block;width:.55em;font-size:1em;margin-left:-.05em;transform:translateY(-.15em)}
 .g.done .c{color:#2ea34a}
 .g.done .zy{color:#2ea34a}
 .g.next .c{color:#e0569b}
@@ -226,6 +230,39 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
 .hint{color:#8a6c55;font-size:.9rem}
 .center{text-align:center}
 
+
+/* ---------- 九九乘法 PK ---------- */
+.mul{position:fixed;inset:0;z-index:35;display:grid;grid-template-rows:auto minmax(0,1fr);background:linear-gradient(#ffe9f3,#fff6dc 40%,#dff6ff);overflow:auto}
+.mul-head{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fffaf0;border-bottom:4px solid #f1c98e}
+.mul-head h2{margin:0;font-size:clamp(1.3rem,3vw,2rem);color:#e0569b}
+.mul-body{display:grid;place-items:center;padding:14px}
+.mul-card{width:min(980px,100%);background:#fffaf0;border:6px solid #f3c98c;border-radius:30px;padding:clamp(14px,3vw,28px);box-shadow:0 10px 0 #e2ad6b;text-align:center}
+.mul-card h3{margin:.3em 0 .5em;font-size:clamp(1.1rem,2.4vw,1.5rem)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.opt{border:4px solid #f3d3a0;background:#fff;border-radius:20px;padding:10px 6px;font-weight:900;box-shadow:0 4px 0 #e8b979}
+.opt .ic{display:block;font-size:2.2rem}
+.opt small{display:block;font-weight:700;color:#8a6c55}
+.opt[aria-pressed=true]{border-color:var(--pink);background:#ffe8f1;box-shadow:0 4px 0 #f08cb3;transform:translateY(-3px)}
+.tables{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px}
+.tables .opt{min-width:64px;padding:8px 12px;font-size:1.2rem}
+.track{position:relative;display:grid;gap:10px;margin:6px 0 14px}
+.lane{position:relative;height:clamp(56px,9vh,80px);border-radius:999px;background:repeating-linear-gradient(90deg,#c8eaa8 0 44px,#b8e094 44px 88px);border:4px solid #8fc46a;overflow:hidden}
+.lane.ai{background:repeating-linear-gradient(90deg,#d8e4ff 0 44px,#c6d6fb 44px 88px);border-color:#8aa6e0}
+.lane::after{content:"🏁";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:2rem}
+.runner{position:absolute;top:50%;left:calc(var(--p,0) * 0.86% + 2%);transform:translateY(-50%);font-size:clamp(2rem,6vh,3rem);transition:left .45s cubic-bezier(.3,1.4,.5,1);line-height:1}
+.runner .hero-svg{width:1.1em;height:1.1em}
+.lane-label{position:absolute;left:12px;top:4px;font-weight:900;font-size:.85rem;color:#5a7a3a;opacity:.8}
+.lane.ai .lane-label{color:#4a60a0}
+.score-row{display:flex;justify-content:space-between;font-weight:900;font-size:clamp(1rem,2.4vw,1.4rem)}
+.question{font-size:clamp(3rem,11vw,7rem);font-weight:900;color:#4a3428;line-height:1.1;margin:4px 0}
+.question.pop{animation:charpop .45s cubic-bezier(.3,1.8,.5,1)}
+#mul-answer{width:min(320px,80%);font-size:clamp(2rem,6vw,3.4rem);font-weight:900;text-align:center;padding:6px 14px;border-radius:24px;border:5px solid var(--pink-b);box-shadow:0 5px 0 #f08cb3;outline:none}
+#mul-answer.bad{border-color:#ff5a5a;background:#fff2f2}
+.mul-msg{min-height:1.6em;font-weight:900;font-size:clamp(1rem,2.4vw,1.4rem);margin-top:8px}
+.mul-msg.bad{color:#d43f3f}.mul-msg.good{color:#2ea34a}
+.ai-think{font-weight:800;color:#4a60a0;font-size:.95rem;min-height:1.4em}
+.btn.mul-btn{background:#e8f0ff;border-color:#9db6ec;box-shadow:0 3px 0 #7d98d6}
+
 /* ---------- responsive ---------- */
 @media (max-width:1500px){.btn .opt{display:none}}
 @media (max-width:900px){
@@ -242,7 +279,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
   .combo-box{grid-auto-flow:column;align-items:center;justify-content:center;gap:10px}
   .combo-hint{display:none}
   .visitor{transform:scale(.8);transform-origin:top right}
-  .g .zy{font-size:.42em}
+  .g .zy{font-size:.36em}
 }
 @media (max-height:620px){
   .target-label,.status{display:none}
@@ -264,7 +301,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
       <select class="bank" id="bank-start"></select>
       <button class="big-btn" id="go" type="button">開始玩！🚜</button>
     </div>
-    <p><button class="btn" id="new-player" type="button">🆕 新同學，從頭開始</button></p>
+    <p><button class="btn mul-btn" id="start-mul" type="button">✖️ 九九乘法 PK</button> <button class="btn" id="new-player" type="button">🆕 新同學，從頭開始</button></p>
   </div>
 </section>
 
@@ -278,6 +315,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
     <span class="spacer"></span>
     <div class="tools">
       <select class="bank" id="bank" aria-label="題庫"></select>
+      <button class="btn mul-btn" id="open-mul" type="button">✖️<span class="lbl"> 九九 PK</span></button>
       <button class="btn shop" id="open-shop" type="button">🛍️<span class="lbl"> 商店</span></button>
       <button class="btn" id="open-book" type="button">📖<span class="lbl"> 圖鑑</span></button>
       <button class="btn" id="open-records" type="button">📊<span class="lbl"> 紀錄</span></button>
@@ -323,6 +361,39 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
     </div>
   </footer>
 </div>
+
+
+<section class="mul" id="mul" hidden aria-labelledby="mul-title">
+  <div class="mul-head"><h2 id="mul-title">✖️ 九九乘法 PK</h2><span class="spacer"></span><span class="chip"><span class="em">🪙</span><b id="mul-coins">0</b></span><button class="btn" id="mul-close" type="button">🏡 回農場</button></div>
+  <div class="mul-body">
+    <div class="mul-card" id="mul-setup">
+      <h3>① 選一位 AI 對手</h3>
+      <div class="opts" id="mul-levels"></div>
+      <h3>② 要練哪幾個乘法表？</h3>
+      <div class="tables" id="mul-tables"></div>
+      <button class="big-btn" id="mul-go" type="button">開始 PK！🏁</button>
+      <p class="hint">先答對 10 題的人獲勝。答錯不會扣分，但會慢一點喔！</p>
+    </div>
+    <div class="mul-card" id="mul-race" hidden>
+      <div class="track">
+        <div class="lane"><span class="lane-label" id="mul-me-name">我</span><span class="runner" id="mul-me"></span></div>
+        <div class="lane ai"><span class="lane-label" id="mul-ai-name">AI</span><span class="runner" id="mul-ai"></span></div>
+      </div>
+      <div class="score-row"><span id="mul-me-score">我 0 / 10</span><span class="ai-think" id="mul-ai-think"></span><span id="mul-ai-score">AI 0 / 10</span></div>
+      <div class="question" id="mul-q">7 × 8 = ?</div>
+      <input id="mul-answer" type="text" inputmode="numeric" autocomplete="off" aria-label="輸入答案，按 Enter 送出">
+      <div class="mul-msg" id="mul-msg" role="status"></div>
+    </div>
+    <div class="mul-card" id="mul-result" hidden>
+      <div class="sum-stars" id="mul-result-icon">🏆</div>
+      <h3 id="mul-result-title"></h3>
+      <div class="tiles" id="mul-result-tiles"></div>
+      <p id="mul-review"></p>
+      <button class="big-btn" id="mul-again" type="button">再 PK 一次！</button>
+      <button class="btn" id="mul-change" type="button">換對手／換題目</button>
+    </div>
+  </div>
+</section>
 
 <div id="fx" aria-hidden="true"></div>
 <div id="toasts" role="status"></div>
@@ -1192,6 +1263,23 @@ function selectFirstOpen() {
   const i = S.plots.findIndex(p => p.step < 4);
   sel = i >= 0 ? {kind:'plot', i} : (S.visitor ? {kind:'visitor'} : {kind:'plot', i:-1});
 }
+function zhuyinEl(z) {
+  const box = document.createElement('span');
+  box.className = 'zy';
+  const light = z.includes('˙');
+  const tone = (z.match(/[ˊˇˋ]/) || [''])[0];
+  const symbols = [...z.replace(/[ˊˇˋ˙]/g, '')];
+  const col = document.createElement('span');
+  col.className = 'zs';
+  if (light) { const d = document.createElement('span'); d.className = 'zl'; d.textContent = '˙'; col.append(d); }
+  symbols.forEach(ch => { const s = document.createElement('span'); s.textContent = ch; col.append(s); });
+  box.append(col);
+  const t = document.createElement('span');
+  t.className = 'zt';
+  t.textContent = tone;
+  box.append(t);
+  return box;
+}
 function renderGlyphs(box, word, typedN = -1, wrong = false) {
   box.replaceChildren();
   const chars = [...word];
@@ -1206,7 +1294,7 @@ function renderGlyphs(box, word, typedN = -1, wrong = false) {
     g.append(c);
     if (zy) {
       const z = zyOf(word, ch, i);
-      if (z) { const zs = document.createElement('span'); zs.className = 'zy'; zs.textContent = z; g.append(zs); }
+      if (z) g.append(zhuyinEl(z));
     }
     if (typedN >= 0) {
       if (i < typedN) g.classList.add('done');
@@ -1771,7 +1859,7 @@ function openBook(tab = bookTab) {
 $('tab-friends').addEventListener('click', () => openBook('friends'));
 $('tab-stickers').addEventListener('click', () => openBook('stickers'));
 function openRecords() {
-  const labels = [['farm','中文農場'],['friend','精靈朋友'],['en','英文']];
+  const labels = [['farm','中文農場'],['friend','精靈朋友'],['en','英文'],['mul','九九乘法 PK']];
   const speed = r => r.ms ? Math.round(r.timed * 60000 / r.ms) : '—';
   const total = {done:0, first:0, chars:0, ms:0, timed:0};
   $('record-rows').replaceChildren(...labels.map(([key, label]) => {
@@ -1930,6 +2018,187 @@ $('new-player').addEventListener('click', () => {
 });
 buildPlots();
 showStart();
+
+/* ================= 九九乘法 PK ================= */
+const mulLevels = [
+  {id:'auto', icon:'🤖', name:'跟我一樣快', note:'AI 會配合你的速度', time:5000, acc:.92},
+  {id:'easy', icon:'🐢', name:'小烏龜', note:'簡單', time:7000, acc:.85},
+  {id:'normal', icon:'🐰', name:'小兔子', note:'普通', time:4500, acc:.9},
+  {id:'hard', icon:'🐆', name:'獵豹', note:'困難', time:3000, acc:.95},
+  {id:'super', icon:'🚀', name:'火箭', note:'超難', time:1900, acc:.98},
+];
+const MUL_GOAL = 10;
+const M = {level:'auto', tables:[2,3,4,5,6,7,8,9], me:0, ai:0, a:0, b:0, qStart:0, times:[], missed:[], tries:0, firstRight:0, aiTimer:null, thinkTimer:null, running:false, wrongThis:false};
+function renderMulSetup() {
+  $('mul-levels').replaceChildren(...mulLevels.map(l => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.setAttribute('aria-pressed', String(M.level === l.id));
+    b.innerHTML = '<span class="ic"></span><span class="nm"></span><small></small>';
+    b.querySelector('.ic').textContent = l.icon;
+    b.querySelector('.nm').textContent = l.name;
+    b.querySelector('small').textContent = l.note;
+    b.addEventListener('click', () => { M.level = l.id; sfx.pop(); renderMulSetup(); });
+    return b;
+  }));
+  $('mul-tables').replaceChildren(...[2,3,4,5,6,7,8,9].map(n => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.textContent = n + ' 的表';
+    b.setAttribute('aria-pressed', String(M.tables.includes(n)));
+    b.addEventListener('click', () => {
+      M.tables = M.tables.includes(n) ? M.tables.filter(x => x !== n) : [...M.tables, n].sort();
+      if (!M.tables.length) M.tables = [n];
+      sfx.tick(); renderMulSetup();
+    });
+    return b;
+  }));
+  $('mul-go').textContent = '開始 PK！🏁';
+}
+function mulShow(part) { ['setup','race','result'].forEach(p => { $('mul-' + p).hidden = p !== part; }); }
+function openMul() {
+  if ($('summary-dlg').open) return;
+  $('mul').hidden = false;
+  $('mul-coins').textContent = S.coins;
+  renderMulSetup();
+  mulShow('setup');
+}
+function closeMul() {
+  stopAi();
+  M.running = false;
+  $('mul').hidden = true;
+  if (!$('app').hidden) { setCoinsShown(S.coins); answer.focus(); }
+}
+const levelOf = () => mulLevels.find(l => l.id === M.level);
+function startMul() {
+  M.me = 0; M.ai = 0; M.times = []; M.missed = []; M.tries = 0; M.firstRight = 0; M.running = true;
+  const lv = levelOf();
+  paintHero($('mul-me'), S.hero);
+  $('mul-ai').textContent = lv.icon;
+  $('mul-me-name').textContent = heroes[S.hero][1];
+  $('mul-ai-name').textContent = lv.name;
+  mulShow('race');
+  updateRace();
+  nextMulQ();
+  scheduleAi();
+  $('mul-answer').focus();
+  banner('預備…開始！🏁');
+  sfx.fanfare();
+}
+function nextMulQ() {
+  let a, b;
+  do { a = pick(M.tables); b = 1 + rand(9); } while (a === M.a && b === M.b);
+  M.a = a; M.b = b; M.wrongThis = false; M.qStart = performance.now();
+  $('mul-q').textContent = a + ' × ' + b + ' = ?';
+  restartAnim($('mul-q'), 'pop');
+  $('mul-answer').value = '';
+  $('mul-answer').classList.remove('bad');
+}
+function aiDelay() {
+  const lv = levelOf();
+  let t = lv.time;
+  if (lv.id === 'auto') {
+    const recent = M.times.slice(-5);
+    if (recent.length) t = recent.reduce((x, y) => x + y, 0) / recent.length * 1.08;
+    t = Math.min(12000, Math.max(1200, t));
+    if (M.ai - M.me >= 2) t *= 1.25;
+    if (M.me - M.ai >= 2) t *= .8;
+  }
+  return t * (.8 + Math.random() * .4);
+}
+function stopAi() { clearTimeout(M.aiTimer); clearTimeout(M.thinkTimer); }
+function scheduleAi() {
+  stopAi();
+  if (!M.running) return;
+  const d = aiDelay();
+  $('mul-ai-think').textContent = '';
+  M.thinkTimer = later(() => { if (M.running) $('mul-ai-think').textContent = levelOf().icon + ' 正在想…'; }, d * .5);
+  M.aiTimer = later(() => {
+    if (!M.running) return;
+    if (Math.random() < levelOf().acc) {
+      M.ai++;
+      $('mul-ai-think').textContent = levelOf().icon + ' 答對了！';
+      tone(392, 0, .12, 'triangle', .08);
+    } else {
+      $('mul-ai-think').textContent = levelOf().icon + ' 算錯了，哈哈！';
+    }
+    updateRace();
+    if (M.ai >= MUL_GOAL) finishMul(false); else scheduleAi();
+  }, d);
+}
+function updateRace() {
+  $('mul-me').style.setProperty('--p', M.me / MUL_GOAL * 100);
+  $('mul-ai').style.setProperty('--p', M.ai / MUL_GOAL * 100);
+  $('mul-me-score').textContent = heroes[S.hero][1] + ' ' + M.me + ' / ' + MUL_GOAL;
+  $('mul-ai-score').textContent = levelOf().name + ' ' + M.ai + ' / ' + MUL_GOAL;
+}
+function mulMsg(text, cls) { $('mul-msg').textContent = text; $('mul-msg').className = 'mul-msg ' + (cls || ''); }
+function normDigits(v) { return v.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)).replace(/\D/g, ''); }
+function checkMul(submit = false) {
+  if (!M.running) return;
+  const input = $('mul-answer');
+  const v = normDigits(input.value);
+  const ans = String(M.a * M.b);
+  if (!v) return;
+  if (v === ans) {
+    const t = performance.now() - M.qStart;
+    M.times.push(t);
+    M.tries++;
+    if (!M.wrongThis) M.firstRight++;
+    M.me++;
+    const fast = t < 2500 && !M.wrongThis;
+    mulMsg((fast ? '⚡ 好快！' : pick(['答對了！','好棒！','正確！'])) + ' ' + M.a + ' × ' + M.b + ' = ' + ans, 'good');
+    const c = centerOf(input);
+    burst(c.x, c.y, ['✨','⭐','💖'], 8, 70, 1.1);
+    sfx.note(Math.min(M.me, 10));
+    updateRace();
+    if (M.me >= MUL_GOAL) { finishMul(true); return; }
+    nextMulQ();
+  } else if (submit || v.length >= ans.length) {
+    if (!M.wrongThis) { M.tries++; M.missed.push(M.a + ' × ' + M.b + ' = ' + ans); }
+    M.wrongThis = true;
+    M.times.push(performance.now() - M.qStart + 1500);
+    sfx.error();
+    restartAnim(input, 'shake');
+    input.classList.add('bad');
+    mulMsg('再想想看！提示：' + M.a + ' × ' + M.b + ' 是 ' + ans.length + ' 位數', 'bad');
+    later(() => { input.value = ''; input.classList.remove('bad'); }, 500);
+  }
+}
+function finishMul(win) {
+  M.running = false;
+  stopAi();
+  const reward = win ? 15 : 5;
+  S.coins += reward;
+  const avg = M.times.length ? M.times.reduce((x, y) => x + y, 0) / M.times.length / 1000 : 0;
+  const r = S.records.mul || {done:0, first:0, chars:0, ms:0, timed:0, wins:0, games:0};
+  r.games = (r.games || 0) + 1; if (win) r.wins = (r.wins || 0) + 1;
+  r.done += M.tries; r.first += M.firstRight;
+  S.records.mul = r;
+  M.missed.forEach(f => { S.review[f] = (S.review[f] || 0) + 1; });
+  save();
+  $('mul-coins').textContent = S.coins;
+  $('mul-result-icon').textContent = win ? '🏆' : levelOf().icon;
+  $('mul-result-title').textContent = win ? '你贏了！太厲害了！🪙 +' + reward : levelOf().name + '贏了這次…再挑戰一次吧！🪙 +' + reward;
+  const tiles = [['答對', M.me + ' 題'], ['一次就對', M.tries ? Math.round(M.firstRight / M.tries * 100) + '%' : '—'], ['平均每題', avg ? avg.toFixed(1) + ' 秒' : '—'], ['對手', levelOf().icon + ' ' + levelOf().name + ' ' + M.ai + ' 題']];
+  $('mul-result-tiles').replaceChildren(...tiles.map(([l, v]) => { const d = document.createElement('div'); d.className = 'tile'; const s = document.createElement('strong'); s.textContent = v; d.append(l, s); return d; }));
+  $('mul-review').textContent = M.missed.length ? '💪 多練習：' + [...new Set(M.missed)].join('、') : '全部一次就答對，完美！💯';
+  mulShow('result');
+  if (win) { banner('你贏了！🏆'); confetti(90); sfx.fanfare(); } else { banner('差一點點！💪', 'purple'); sfx.good(); }
+  $('mul-again').focus();
+}
+$('open-mul').addEventListener('click', openMul);
+$('start-mul').addEventListener('click', () => { $('go').click(); openMul(); });
+$('mul-close').addEventListener('click', closeMul);
+$('mul-go').addEventListener('click', startMul);
+$('mul-again').addEventListener('click', startMul);
+$('mul-change').addEventListener('click', () => { renderMulSetup(); mulShow('setup'); });
+$('mul-answer').addEventListener('input', e => { if (!e.isComposing) checkMul(); });
+$('mul-answer').addEventListener('compositionend', () => checkMul());
+$('mul-answer').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); checkMul(true); }
+  else if (e.key.length === 1) sfx.tick();
+});
 </script>
 </body>
 </html>
