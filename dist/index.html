@@ -17,6 +17,7 @@ body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sy
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
+.hero-svg{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em}
 :focus-visible{outline:4px solid #ff7aa8;outline-offset:3px}
 
 /* ---------- layout ---------- */
@@ -790,11 +791,45 @@ const wordPronunciation = {
   成長:['ㄔㄥˊ','ㄓㄤˇ'], 市長:['ㄕˋ','ㄓㄤˇ'], 記得:['ㄐㄧˋ','ㄉㄜ˙'],
 };
 
+/* ================= 新增夥伴（動漫風格致敬的原創角色）與英文基本字詞 ================= */
+const heroArt = {
+  電電鼠: '<svg viewBox="0 0 100 100"><path d="M22 40 8 4 38 30Z" fill="#ffd93b" stroke="#5a4320" stroke-width="3"/><path d="M8 4 14 18 22 14Z" fill="#3a2a1a"/><path d="M78 40 92 4 62 30Z" fill="#ffd93b" stroke="#5a4320" stroke-width="3"/><path d="M92 4 86 18 78 14Z" fill="#3a2a1a"/><path d="M80 70 96 52 86 50 98 34 74 56 84 58Z" fill="#ffd93b" stroke="#5a4320" stroke-width="3"/><ellipse cx="50" cy="62" rx="34" ry="32" fill="#ffd93b" stroke="#5a4320" stroke-width="3"/><circle cx="37" cy="56" r="5" fill="#2b2b2b"/><circle cx="63" cy="56" r="5" fill="#2b2b2b"/><circle cx="38.5" cy="54.5" r="1.6" fill="#fff"/><circle cx="64.5" cy="54.5" r="1.6" fill="#fff"/><circle cx="26" cy="70" r="7" fill="#f2584a"/><circle cx="74" cy="70" r="7" fill="#f2584a"/><path d="M44 68q6 6 12 0" fill="none" stroke="#5a4320" stroke-width="3" stroke-linecap="round"/></svg>',
+  格紋小劍士: '<svg viewBox="0 0 100 100"><defs><pattern id="chk" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#2f8f5b"/><rect width="6" height="6" fill="#1d1d1d"/><rect x="6" y="6" width="6" height="6" fill="#1d1d1d"/></pattern></defs><path d="M14 100q4-30 36-30t36 30Z" fill="url(#chk)" stroke="#1d1d1d" stroke-width="2"/><circle cx="50" cy="46" r="28" fill="#ffe0c2" stroke="#5a3b2b" stroke-width="3"/><path d="M22 44q0-30 28-30t28 30q-8-14-18-12-4 8-10 4-6 8-14 2-8 2-14 6Z" fill="#7a1f1f" stroke="#4a1010" stroke-width="2"/><path d="M60 26q6 4 4 10" fill="none" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="50" r="4.5" fill="#4a1d1d"/><circle cx="60" cy="50" r="4.5" fill="#4a1d1d"/><circle cx="41" cy="48.5" r="1.4" fill="#fff"/><circle cx="61" cy="48.5" r="1.4" fill="#fff"/><path d="M45 60q5 4 10 0" fill="none" stroke="#5a3b2b" stroke-width="2.5" stroke-linecap="round"/><rect x="40" y="2" width="6" height="10" rx="2" fill="#e8a33d"/><rect x="40" y="8" width="6" height="3" fill="#c0392b"/><circle cx="31" cy="58" r="4" fill="#ffb3b3" opacity=".7"/><circle cx="69" cy="58" r="4" fill="#ffb3b3" opacity=".7"/></svg>',
+  花生超能妹: '<svg viewBox="0 0 100 100"><path d="M20 100q2-26 30-26t30 26Z" fill="#2a2a3a"/><path d="M40 76h20l-10 10Z" fill="#fff"/><circle cx="50" cy="48" r="29" fill="#ffe5cf" stroke="#6b4b3e" stroke-width="3"/><path d="M20 50q-2-36 30-36t30 36q-6-16-14-18-6 6-16 2-10 4-16-2-10 4-14 18Z" fill="#ffa8c8" stroke="#d9709a" stroke-width="2"/><path d="M26 30 18 16 32 22Z" fill="#2b2b2b"/><path d="M74 30 82 16 68 22Z" fill="#2b2b2b"/><ellipse cx="39" cy="52" rx="5.5" ry="6.5" fill="#2e7d6b"/><ellipse cx="61" cy="52" rx="5.5" ry="6.5" fill="#2e7d6b"/><circle cx="40.5" cy="50" r="2" fill="#fff"/><circle cx="62.5" cy="50" r="2" fill="#fff"/><path d="M44 64q6 6 12 0" fill="none" stroke="#6b4b3e" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="61" r="4.5" fill="#ffb3c7" opacity=".8"/><circle cx="70" cy="61" r="4.5" fill="#ffb3c7" opacity=".8"/><text x="80" y="96" font-size="20">🥜</text></svg>',
+  蒙眼小法師: '<svg viewBox="0 0 100 100"><path d="M16 100q4-28 34-28t34 28Z" fill="#1e2440"/><path d="M38 72h24v8H38Z" fill="#1e2440" stroke="#3a4570" stroke-width="2"/><circle cx="50" cy="48" r="28" fill="#ffe7d4" stroke="#6b4b3e" stroke-width="3"/><path d="M20 44 24 12 34 26 42 6 50 24 60 6 64 26 78 12 80 44Q70 28 50 30 30 28 20 44Z" fill="#f4f6ff" stroke="#b8c0e0" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="40" width="58" height="14" rx="5" fill="#1d1d2b"/><path d="M44 66q6 5 12 0" fill="none" stroke="#6b4b3e" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="60" r="4" fill="#ffb3b3" opacity=".7"/><circle cx="70" cy="60" r="4" fill="#ffb3b3" opacity=".7"/><text x="74" y="96" font-size="18">✨</text></svg>',
+  藍衣前鋒: '<svg viewBox="0 0 100 100"><path d="M14 100q4-30 36-30t36 30Z" fill="#2b5fd9" stroke="#163a8f" stroke-width="2"/><text x="42" y="97" font-size="16" font-weight="900" fill="#fff">11</text><circle cx="50" cy="46" r="28" fill="#ffe0c2" stroke="#5a3b2b" stroke-width="3"/><path d="M22 42q-2-30 28-30t28 30l-6-10-6 8-6-12-6 10-6-12-6 10-6-8Z" fill="#203045" stroke="#101a28" stroke-width="2"/><circle cx="40" cy="50" r="4.5" fill="#1d3a6e"/><circle cx="60" cy="50" r="4.5" fill="#1d3a6e"/><circle cx="41" cy="48.5" r="1.4" fill="#fff"/><circle cx="61" cy="48.5" r="1.4" fill="#fff"/><path d="M43 60q7 6 14 0" fill="none" stroke="#5a3b2b" stroke-width="2.5" stroke-linecap="round"/><text x="72" y="30" font-size="22">⚽</text></svg>',
+  香蕉小兵: '<svg viewBox="0 0 100 100"><rect x="24" y="8" width="52" height="88" rx="26" fill="#ffd93b" stroke="#8a6a12" stroke-width="3"/><path d="M24 66h52v4q0 26-26 26T24 70Z" fill="#e2574c" stroke="#8a2f28" stroke-width="2.5"/><rect x="38" y="64" width="24" height="14" rx="3" fill="#e2574c" stroke="#8a2f28" stroke-width="2"/><rect x="20" y="34" width="60" height="7" fill="#5a4a3a"/><circle cx="39" cy="38" r="11" fill="#fff" stroke="#9aa3ad" stroke-width="4"/><circle cx="61" cy="38" r="11" fill="#fff" stroke="#9aa3ad" stroke-width="4"/><circle cx="40" cy="39" r="4.5" fill="#6b4226"/><circle cx="60" cy="39" r="4.5" fill="#6b4226"/><path d="M40 55q10 8 20 0" fill="none" stroke="#5a3b0a" stroke-width="3" stroke-linecap="round"/><path d="M46 8q-2-6 0-8M54 8q2-6 6-7" stroke="#3a2a1a" stroke-width="2" fill="none"/><text x="64" y="92" font-size="16">🍌</text></svg>',
+};
+heroes.push(['⚡','電電鼠'], ['🗡️','格紋小劍士'], ['🥜','花生超能妹'], ['🪄','蒙眼小法師'], ['⚽','藍衣前鋒'], ['🍌','香蕉小兵']);
+function paintHero(el, index) {
+  const [icon, name] = heroes[index];
+  if (heroArt[name]) el.innerHTML = heroArt[name].replace('<svg ', '<svg class="hero-svg" aria-hidden="true" ');
+  else el.textContent = icon;
+}
+
+const englishBasics = {
+  '數字與顏色': ['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','red','blue','green','yellow','black','white','brown','pink','orange','purple'],
+  '動物': ['cat','dog','bird','fish','pig','cow','duck','bear','lion','tiger','monkey','rabbit','elephant','horse','chicken','frog','sheep','zebra'],
+  '家人與學校': ['father','mother','brother','sister','family','friend','teacher','student','school','book','pen','pencil','desk','chair','bag','ruler','eraser','classroom','baby','grandma','grandpa'],
+  '食物與飲料': ['apple','banana','egg','milk','water','juice','bread','cake','rice','noodles','hamburger','pizza','tea','candy','hot dog','ice cream','sandwich','chicken'],
+  '身體與衣服': ['head','eye','ear','nose','mouth','hand','foot','face','hair','arm','leg','cap','hat','shirt','dress','shoes','socks','pants','coat','skirt'],
+  '動作': ['run','jump','swim','sing','dance','read','write','draw','eat','drink','sleep','play','walk','fly','cook','sit','stand','open','close','look'],
+  '形容詞': ['big','small','tall','short','long','happy','sad','hungry','thirsty','hot','cold','good','fine','tired','old','young','new','fat','thin','cute'],
+  '時間與天氣': ['sunny','rainy','cloudy','windy','day','night','morning','today','week','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','spring','summer','fall','winter'],
+  '地方與交通': ['home','park','zoo','bus','car','bike','train','school bus','house','room','kitchen','bathroom','library','store','beach'],
+};
+Object.entries(englishBasics).forEach(([label, list], i) => {
+  const words = [...new Set(list.map(w => w.toLowerCase()))];
+  banks['enb' + i] = {label: '英文基本字・' + label, words, vocabulary: words, en: true};
+});
+const allBasics = [...new Set(Object.values(englishBasics).flat().map(w => w.toLowerCase()))];
+banks.enball = {label: '英文基本字・全部混合', words: allBasics, vocabulary: allBasics, en: true};
+
 /* ================= 遊戲設定 ================= */
 practice.en.sets.forEach((set, i) => {
   banks['en' + i] = {label: '英文・' + practice.en.labels[i], words: set, vocabulary: set, en: true};
 });
-const bankOrder = ['general', ...Object.keys(curriculum), ...Object.keys(gradeVocabulary), 'en0', 'en1', 'en2'];
+const bankOrder = ['general', ...Object.keys(curriculum), ...Object.keys(gradeVocabulary), 'en0', 'en1', 'en2', ...Object.keys(englishBasics).map((_, i) => 'enb' + i), 'enball'];
 const SAVE_KEY = 'happy-type-farm-v2';
 // 電腦教室用：網址加上 ?reset 或 #reset 會清除這台電腦的遊戲紀錄，讓下一位同學從頭開始
 if (/[?&]reset\b/.test(location.search) || location.hash === '#reset') {
@@ -1295,9 +1330,9 @@ function setPhase() {
 }
 let shownCoins = 0;
 function renderHud() {
-  $('hud-hero').textContent = heroes[S.hero][0];
+  paintHero($('hud-hero'), S.hero);
   $('hud-name').textContent = heroes[S.hero][1];
-  $('hero-face').textContent = heroes[S.hero][0];
+  paintHero($('hero-face'), S.hero);
   $('hud-day').textContent = S.day;
   $('hud-coins').textContent = shownCoins;
   $('hud-berries').textContent = S.berries;
@@ -1843,7 +1878,7 @@ const heroButtons = heroes.map(([icon, name], index) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.innerHTML = '<span aria-hidden="true"></span>';
-  b.firstChild.textContent = icon;
+  paintHero(b.firstChild, index);
   b.append(name);
   b.addEventListener('click', () => {
     chosenHero = index;
