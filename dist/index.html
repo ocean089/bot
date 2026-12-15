@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="給國小學童的繁體中文打字遊戲：滿版農場、連擊、金幣、精靈朋友與貼紙，讓練習打字變成遊戲。">
-<title>康樂小隊｜歡樂打字農場</title>
+<title>康樂小隊｜為自己努力</title>
 <style>
 :root{
   --sky1:#8fd8ff;--sky2:#e3f7ff;--grass1:#b9ec8f;--grass2:#7cc95a;
@@ -189,7 +189,6 @@ body.fever .combo-meter i{background:linear-gradient(90deg,#b18cff,#6fb6ff,#6fe0
 .start{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle at 20% 15%,#fff 0 6%,transparent 6.5%),radial-gradient(circle at 80% 10%,#fff 0 4%,transparent 4.5%),linear-gradient(#8fd8ff,#e3f7ff 45%,#b9ec8f 45.3%,#7cc95a)}
 .start-card{width:min(860px,100%);background:#fffaf0f2;border:6px solid #f3c98c;border-radius:34px;padding:clamp(16px,3vw,34px);text-align:center;box-shadow:0 10px 0 #e2ad6b}
 .start h1{margin:0;font-size:clamp(1.4rem,3vw,2rem);color:#a0663a;letter-spacing:.1em}
-.start h1 span{display:block;font-size:clamp(2.2rem,7vw,4.4rem);color:#ff6fa5;text-shadow:0 5px 0 #ffd0e2;letter-spacing:.06em;animation:sel-bob 2s ease-in-out infinite}
 .start p{margin:8px 0 14px;font-weight:700;color:#7a5a40}
 .heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin-bottom:14px}
 .heroes button{border:4px solid #f3d3a0;background:#fff;border-radius:20px;padding:8px 4px;font-weight:800;box-shadow:0 4px 0 #e8b979;transition:transform .15s}
@@ -202,6 +201,25 @@ body.fever .combo-meter i{background:linear-gradient(90deg,#b18cff,#6fb6ff,#6fe0
 .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #d84d86}
 .big-btn:disabled{filter:grayscale(.8);opacity:.6;cursor:default}
 .big-btn.green{background:linear-gradient(#8be07a,#4fbf5a);box-shadow:0 6px 0 #2f8f3c}
+
+
+.logo{position:relative;margin:0 0 6px!important;display:grid;justify-items:center;gap:6px}
+.logo-main{display:flex;gap:.04em}
+.logo-main b{display:inline-block;font-size:clamp(3rem,10vw,6rem);font-weight:900;line-height:1.05;letter-spacing:0;
+  background:linear-gradient(180deg,#ffd23f 0%,#ffa62e 45%,#ff6a3d 70%,#ff4f8f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 0 #c73e7e) drop-shadow(0 10px 10px #ff5fa255);
+  animation:logo-bounce 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.15s);transform-origin:50% 90%}
+.logo-main b:nth-child(2){background-image:linear-gradient(180deg,#8be07a,#2fbf8a 50%,#1a9ab0)}
+.logo-main b:nth-child(3){background-image:linear-gradient(180deg,#6fd3ff,#3a9aff 55%,#4a6ad8)}
+.logo-main b:nth-child(4){background-image:linear-gradient(180deg,#c9a8ff,#9a6cff 50%,#6a4ad8)}
+@keyframes logo-bounce{0%,60%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-10px) rotate(-4deg) scale(1.06)}40%{transform:translateY(0) rotate(2deg)}}
+.ribbon{position:relative;display:inline-block;padding:.35em 1.4em;font-size:clamp(1.2rem,3.4vw,1.9rem);font-weight:900;color:#fff;letter-spacing:.18em;
+  background:linear-gradient(#ff8fbd,#ff5fa2);border-radius:10px;box-shadow:0 5px 0 #c73e7e;text-shadow:0 2px 0 #c73e7e}
+.ribbon::before,.ribbon::after{content:"";position:absolute;top:10px;bottom:-8px;width:1.6em;background:#e0478c;z-index:-1}
+.ribbon::before{left:-1.1em;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,35% 50%)}
+.ribbon::after{right:-1.1em;clip-path:polygon(0 0,100% 0,65% 50%,100% 100%,0 100%)}
+.logo-spark{position:absolute;font-size:clamp(1.2rem,3vw,2rem);animation:twinkle 1.6s infinite}
+.logo-spark.s1{left:8%;top:6%}.logo-spark.s2{right:10%;top:0;animation-delay:.5s}.logo-spark.s3{right:4%;top:46%;animation-delay:1s}
 
 /* ---------- dialogs ---------- */
 dialog{border:6px solid #f3c98c;border-radius:28px;background:var(--cream);color:var(--ink);padding:16px 20px 20px;width:min(760px,94vw);max-height:90dvh;overflow:auto;box-shadow:0 10px 0 #e2ad6b}
@@ -334,6 +352,36 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
 .big-btn.orange{background:linear-gradient(#ffcf5a,#ff8a2e);box-shadow:0 6px 0 #b35a00}
 @media (max-width:700px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.word-panel{grid-template-columns:1fr;justify-items:center;text-align:center}.letters{justify-content:center}}
 
+
+/* ---------- 果凍方塊回家 ---------- */
+.jelly{position:fixed;inset:0;z-index:37;display:grid;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(circle at 15% 20%,#fff 0 3%,transparent 3.5%),radial-gradient(circle at 85% 30%,#fff 0 2%,transparent 2.5%),linear-gradient(#bde9ff,#ffe6f3 60%,#fff4d6);overflow:auto}
+.j-head{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fffaf0;border-bottom:4px solid #ffb3cf;flex-wrap:wrap}
+.j-head h2{margin:0;font-size:clamp(1.2rem,3vw,1.8rem);color:#e0569b}
+.j-body{display:grid;place-items:center;padding:12px}
+.j-card{width:min(880px,100%);background:#fffaf0;border:6px solid #ffc6dc;border-radius:30px;padding:clamp(12px,2.5vw,24px);box-shadow:0 10px 0 #f3a3c3;text-align:center}
+.j-map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.j-map button{border:4px solid #ffc6dc;background:#fff;border-radius:18px;padding:10px 4px;font-weight:900;font-size:1.2rem;box-shadow:0 4px 0 #f3a3c3}
+.j-map button small{display:block;color:#f0a500;font-size:.85rem}
+.j-map button:disabled{opacity:.45;cursor:default}
+.j-play{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;width:min(1000px,100%)}
+.j-side{display:grid;gap:8px;min-width:190px}
+.j-stat{background:#fff;border:3px solid #ffc6dc;border-radius:16px;padding:6px 10px;font-weight:800;text-align:center}
+.j-stat strong{display:block;font-size:1.4rem;color:#e0569b}
+.j-tip{background:#fff;border:3px dashed #9fd3ff;border-radius:16px;padding:8px 10px;font-weight:700;font-size:.9rem;text-align:left}
+.j-wrap{justify-self:center;padding:calc(var(--cell)*.42);background:#5a6fb0;border-radius:28px;box-shadow:0 10px 0 #3d4f8a,inset 0 0 0 6px #7a8fd0;position:relative}
+.j-board{position:relative;width:calc(var(--cell)*6);height:calc(var(--cell)*6);background:repeating-linear-gradient(0deg,transparent 0 calc(var(--cell) - 2px),#dfe6f5 0 var(--cell)),repeating-linear-gradient(90deg,#f2f5fc 0 calc(var(--cell) - 2px),#dfe6f5 0 var(--cell));border-radius:12px;touch-action:none}
+.j-exit{position:absolute;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:calc(var(--cell)*.3);box-shadow:0 0 14px var(--c);background:var(--c);border:2px solid #fff;animation:jglow 1.4s ease-in-out infinite}
+@keyframes jglow{50%{box-shadow:0 0 22px 4px var(--c);filter:brightness(1.15)}}
+@media (max-width:760px){.j-play{grid-template-columns:1fr}.j-side{min-width:0;grid-template-columns:repeat(2,1fr)}.j-tip{grid-column:1/-1}}
+.j-block{position:absolute;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000));box-shadow:inset 0 -6px 0 #0002,inset 0 4px 0 #fff6,0 4px 0 #0003;display:grid;place-items:center;cursor:grab;transition:left .12s,top .12s,transform .15s;touch-action:none;user-select:none;border:3px solid #fff8}
+.j-block .face{font:900 calc(var(--cell)*.28)/1 system-ui;color:#3a2030;background:#fff9;border-radius:999px;padding:2px 6px}
+.j-block.sel{outline:5px solid #ffd23f;outline-offset:2px;z-index:3}
+.j-block.stone{--c:#9aa0ac;cursor:grab}
+.j-block.ice::after{content:"❄️" attr(data-ice);position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:calc(var(--cell)*.3);background:#d8f1ffcc;border-radius:13px;color:#1a6aa0}
+.j-block .rail{position:absolute;top:3px;right:6px;font-size:calc(var(--cell)*.22);font-weight:900;color:#fff;text-shadow:0 1px 2px #0006}
+.j-block.bump{animation:shake .3s}
+.j-block.out{transition:left .3s ease-in,top .3s ease-in,opacity .3s,transform .3s;opacity:0;transform:scale(.6)}
+
 /* ---------- responsive ---------- */
 @media (max-width:1500px){.btn .opt{display:none}}
 @media (max-width:900px){
@@ -364,7 +412,11 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
 <body data-phase="morning">
 <section class="start" id="start" aria-labelledby="start-title">
   <div class="start-card">
-    <h1 id="start-title">康樂小隊<span>歡樂打字農場</span></h1>
+    <h1 id="start-title" class="logo" aria-label="康樂小隊 為自己努力">
+      <span class="logo-spark s1" aria-hidden="true">✨</span><span class="logo-spark s2" aria-hidden="true">⭐</span><span class="logo-spark s3" aria-hidden="true">🌟</span>
+      <span class="logo-main" aria-hidden="true"><b style="--i:0">康</b><b style="--i:1">樂</b><b style="--i:2">小</b><b style="--i:3">隊</b></span>
+      <span class="ribbon" aria-hidden="true">💪 為自己努力 💪</span>
+    </h1>
     <p>選一位小幫手，用打字開墾、播種、澆水、採收，還能交到精靈朋友喔！</p>
     <div class="heroes" id="heroes" role="group" aria-label="選擇小幫手"></div>
     <div class="start-row">
@@ -387,6 +439,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
     <div class="tools">
       <select class="bank" id="bank" aria-label="題庫"></select>
       <button class="btn ar-btn" id="open-arena" type="button">⚔️<span class="lbl"> 英文擂台</span></button>
+      <button class="btn" id="open-jelly" type="button">🧩<span class="lbl"> 果凍方塊</span></button>
       <button class="btn mul-btn" id="open-mul" type="button">✖️<span class="lbl"> 九九 PK</span></button>
       <button class="btn shop" id="open-shop" type="button">🛍️<span class="lbl"> 商店</span></button>
       <button class="btn" id="open-book" type="button">📖<span class="lbl"> 圖鑑</span></button>
@@ -469,7 +522,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
 
 
 <section class="arena" id="arena" hidden aria-labelledby="ar-title">
-  <div class="ar-head"><h2 id="ar-title">⚔️ 英文打字擂台</h2><span class="spacer"></span><button class="btn" id="ar-book-btn" type="button">📕 錯詞本 <b id="ar-book-n">0</b></button><button class="btn" id="ar-close" type="button">🏡 回農場</button></div>
+  <div class="ar-head"><h2 id="ar-title">⚔️ 英文打字擂台</h2><span class="spacer"></span><button class="btn" id="open-jelly2" type="button">🧩 果凍方塊回家</button><button class="btn" id="ar-book-btn" type="button">📕 錯詞本 <b id="ar-book-n">0</b></button><button class="btn" id="ar-close" type="button">🏡 回農場</button></div>
   <div class="ar-body">
     <div class="ar-card" id="ar-select">
       <h3>① 選詞表</h3>
@@ -513,6 +566,36 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
       <h3>📕 錯詞本：打錯或被搶先的單字</h3>
       <div class="wb" id="ar-book-list"></div>
       <div class="center"><button class="big-btn orange" id="ar-book-fight" type="button">用錯詞來練習 ⚔️</button> <button class="btn" id="ar-book-clear" type="button">清空錯詞本</button> <button class="btn" id="ar-book-back" type="button">返回</button></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="jelly" id="jelly" hidden aria-labelledby="j-title">
+  <div class="j-head"><h2 id="j-title">🧩 果凍方塊回家</h2><span class="spacer"></span><button class="btn" id="j-map-btn" type="button">🗺️ 關卡</button><button class="btn" id="j-close" type="button">🏡 回農場</button></div>
+  <div class="j-body">
+    <div class="j-card" id="j-select">
+      <h3>把每塊果凍推回同顏色的門！橫的走左右門、直的走上下門，方的哪個門都可以。</h3>
+      <div class="j-map" id="j-map"></div>
+      <p class="hint">❄️ 冰凍果凍不能動，每送走一塊果凍，冰就融化一層。🪨 石頭寶寶沒有門，推開它讓出路。標 ↔ 或 ↕ 的果凍只能沿著軌道滑。</p>
+    </div>
+    <div class="j-play" id="j-play" hidden>
+      <div class="j-wrap" id="j-wrap"><div class="j-board" id="j-board"></div></div>
+      <div class="j-side">
+        <div class="j-stat">第 <b id="j-lv">1</b> 關</div>
+        <div class="j-stat">步數<strong id="j-steps">0 / 目標 3</strong></div>
+        <div class="j-stat">時間<strong id="j-time">00:00</strong><small id="j-gold"></small></div>
+        <div class="j-stat">還剩 <b id="j-left">3</b> 塊果凍</div>
+        <button class="btn" id="j-undo" type="button">↩️ 上一步</button>
+        <button class="btn" id="j-reset" type="button">🔄 重來</button>
+        <div class="j-tip">🖱️ 用滑鼠或手指<b>拖曳</b>果凍。也可以先點一塊，再用<b>方向鍵</b>移動。同一塊連續移動只算 1 步！</div>
+      </div>
+    </div>
+    <div class="j-card" id="j-result" hidden>
+      <div class="sum-stars" id="j-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <h3 id="j-result-title"></h3>
+      <div class="tiles" id="j-tiles"></div>
+      <button class="big-btn" id="j-next" type="button">下一關 ➜</button> <button class="btn" id="j-retry" type="button">再玩一次</button> <button class="btn" id="j-back" type="button">🗺️ 關卡</button>
     </div>
   </div>
 </section>
@@ -2595,6 +2678,7 @@ function arenaEnd(win) {
   $('ar-next').hidden = !win || A.fromBook || A.level >= arenaFoes.length - 1;
   arenaShow('result');
   if (win) { confetti(90); sfx.fanfare(); } else sfx.error();
+  if (win && !A.fromBook && A.level === arenaFoes.length - 1) setTimeout(() => toast('🧩 全破擂台！解鎖新遊戲「果凍方塊回家」'), 1200);
 }
 function renderBook() {
   const entries = Object.entries(S.wordbook).sort((a, b) => b[1].wrong - a[1].wrong);
@@ -2643,6 +2727,253 @@ $('ar-input').addEventListener('input', () => {
   $('ar-msg').textContent = '';
   paintArenaLetters(n - 1);
 });
+const jellyLevels = [{"b":[[1,2,1,2,0,"",0],[1,0,1,2,0,"",0],[1,4,1,2,0,"",0]],"e":[["B",1,1,0]],"t":3},{"b":[[4,3,1,2,0,"",0],[3,0,1,2,1,"",0],[3,4,1,2,1,"",0],[4,1,1,2,0,"",0]],"e":[["T",4,1,0],["T",3,1,1]],"t":4},{"b":[[2,3,1,3,0,"",0],[3,4,2,1,1,"",0],[0,4,2,1,1,"",0],[2,0,1,3,0,"",0],[3,5,2,1,1,"",0]],"e":[["T",2,1,0],["L",4,1,1]],"t":6},{"b":[[5,5,1,1,0,"",0],[2,1,2,1,1,"",0],[1,5,1,1,2,"",0],[4,5,1,1,0,"",0],[3,0,2,1,0,"",0],[5,0,1,1,-1,"",0]],"e":[["L",5,1,0],["R",1,1,1],["T",1,1,2]],"t":6},{"b":[[2,1,3,1,0,"",1],[0,2,2,1,1,"",0],[5,1,1,3,2,"",0],[5,4,1,2,2,"",0],[0,1,2,1,0,"",0],[3,0,3,1,0,"",0],[1,5,1,1,-1,"",0]],"e":[["L",1,1,0],["L",2,1,1],["B",5,1,2]],"t":7},{"b":[[0,4,2,2,0,"",0],[3,4,1,2,1,"v",0],[4,0,1,1,2,"",0],[4,2,1,1,1,"",0],[0,2,1,2,0,"",1],[3,0,1,1,2,"",0],[2,3,1,1,-1,"",0]],"e":[["B",0,2,0],["B",3,1,1],["L",0,1,2]],"t":7},{"b":[[3,0,1,1,0,"",0],[5,2,1,3,1,"",0],[4,3,1,2,2,"",0],[4,1,1,2,2,"",0],[4,0,1,1,0,"h",1],[1,3,1,3,2,"",0],[4,5,1,1,2,"",0],[1,1,1,1,-1,"",0],[5,5,1,1,-1,"",0]],"e":[["L",0,1,0],["T",2,1,1],["T",4,1,2]],"t":9},{"b":[[0,3,2,2,0,"",0],[1,2,3,1,1,"",0],[1,5,3,1,2,"",1],[3,0,3,1,3,"h",0],[4,1,1,2,0,"",2],[1,1,3,1,2,"",0],[0,0,1,3,0,"",0],[4,5,1,1,-1,"",0]],"e":[["T",0,2,0],["L",2,1,1],["L",1,1,2],["L",0,1,3]],"t":9},{"b":[[3,2,1,3,0,"",0],[5,1,1,2,1,"v",0],[0,3,1,1,2,"",1],[2,0,1,2,3,"v",0],[0,1,2,1,2,"",0],[2,3,1,3,3,"",0],[4,3,1,2,1,"",1],[3,1,1,1,0,"",0],[0,0,1,1,-1,"",0],[4,2,1,1,-1,"",0]],"e":[["T",3,1,0],["B",5,1,1],["R",1,1,2],["B",2,1,3]],"t":10},{"b":[[1,3,3,1,0,"",1],[0,4,2,2,1,"",0],[4,5,2,1,2,"h",0],[1,0,3,1,3,"h",0],[3,2,3,1,0,"",0],[0,0,1,2,1,"",0],[4,4,1,1,1,"",2],[1,1,2,2,0,"",0]],"e":[["R",2,2,0],["T",0,2,1],["R",5,1,2],["R",0,1,3]],"t":10},{"b":[[4,0,1,2,0,"",0],[0,5,1,1,1,"",0],[0,2,1,2,2,"",0],[5,3,1,2,3,"",3],[1,5,3,1,1,"",1],[0,4,1,1,1,"",0],[4,5,2,1,1,"",0],[2,2,1,3,2,"",0]],"e":[["B",4,1,0],["L",5,1,1],["T",2,1,2],["B",5,1,3]],"t":10},{"b":[[3,0,2,1,0,"",0],[1,5,1,1,1,"",0],[4,3,1,1,2,"",1],[0,4,2,1,3,"",0],[5,0,1,2,4,"",1],[5,5,1,1,1,"",0],[2,2,2,2,2,"",0],[5,2,1,2,4,"",0],[0,0,3,1,0,"",0],[1,1,1,1,-1,"",0]],"e":[["R",0,1,0],["R",5,1,1],["T",3,2,2],["R",3,1,3],["T",5,1,4]],"t":11}];
+/* ================= 果凍方塊回家（擂台全破解鎖） ================= */
+const J_COLORS = ['#ff5c7a', '#4da3ff', '#4cc76a', '#ffc028', '#a77bff'];
+const J_FACES = ['•ᴗ•', '◕‿◕', '˘ᵕ˘', '•ω•', '^ᴗ^'];
+const J_N = 6;
+const J_D = {L: [-1, 0], R: [1, 0], T: [0, -1], B: [0, 1]};
+const J = {lv: 0, blocks: [], exits: [], steps: 0, last: -1, undo: [], sel: -1, start: 0, timer: null, done: false, drag: null, cell: 60};
+S.jelly ||= {unlocked: 1, stars: {}, best: {}};
+const jellyPreview = /[?&#]jelly\b/.test(location.search + location.hash);
+function jellyOpen() { return jellyPreview || (S.arena?.stars?.[arenaFoes.length - 1] || 0) > 0; }
+function openJelly() {
+  if (!jellyOpen()) { toast('🔒 全破英文擂台 10 關就能解鎖「果凍方塊回家」！'); sfx.error(); return; }
+  if ($('summary-dlg').open) return;
+  if (!$('arena').hidden) closeArena();
+  document.activeElement?.blur?.();
+  $('jelly').hidden = false;
+  jellyMap();
+}
+function closeJelly() { clearInterval(J.timer); $('jelly').hidden = true; if (!$('app').hidden) { setCoinsShown(S.coins); answer.focus(); } }
+function jellyShow(part) { ['select', 'play', 'result'].forEach(p => { $('j-' + p).hidden = p !== part; }); }
+function jellyMap() {
+  clearInterval(J.timer);
+  $('j-map').replaceChildren(...jellyLevels.map((lv, i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    const open = i < S.jelly.unlocked; const st = S.jelly.stars[i] || 0;
+    b.disabled = !open;
+    b.textContent = open ? String(i + 1) : '🔒';
+    const sm = document.createElement('small'); sm.textContent = open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '';
+    b.append(sm);
+    b.addEventListener('click', () => { sfx.tick(); jellyStart(i); });
+    return b;
+  }));
+  jellyShow('select');
+}
+const jAxis = b => b.w > b.h ? 'h' : b.h > b.w ? 'v' : 'b';
+function jellyStart(i) {
+  const lv = jellyLevels[i];
+  J.lv = i; J.steps = 0; J.last = -1; J.undo = []; J.sel = -1; J.done = false; J.drag = null;
+  J.blocks = lv.b.map(([x, y, w, h, c, rail, ice]) => ({x, y, w, h, c, rail: rail || null, ice: ice || 0}));
+  J.exits = lv.e.map(([side, p, len, c]) => ({side, p, len, c}));
+  J.start = Date.now();
+  $('j-lv').textContent = i + 1;
+  jellyShow('play');
+  jellySize();
+  jellyBuild();
+  clearInterval(J.timer); J.timer = setInterval(jellyClock, 500); jellyClock();
+}
+function jellySize() {
+  const vw = innerWidth, vh = innerHeight;
+  const side = vw > 760 ? 230 : 0;
+  const cell = Math.max(40, Math.min(82, Math.floor((vw - side - 60) / 6.9), Math.floor((vh - 120) / 6.9)));
+  J.cell = cell; $('jelly').style.setProperty('--cell', cell + 'px');
+}
+function jellyBuild() {
+  const board = $('j-board'), c = J.cell;
+  board.replaceChildren();
+  J.exits.forEach(e => {
+    const d = document.createElement('div'); d.className = 'j-exit';
+    d.style.setProperty('--c', J_COLORS[e.c]);
+    const t = c * .3, gap = c * .06;
+    if (e.side === 'L' || e.side === 'R') {
+      Object.assign(d.style, {top: e.p * c + gap + 'px', height: e.len * c - gap * 2 + 'px', width: t + 'px', [e.side === 'L' ? 'left' : 'right']: -(t + c * .06) + 'px'});
+      d.textContent = e.side === 'L' ? '◀' : '▶';
+    } else {
+      Object.assign(d.style, {left: e.p * c + gap + 'px', width: e.len * c - gap * 2 + 'px', height: t + 'px', [e.side === 'T' ? 'top' : 'bottom']: -(t + c * .06) + 'px'});
+      d.textContent = e.side === 'T' ? '▲' : '▼';
+    }
+    board.append(d);
+  });
+  J.blocks.forEach((b, i) => {
+    if (!b) return;
+    const el = document.createElement('div'); el.className = 'j-block'; el.dataset.i = i;
+    if (b.c < 0) el.classList.add('stone'); else el.style.setProperty('--c', J_COLORS[b.c]);
+    const f = document.createElement('span'); f.className = 'face'; f.textContent = b.c < 0 ? '🪨' : J_FACES[b.c]; el.append(f);
+    if (b.rail) { const r = document.createElement('span'); r.className = 'rail'; r.textContent = b.rail === 'h' ? '↔' : '↕'; el.append(r); }
+    el.addEventListener('pointerdown', ev => jellyDown(ev, i));
+    b.el = el; board.append(el); jellyPlace(b);
+  });
+  jellyMarks(); jellyStat();
+}
+function jellyPlace(b) {
+  const c = J.cell, g = 3;
+  Object.assign(b.el.style, {left: b.x * c + g + 'px', top: b.y * c + g + 'px', width: b.w * c - g * 2 + 'px', height: b.h * c - g * 2 + 'px'});
+}
+function jellyMarks() {
+  J.blocks.forEach((b, i) => { if (!b) return; b.el.classList.toggle('ice', b.ice > 0); if (b.ice > 0) b.el.dataset.ice = b.ice; b.el.classList.toggle('sel', i === J.sel); });
+}
+function jellyStat() {
+  $('j-steps').textContent = J.steps + ' / 目標 ' + jellyLevels[J.lv].t;
+  $('j-left').textContent = J.blocks.filter(b => b && b.c >= 0).length;
+}
+function jellyClock() {
+  const s = Math.floor((Date.now() - J.start) / 1000);
+  $('j-time').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  const gold = 20 + jellyLevels[J.lv].t * 4;
+  $('j-gold').textContent = s <= gold ? '⏱️ 黃金時間還有 ' + (gold - s) + ' 秒' : '慢慢來也可以 😊';
+}
+function jellyOcc(skip) {
+  const g = Array(J_N * J_N).fill(-1);
+  J.blocks.forEach((b, i) => { if (!b || i === skip) return; for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) g[y * J_N + x] = i; });
+  return g;
+}
+function jellyFree(g, b, x, y) {
+  if (x < 0 || y < 0 || x + b.w > J_N || y + b.h > J_N) return false;
+  for (let yy = y; yy < y + b.h; yy++) for (let xx = x; xx < x + b.w; xx++) if (g[yy * J_N + xx] >= 0) return false;
+  return true;
+}
+function jellyCanDir(b, d) { if (b.ice > 0) return false; if (b.rail === 'h') return d === 'L' || d === 'R'; if (b.rail === 'v') return d === 'T' || d === 'B'; return true; }
+function jellyExitOK(b, d) {
+  if (b.c < 0) return false;
+  const ax = jAxis(b);
+  if (ax === 'h' && (d === 'T' || d === 'B')) return false;
+  if (ax === 'v' && (d === 'L' || d === 'R')) return false;
+  if (d === 'R' && b.x + b.w !== J_N) return false; if (d === 'L' && b.x !== 0) return false;
+  if (d === 'B' && b.y + b.h !== J_N) return false; if (d === 'T' && b.y !== 0) return false;
+  const [s, l] = (d === 'L' || d === 'R') ? [b.y, b.h] : [b.x, b.w];
+  return J.exits.some(e => e.side === d && e.c === b.c && s >= e.p && s + l <= e.p + e.len);
+}
+function jellySnap() { return {blocks: J.blocks.map(b => b && {x: b.x, y: b.y, w: b.w, h: b.h, c: b.c, rail: b.rail, ice: b.ice}), steps: J.steps, last: J.last}; }
+function jellyBeginStep(i) { if (J.last !== i) { J.undo.push(jellySnap()); J.steps++; J.last = i; } }
+// 嘗試把第 i 塊往 d 方向推一格；回傳 'move' | 'exit' | false
+function jellyStep(i, d) {
+  const b = J.blocks[i];
+  if (!b || J.done) return false;
+  if (!jellyCanDir(b, d)) { jellyBump(b, b.ice > 0 ? '❄️ 冰還沒融化！先送走別的果凍' : b.rail === 'h' ? '↔ 這塊只能左右滑' : '↕ 這塊只能上下滑'); return false; }
+  const [dx, dy] = J_D[d];
+  const g = jellyOcc(i);
+  if (jellyFree(g, b, b.x + dx, b.y + dy)) {
+    jellyBeginStep(i); b.x += dx; b.y += dy; jellyPlace(b); sfx.tick(); jellyStat(); return 'move';
+  }
+  if (jellyExitOK(b, d)) { jellyBeginStep(i); jellyExit(i, d); return 'exit'; }
+  const atEdge = (d === 'L' && b.x === 0) || (d === 'R' && b.x + b.w === J_N) || (d === 'T' && b.y === 0) || (d === 'B' && b.y + b.h === J_N);
+  if (atEdge && b.c >= 0) {
+    const door = J.exits.find(e => e.side === d);
+    const ax = jAxis(b);
+    const msg = !door ? '這邊沒有門喔' : ((ax === 'h' && (d === 'T' || d === 'B')) || (ax === 'v' && (d === 'L' || d === 'R'))) ? (ax === 'h' ? '橫的果凍要走左右的門' : '直的果凍要走上下的門') : J.exits.some(e => e.side === d && e.c === b.c) ? '要對準門的位置才能出去' : '顏色不一樣，找同色的門！';
+    jellyBump(b, msg);
+  } else jellyBump(b);
+  return false;
+}
+function jellyBump(b, msg) {
+  restartAnim(b.el, 'bump');
+  sfx.back();
+  if (msg && Date.now() - (J.lastMsg || 0) > 900) { J.lastMsg = Date.now(); toast(msg); }
+}
+function jellyExit(i, d) {
+  const b = J.blocks[i], el = b.el, c = J.cell;
+  const [dx, dy] = J_D[d];
+  J.blocks[i] = null; J.drag = null; J.sel = -1;
+  el.classList.add('out');
+  el.style.left = (b.x + dx * (b.w + .3)) * c + 'px'; el.style.top = (b.y + dy * (b.h + .3)) * c + 'px';
+  setTimeout(() => el.remove(), 350);
+  const r = el.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, ['✨', '💖', '⭐', '🫧'], 12, 80, 1);
+  sfx.pop(); setTimeout(() => sfx.good(), 120);
+  J.blocks.forEach(o => { if (o && o.ice > 0) { o.ice--; if (!o.ice) { const rr = o.el.getBoundingClientRect(); burst(rr.left + rr.width / 2, rr.top + rr.height / 2, ['💧', '❄️'], 8, 60, .9); } } });
+  jellyMarks(); jellyStat();
+  if (!J.blocks.some(o => o && o.c >= 0)) setTimeout(jellyWin, 450);
+}
+function jellyDown(ev, i) {
+  if (J.done) return;
+  ev.preventDefault();
+  J.sel = i; jellyMarks();
+  const b = J.blocks[i];
+  J.drag = {i, px: ev.clientX, py: ev.clientY, id: ev.pointerId};
+  b.el.setPointerCapture?.(ev.pointerId);
+  b.el.onpointermove = jellyMove;
+  b.el.onpointerup = b.el.onpointercancel = () => { if (b.el) b.el.onpointermove = null; J.drag = null; };
+}
+function jellyMove(ev) {
+  const dr = J.drag; if (!dr || ev.pointerId !== dr.id) return;
+  const c = J.cell * .55;
+  let dx = ev.clientX - dr.px, dy = ev.clientY - dr.py;
+  for (let n = 0; n < 8 && J.drag; n++) {
+    let d = null;
+    if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= c) d = dx > 0 ? 'R' : 'L';
+    else if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) >= c) d = dy > 0 ? 'B' : 'T';
+    if (!d) break;
+    const r = jellyStep(dr.i, d);
+    if (r === 'exit') break;
+    // 無論成功與否都重設參考點，避免一直撞牆
+    const [mx, my] = J_D[d];
+    dr.px += mx * J.cell; dr.py += my * J.cell;
+    dx = ev.clientX - dr.px; dy = ev.clientY - dr.py;
+    if (!r) { dr.px = ev.clientX; dr.py = ev.clientY; break; }
+  }
+}
+function jellyUndo() {
+  if (J.done || !J.undo.length) { sfx.back(); return; }
+  const s = J.undo.pop();
+  J.blocks = s.blocks; J.steps = s.steps; J.last = -1; J.sel = -1;
+  sfx.back(); jellyBuild();
+}
+function jellyWin() {
+  J.done = true; clearInterval(J.timer);
+  const lv = jellyLevels[J.lv], t = lv.t;
+  const sec = Math.round((Date.now() - J.start) / 1000);
+  const stepPts = Math.max(0, 60 - Math.max(0, J.steps - t) * 8);
+  const gold = 20 + t * 4;
+  const timePts = Math.max(0, 40 - Math.max(0, Math.floor((sec - gold) / 2)));
+  const score = stepPts + timePts;
+  const stars = score >= 85 ? 3 : score >= 65 ? 2 : 1;
+  S.jelly.stars[J.lv] = Math.max(S.jelly.stars[J.lv] || 0, stars);
+  const prev = S.jelly.best[J.lv];
+  if (!prev || score > prev.score) S.jelly.best[J.lv] = {score, steps: J.steps, sec};
+  S.jelly.unlocked = Math.max(S.jelly.unlocked, Math.min(jellyLevels.length, J.lv + 2));
+  const reward = 5 + stars * 3;
+  S.coins += reward;
+  S.records ||= {}; S.records.jelly ||= [];
+  S.records.jelly.push({t: Date.now(), lv: J.lv + 1, steps: J.steps, sec, score, stars});
+  if (S.records.jelly.length > 200) S.records.jelly.shift();
+  save();
+  const cheers = ['太厲害了！', '果凍們都回家了！', '腦袋超靈活！', '完美救援！'];
+  $('j-result-title').textContent = '🎉 第 ' + (J.lv + 1) + ' 關過關！' + cheers[Math.floor(Math.random() * cheers.length)] + '　🪙 +' + reward;
+  [...$('j-stars').children].forEach((s, i) => { s.classList.toggle('on', i < stars); });
+  const tiles = [['使用步數', J.steps + ' 步（目標 ' + t + '）'], ['花費時間', sec + ' 秒'], ['得分', score + ' / 100'], ['最高分', S.jelly.best[J.lv].score + ' 分']];
+  $('j-tiles').replaceChildren(...tiles.map(([l, v]) => { const d = document.createElement('div'); const s = document.createElement('strong'); s.textContent = v; d.append(l, s); return d; }));
+  $('j-next').hidden = J.lv >= jellyLevels.length - 1;
+  if (J.lv >= jellyLevels.length - 1) $('j-result-title').textContent += '　🏅 全部破關！';
+  jellyShow('result');
+  confetti(80); sfx.fanfare();
+}
+document.addEventListener('keydown', ev => {
+  if ($('jelly').hidden || $('j-play').hidden || J.done) return;
+  const map = {ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'T', ArrowDown: 'B'};
+  if (map[ev.key]) {
+    ev.preventDefault();
+    if (J.sel < 0 || !J.blocks[J.sel]) { const k = J.blocks.findIndex(b => b); if (k < 0) return; J.sel = k; jellyMarks(); if (Date.now() - (J.lastMsg || 0) > 2500) { J.lastMsg = Date.now(); toast('先點一塊果凍，再按方向鍵（Tab 可以換一塊）'); } return; }
+    jellyStep(J.sel, map[ev.key]);
+  } else if (ev.key === 'Tab') {
+    ev.preventDefault();
+    const idx = J.blocks.map((b, i) => b ? i : -1).filter(i => i >= 0);
+    if (!idx.length) return;
+    J.sel = idx[(idx.indexOf(J.sel) + 1) % idx.length]; jellyMarks();
+  } else if ((ev.key === 'z' && (ev.ctrlKey || ev.metaKey)) || ev.key === 'Backspace') { ev.preventDefault(); jellyUndo(); }
+});
+addEventListener('resize', () => { if (!$('jelly').hidden && !$('j-play').hidden) { jellySize(); J.blocks.forEach(b => b && jellyPlace(b)); jellyBuild(); } });
+$('open-jelly').addEventListener('click', openJelly);
+$('open-jelly2').addEventListener('click', openJelly);
+$('j-close').addEventListener('click', closeJelly);
+$('j-map-btn').addEventListener('click', () => { sfx.tick(); jellyMap(); });
+$('j-back').addEventListener('click', () => { sfx.tick(); jellyMap(); });
+$('j-undo').addEventListener('click', jellyUndo);
+$('j-reset').addEventListener('click', () => { sfx.back(); jellyStart(J.lv); });
+$('j-retry').addEventListener('click', () => jellyStart(J.lv));
+$('j-next').addEventListener('click', () => jellyStart(Math.min(jellyLevels.length - 1, J.lv + 1)));
+(function jellyLockLook() { const f = () => { ['open-jelly', 'open-jelly2'].forEach(id => { $(id).style.opacity = jellyOpen() ? '' : '.6'; $(id).title = jellyOpen() ? '果凍方塊回家' : '🔒 全破英文擂台 10 關解鎖'; }); }; f(); setInterval(f, 3000); })();
 </script>
 </body>
 </html>
