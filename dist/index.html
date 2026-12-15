@@ -263,6 +263,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
       <select class="bank" id="bank-start"></select>
       <button class="big-btn" id="go" type="button">開始玩！🚜</button>
     </div>
+    <p><button class="btn" id="new-player" type="button">🆕 新同學，從頭開始</button></p>
   </div>
 </section>
 
@@ -795,6 +796,11 @@ practice.en.sets.forEach((set, i) => {
 });
 const bankOrder = ['general', ...Object.keys(curriculum), ...Object.keys(gradeVocabulary), 'en0', 'en1', 'en2'];
 const SAVE_KEY = 'happy-type-farm-v2';
+// 電腦教室用：網址加上 ?reset 或 #reset 會清除這台電腦的遊戲紀錄，讓下一位同學從頭開始
+if (/[?&]reset\b/.test(location.search) || location.hash === '#reset') {
+  try { localStorage.removeItem(SAVE_KEY); } catch {}
+  history.replaceState(null, '', location.pathname);
+}
 const $ = id => document.getElementById(id);
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const canSpeak = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
@@ -1875,6 +1881,17 @@ $('go').addEventListener('click', () => {
   answer.focus();
   later(() => say('嗨！我是' + heroes[S.hero][1] + '，一起打字種田吧！', 3000), 400);
   if (S.plots.every(p => p.step === 4)) later(showSummary, 800);
+});
+let resetArmed = false;
+$('new-player').addEventListener('click', () => {
+  if (!resetArmed) {
+    resetArmed = true;
+    $('new-player').textContent = '⚠️ 再按一次，清除這台電腦的紀錄';
+    later(() => { resetArmed = false; $('new-player').textContent = '🆕 新同學，從頭開始'; }, 4000);
+    return;
+  }
+  try { localStorage.removeItem(SAVE_KEY); } catch {}
+  location.reload();
 });
 buildPlots();
 showStart();
