@@ -263,6 +263,77 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
 .ai-think{font-weight:800;color:#4a60a0;font-size:.95rem;min-height:1.4em}
 .btn.mul-btn{background:#e8f0ff;border-color:#9db6ec;box-shadow:0 3px 0 #7d98d6}
 
+
+/* ---------- 英文打字擂台 ---------- */
+.arena{position:fixed;inset:0;z-index:36;display:grid;grid-template-rows:auto minmax(0,1fr);color:#fff;background:radial-gradient(ellipse at 20% 0%,#ff7a3d55,transparent 45%),radial-gradient(ellipse at 80% 0%,#3d8bff55,transparent 45%),linear-gradient(#141a3a,#2a2250 55%,#3a2a4a);overflow:auto}
+.ar-head{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#0d1230cc;border-bottom:3px solid #ffb02e}
+.ar-head h2{margin:0;font-size:clamp(1.3rem,3vw,2rem);background:linear-gradient(#fff3a0,#ffb02e);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.06em}
+.arena .btn{color:var(--ink)}
+.ar-body{display:grid;place-items:center;padding:12px}
+.ar-card{width:min(1100px,100%);background:#1b2150e6;border:3px solid #5a66b8;border-radius:24px;padding:clamp(12px,2.5vw,24px);box-shadow:0 0 30px #0008,inset 0 0 0 2px #ffffff10}
+.ar-card h3{margin:.2em 0 .6em;color:#ffd36e}
+.ar-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;justify-content:center}
+.ar-pill{border:2px solid #5a66b8;background:#262d66;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800}
+.ar-pill[aria-pressed=true]{background:linear-gradient(#ffcf5a,#ff9a2e);color:#3a2200;border-color:#ffd36e}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lv{position:relative;border:3px solid #4a55a0;background:linear-gradient(#262d66,#1a1f4a);color:#fff;border-radius:18px;padding:8px 4px;font-weight:900;display:grid;justify-items:center;gap:2px}
+.lv .face{font-size:clamp(2rem,5vw,3rem);line-height:1.1}
+.lv small{color:#ffd36e;letter-spacing:.1em}
+.lv:disabled{opacity:.45;cursor:default}
+.lv:disabled .face{filter:grayscale(1) brightness(.6)}
+.lv:not(:disabled):hover{border-color:#ffd36e;transform:translateY(-3px)}
+.lv .lock{position:absolute;top:36%;font-size:1.6rem}
+.ar-stage{position:relative;width:min(1100px,100%);display:grid;grid-template-rows:auto minmax(150px,1fr) auto;gap:8px}
+.hpbar-row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.hp{display:grid;gap:4px}
+.hp .nm{font-weight:900;display:flex;justify-content:space-between;font-size:clamp(.9rem,2vw,1.15rem)}
+.hp .hpb{height:clamp(16px,2.6vh,24px);border-radius:8px;background:#0b0f2a;border:2px solid #8a94e0;overflow:hidden;transform:skewX(-12deg)}
+.hp .hpb i{display:block;height:100%;width:var(--hp,100%);background:linear-gradient(#ffd36e,#ff7a3d);transition:width .4s}
+.hp.right .hpb i{margin-left:auto;background:linear-gradient(#ffe46e,#ffb02e)}
+.hp .pips{font-size:.95rem;letter-spacing:.2em;color:#ffd36e;min-height:1.2em}
+.hp.right{text-align:right}.hp.right .nm{flex-direction:row-reverse}
+.vs{font-weight:900;font-size:clamp(1.4rem,4vw,2.4rem);color:#fff;text-shadow:0 0 12px #ff7a3d,0 3px 0 #b33}
+.fight{position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding:0 6%;min-height:clamp(130px,26vh,260px);background:radial-gradient(ellipse at 50% 92%,#ffffff22 0 30%,transparent 31%)}
+.fighter{font-size:clamp(4.5rem,20vh,11rem);line-height:1;filter:drop-shadow(0 10px 0 #0006);transition:transform .15s}
+.fighter .hero-svg{width:1.05em;height:1.05em}
+.fighter.enemy{transform:scaleX(-1)}
+.fighter.idle{animation:fight-idle 1s ease-in-out infinite}
+.fighter.enemy.idle{animation:fight-idle-e 1s ease-in-out infinite}
+@keyframes fight-idle{50%{transform:translateY(-6px)}}
+@keyframes fight-idle-e{50%{transform:scaleX(-1) translateY(-6px)}}
+.fighter.hurt{filter:drop-shadow(0 0 18px #ff3b3b) brightness(1.6)}
+.ai-progress{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:min(320px,50%);text-align:center;font-weight:800;color:#bcd0ff;font-size:.9rem}
+.ai-progress .aib{height:8px;border-radius:8px;background:#0b0f2a;overflow:hidden;margin-top:3px;border:1px solid #5a66b8}
+.ai-progress .aib i{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#6fb6ff,#b18cff)}
+.combo-tag{position:absolute;left:8%;top:6px;font-weight:900;font-size:clamp(1rem,3vw,1.6rem);color:#ffd36e;text-shadow:0 0 10px #ff7a3d}
+.word-panel{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:#0d1230d9;border:3px solid #ff9a2e;border-radius:22px;padding:12px 18px}
+.pic{font-size:clamp(3rem,10vh,5.5rem);line-height:1;width:1.4em;height:1.4em;display:grid;place-items:center;background:#fff;border-radius:20px;box-shadow:0 5px 0 #0006}
+.pic.text{font-size:clamp(1.2rem,3vh,1.6rem);color:#333;font-weight:900}
+.zh{font-weight:900;font-size:clamp(1.1rem,3vh,1.6rem);color:#ffd36e}
+.letters{display:flex;flex-wrap:wrap;gap:.12em;font-family:ui-monospace,"Consolas",monospace;font-weight:900;font-size:clamp(2rem,7vh,3.6rem);line-height:1.1;margin:4px 0}
+.letters span{min-width:.62em;text-align:center;border-bottom:4px solid #5a66b8;color:#ffffff55}
+.letters span.hide{color:transparent}
+.letters span.done{color:#7dff9a;border-color:#7dff9a}
+.letters span.wrong{color:#ff6b6b;border-color:#ff6b6b}
+.letters span.next{border-color:#ffd36e;animation:twinkle 1s infinite}
+.letters span.sp{border-color:transparent;min-width:.4em}
+.letters span.pop{animation:charpop .4s cubic-bezier(.3,1.8,.5,1)}
+#ar-input{width:min(420px,100%);font-size:clamp(1.2rem,3vh,1.7rem);font-weight:800;padding:6px 16px;border-radius:999px;border:3px solid #ff9a2e;background:#fff;color:#222;outline:none;text-align:center}
+#ar-input.bad{border-color:#ff3b3b;background:#ffecec}
+.ar-msg{min-height:1.4em;font-weight:900;color:#bcd0ff}
+.ar-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.ar-tiles div{background:#262d66;border:2px solid #5a66b8;border-radius:14px;padding:8px;text-align:center;font-weight:700}
+.ar-tiles strong{display:block;font-size:1.4rem;color:#ffd36e}
+.wb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.wb div{background:#262d66;border:2px solid #5a66b8;border-radius:14px;padding:8px;text-align:center;font-weight:800}
+.wb div b{display:block;font-size:1.3rem;color:#fff}
+.wb div small{color:#ff9a9a}
+.flash{position:fixed;inset:0;z-index:80;pointer-events:none;background:#fff;animation:flash .35s ease-out forwards}
+@keyframes flash{from{opacity:.85}to{opacity:0}}
+.btn.ar-btn{background:#2a2250;color:#ffd36e;border-color:#ffb02e;box-shadow:0 3px 0 #b36a00}
+.big-btn.orange{background:linear-gradient(#ffcf5a,#ff8a2e);box-shadow:0 6px 0 #b35a00}
+@media (max-width:700px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.word-panel{grid-template-columns:1fr;justify-items:center;text-align:center}.letters{justify-content:center}}
+
 /* ---------- responsive ---------- */
 @media (max-width:1500px){.btn .opt{display:none}}
 @media (max-width:900px){
@@ -301,7 +372,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
       <select class="bank" id="bank-start"></select>
       <button class="big-btn" id="go" type="button">開始玩！🚜</button>
     </div>
-    <p><button class="btn mul-btn" id="start-mul" type="button">✖️ 九九乘法 PK</button> <button class="btn" id="new-player" type="button">🆕 新同學，從頭開始</button></p>
+    <p><button class="btn ar-btn" id="start-arena" type="button">⚔️ 英文打字擂台</button> <button class="btn mul-btn" id="start-mul" type="button">✖️ 九九乘法 PK</button> <button class="btn" id="new-player" type="button">🆕 新同學，從頭開始</button></p>
   </div>
 </section>
 
@@ -315,6 +386,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
     <span class="spacer"></span>
     <div class="tools">
       <select class="bank" id="bank" aria-label="題庫"></select>
+      <button class="btn ar-btn" id="open-arena" type="button">⚔️<span class="lbl"> 英文擂台</span></button>
       <button class="btn mul-btn" id="open-mul" type="button">✖️<span class="lbl"> 九九 PK</span></button>
       <button class="btn shop" id="open-shop" type="button">🛍️<span class="lbl"> 商店</span></button>
       <button class="btn" id="open-book" type="button">📖<span class="lbl"> 圖鑑</span></button>
@@ -391,6 +463,56 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
       <p id="mul-review"></p>
       <button class="big-btn" id="mul-again" type="button">再 PK 一次！</button>
       <button class="btn" id="mul-change" type="button">換對手／換題目</button>
+    </div>
+  </div>
+</section>
+
+
+<section class="arena" id="arena" hidden aria-labelledby="ar-title">
+  <div class="ar-head"><h2 id="ar-title">⚔️ 英文打字擂台</h2><span class="spacer"></span><button class="btn" id="ar-book-btn" type="button">📕 錯詞本 <b id="ar-book-n">0</b></button><button class="btn" id="ar-close" type="button">🏡 回農場</button></div>
+  <div class="ar-body">
+    <div class="ar-card" id="ar-select">
+      <h3>① 選詞表</h3>
+      <div class="ar-row" id="ar-lists"></div>
+      <h3>② 選模式</h3>
+      <div class="ar-row" id="ar-modes"></div>
+      <h3>③ 挑戰對手（打贏才能開下一關）</h3>
+      <div class="levels" id="ar-levels"></div>
+      <p class="hint" style="color:#bcd0ff">看英文單字照著打，打好按 Enter 送出就能攻擊！連續打對 3 個會放出大絕招 💥。對手也會一邊想答案，比它快才打得到它喔。</p>
+    </div>
+    <div class="ar-stage" id="ar-fight" hidden>
+      <div class="hpbar-row">
+        <div class="hp"><div class="nm"><span id="ar-me-name">你</span><span id="ar-me-hp">1000</span></div><div class="hpb"><i id="ar-me-bar"></i></div><div class="pips" id="ar-me-pips"></div></div>
+        <div class="vs">VS</div>
+        <div class="hp right"><div class="nm"><span id="ar-ai-name">對手</span><span id="ar-ai-hp">1000</span></div><div class="hpb"><i id="ar-ai-bar"></i></div><div class="pips" id="ar-ai-pips"></div></div>
+      </div>
+      <div class="fight">
+        <div class="combo-tag" id="ar-combo"></div>
+        <div class="ai-progress"><span id="ar-ai-say">對手思考中…</span><div class="aib"><i id="ar-ai-p"></i></div></div>
+        <span class="fighter idle" id="ar-me"></span>
+        <span class="fighter enemy idle" id="ar-ai"></span>
+      </div>
+      <div class="word-panel">
+        <div class="pic" id="ar-pic">🐱</div>
+        <div>
+          <div class="zh" id="ar-zh">貓</div>
+          <div class="letters" id="ar-letters"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="ar-input" type="text" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="照著打，再按 Enter 送出" aria-label="打出英文單字，按 Enter 送出"><button class="big-btn orange" id="ar-send" type="button" style="padding:6px 20px;font-size:1.2rem">送出 ⏎</button></div>
+          <div class="ar-msg" id="ar-msg" role="status"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ar-card" id="ar-result" hidden>
+      <div class="sum-stars" id="ar-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <h3 class="center" id="ar-result-title"></h3>
+      <div class="ar-tiles" id="ar-tiles"></div>
+      <p id="ar-wrong" class="center"></p>
+      <div class="center"><button class="big-btn orange" id="ar-next" type="button">下一關 ➜</button> <button class="btn" id="ar-retry" type="button">再打一次</button> <button class="btn" id="ar-back" type="button">選關卡</button></div>
+    </div>
+    <div class="ar-card" id="ar-book" hidden>
+      <h3>📕 錯詞本：打錯或被搶先的單字</h3>
+      <div class="wb" id="ar-book-list"></div>
+      <div class="center"><button class="big-btn orange" id="ar-book-fight" type="button">用錯詞來練習 ⚔️</button> <button class="btn" id="ar-book-clear" type="button">清空錯詞本</button> <button class="btn" id="ar-book-back" type="button">返回</button></div>
     </div>
   </div>
 </section>
@@ -1871,7 +1993,7 @@ function openBook(tab = bookTab) {
 $('tab-friends').addEventListener('click', () => openBook('friends'));
 $('tab-stickers').addEventListener('click', () => openBook('stickers'));
 function openRecords() {
-  const labels = [['farm','中文農場'],['friend','精靈朋友'],['en','英文'],['mul','九九乘法 PK']];
+  const labels = [['farm','中文農場'],['friend','精靈朋友'],['en','英文'],['mul','九九乘法 PK'],['arena','英文擂台']];
   const speed = r => r.ms ? Math.round(r.timed * 60000 / r.ms) : '—';
   const total = {done:0, first:0, chars:0, ms:0, timed:0};
   $('record-rows').replaceChildren(...labels.map(([key, label]) => {
@@ -2210,6 +2332,316 @@ $('mul-answer').addEventListener('compositionend', () => checkMul());
 $('mul-answer').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); checkMul(true); }
   else if (e.key.length === 1) sfx.tick();
+});
+
+/* ================= 英文打字擂台 ================= */
+const wordInfo = {
+  one:['1️⃣','一'],two:['2️⃣','二'],three:['3️⃣','三'],four:['4️⃣','四'],five:['5️⃣','五'],six:['6️⃣','六'],seven:['7️⃣','七'],eight:['8️⃣','八'],nine:['9️⃣','九'],ten:['🔟','十'],eleven:['11','十一'],twelve:['12','十二'],
+  red:['🔴','紅色'],blue:['🔵','藍色'],green:['🟢','綠色'],yellow:['🟡','黃色'],black:['⚫','黑色'],white:['⚪','白色'],brown:['🟤','咖啡色'],pink:['🩷','粉紅色'],orange:['🟠','橘色'],purple:['🟣','紫色'],
+  cat:['🐱','貓'],dog:['🐶','狗'],bird:['🐦','鳥'],fish:['🐟','魚'],pig:['🐷','豬'],cow:['🐮','牛'],duck:['🦆','鴨子'],bear:['🐻','熊'],lion:['🦁','獅子'],tiger:['🐯','老虎'],monkey:['🐵','猴子'],rabbit:['🐰','兔子'],elephant:['🐘','大象'],horse:['🐴','馬'],chicken:['🐔','雞'],frog:['🐸','青蛙'],sheep:['🐑','綿羊'],zebra:['🦓','斑馬'],
+  father:['👨','爸爸'],mother:['👩','媽媽'],brother:['👦','哥哥／弟弟'],sister:['👧','姊姊／妹妹'],family:['👨‍👩‍👧‍👦','家人'],friend:['🤝','朋友'],teacher:['🧑‍🏫','老師'],student:['🧑‍🎓','學生'],school:['🏫','學校'],book:['📕','書'],pen:['🖊️','原子筆'],pencil:['✏️','鉛筆'],desk:['','書桌'],chair:['🪑','椅子'],bag:['🎒','書包'],ruler:['📏','尺'],eraser:['','橡皮擦'],classroom:['🏫','教室'],baby:['👶','嬰兒'],grandma:['👵','奶奶'],grandpa:['👴','爺爺'],
+  apple:['🍎','蘋果'],banana:['🍌','香蕉'],egg:['🥚','蛋'],milk:['🥛','牛奶'],water:['💧','水'],juice:['🧃','果汁'],bread:['🍞','麵包'],cake:['🍰','蛋糕'],rice:['🍚','飯'],noodles:['🍜','麵'],hamburger:['🍔','漢堡'],pizza:['🍕','披薩'],tea:['🍵','茶'],candy:['🍬','糖果'],'hot dog':['🌭','熱狗'],'ice cream':['🍦','冰淇淋'],sandwich:['🥪','三明治'],
+  head:['🧑','頭'],eye:['👁️','眼睛'],ear:['👂','耳朵'],nose:['👃','鼻子'],mouth:['👄','嘴巴'],hand:['✋','手'],foot:['🦶','腳'],face:['🙂','臉'],hair:['💇','頭髮'],arm:['💪','手臂'],leg:['🦵','腿'],cap:['🧢','棒球帽'],hat:['👒','帽子'],shirt:['👕','襯衫'],dress:['👗','洋裝'],shoes:['👟','鞋子'],socks:['🧦','襪子'],pants:['👖','褲子'],coat:['🧥','外套'],skirt:['','裙子'],
+  run:['🏃','跑'],jump:['🦘','跳'],swim:['🏊','游泳'],sing:['🎤','唱歌'],dance:['💃','跳舞'],read:['📖','閱讀'],write:['✍️','寫'],draw:['🎨','畫畫'],eat:['🍽️','吃'],drink:['🥤','喝'],sleep:['😴','睡覺'],play:['🎮','玩'],walk:['🚶','走路'],fly:['🕊️','飛'],cook:['🍳','煮飯'],sit:['🪑','坐'],stand:['🧍','站'],open:['📂','打開'],close:['🚪','關上'],look:['👀','看'],
+  big:['🐘','大的'],small:['🐭','小的'],tall:['🦒','高的'],short:['📏','矮的／短的'],long:['🐍','長的'],happy:['😄','快樂的'],sad:['😢','難過的'],hungry:['😋','餓的'],thirsty:['🥵','口渴的'],hot:['🔥','熱的'],cold:['🥶','冷的'],good:['👍','好的'],fine:['👌','很好的'],tired:['😪','累的'],old:['👴','老的／舊的'],young:['👶','年輕的'],new:['✨','新的'],fat:['🐷','胖的'],thin:['🥢','瘦的'],cute:['🥰','可愛的'],
+  sunny:['☀️','晴朗的'],rainy:['🌧️','下雨的'],cloudy:['☁️','多雲的'],windy:['🌬️','颳風的'],day:['🌞','白天'],night:['🌙','晚上'],morning:['🌅','早上'],today:['📅','今天'],week:['🗓️','星期／週'],monday:['📅','星期一'],tuesday:['📅','星期二'],wednesday:['📅','星期三'],thursday:['📅','星期四'],friday:['📅','星期五'],saturday:['📅','星期六'],sunday:['📅','星期日'],spring:['🌸','春天'],summer:['🏖️','夏天'],fall:['🍂','秋天'],winter:['⛄','冬天'],
+  home:['🏠','家'],park:['🏞️','公園'],zoo:['🐒','動物園'],bus:['🚌','公車'],car:['🚗','汽車'],bike:['🚲','腳踏車'],train:['🚆','火車'],'school bus':['🚸','校車'],house:['🏡','房子'],room:['🛏️','房間'],kitchen:['🍳','廚房'],bathroom:['🛁','浴室'],library:['📚','圖書館'],store:['🏪','商店'],beach:['🏖️','海灘'],
+};
+const displayWord = w => /^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w;
+const arenaFoes = [
+  ['🥷','疾風忍者'],['🧙','魔法學徒'],['🤖','鐵拳機器人'],['🐲','小火龍'],['🧛','夜行伯爵'],
+  ['🦹','暗影怪盜'],['👾','外星怪獸'],['🧜','深海女王'],['🦖','暴龍將軍'],['👑','擂台之王'],
+];
+const A = {list:'all', mode:'copy', level:0, words:[], word:'', meHp:1000, aiHp:1000, aiMax:1000, combo:0, aiCombo:0, energy:0,
+  running:false, aiTimer:null, aiTick:null, qStart:0, keys:0, badKeys:0, typed:0, ms:0, right:0, firstRight:0, missed:[], wrongThis:false, busy:false, fromBook:false};
+S.arena ||= {unlocked:1, stars:{}};
+S.wordbook ||= {};
+function arenaLists() {
+  return [['all','全部混合'], ...Object.keys(englishBasics).map((k, i) => ['enb' + i, k])];
+}
+function arenaPool() {
+  if (A.fromBook) return Object.keys(S.wordbook);
+  return A.list === 'all' ? allBasics : banks[A.list].words;
+}
+function openArena() {
+  if ($('summary-dlg').open) return;
+  $('arena').hidden = false;
+  renderArenaSelect();
+  arenaShow('select');
+}
+function closeArena() { stopArenaAi(); A.running = false; $('arena').hidden = true; if (!$('app').hidden) { setCoinsShown(S.coins); answer.focus(); } }
+function arenaShow(part) { ['select','fight','result','book'].forEach(p => { $('ar-' + p).hidden = p !== part; }); $('ar-book-n').textContent = Object.keys(S.wordbook).length; }
+function renderArenaSelect() {
+  $('ar-lists').replaceChildren(...arenaLists().map(([id, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ar-pill'; b.textContent = label;
+    b.setAttribute('aria-pressed', String(A.list === id));
+    b.addEventListener('click', () => { A.list = id; sfx.tick(); renderArenaSelect(); });
+    return b;
+  }));
+  $('ar-modes').replaceChildren(...[['copy','👀 照著打（看得到單字）'],['spell','🧠 看圖拼字（挑戰）']].map(([id, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ar-pill'; b.textContent = label;
+    b.setAttribute('aria-pressed', String(A.mode === id));
+    b.addEventListener('click', () => { A.mode = id; sfx.tick(); renderArenaSelect(); });
+    return b;
+  }));
+  $('ar-levels').replaceChildren(...arenaFoes.map(([icon, name], i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lv';
+    const open = i < S.arena.unlocked;
+    b.disabled = !open;
+    const stars = S.arena.stars[i] || 0;
+    b.innerHTML = '<span>第 ' + (i + 1) + ' 關</span><span class="face"></span><span class="n"></span><small></small>' + (open ? '' : '<span class="lock">🔒</span>');
+    b.querySelector('.face').textContent = icon;
+    b.querySelector('.n').textContent = name;
+    b.querySelector('small').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    b.addEventListener('click', () => { A.fromBook = false; startArena(i); });
+    return b;
+  }));
+}
+function startArena(level) {
+  A.level = level;
+  const pool = arenaPool();
+  if (pool.length < 3) { toast('單字太少了，先選別的詞表'); return; }
+  A.words = shuffle(pool);
+  A.meHp = 1000; A.aiMax = 1300 + level * 150; A.aiHp = A.aiMax;
+  A.combo = 0; A.aiCombo = 0; A.energy = 0;
+  A.keys = 0; A.badKeys = 0; A.typed = 0; A.ms = 0; A.right = 0; A.firstRight = 0; A.missed = []; A.lost = 0; A.times = [];
+  A.running = true; A.busy = false;
+  paintHero($('ar-me'), S.hero);
+  $('ar-ai').textContent = arenaFoes[level][0];
+  $('ar-me-name').textContent = heroes[S.hero][1];
+  $('ar-ai-name').textContent = '第 ' + (level + 1) + ' 關・' + arenaFoes[level][1];
+  arenaShow('fight');
+  updateArenaHud();
+  banner('ROUND ' + (level + 1) + '　FIGHT！');
+  sfx.fanfare();
+  nextArenaWord();
+  $('ar-input').focus();
+}
+function nextArenaWord() {
+  if (!A.words.length) A.words = shuffle(arenaPool());
+  A.word = A.words.pop();
+  const info = wordInfo[A.word] || ['', ''];
+  const pic = $('ar-pic');
+  pic.textContent = info[0] || '🔤';
+  pic.classList.toggle('text', /^\d+$/.test(info[0]));
+  $('ar-zh').textContent = info[1];
+  A.wrongThis = false;
+  A.qStart = performance.now();
+  $('ar-input').value = '';
+  $('ar-input').classList.remove('bad');
+  paintArenaLetters();
+  scheduleArenaAi();
+}
+function paintArenaLetters(pop = -1) {
+  const target = displayWord(A.word);
+  const typed = $('ar-input').value;
+  const box = $('ar-letters');
+  box.replaceChildren(...[...target].map((ch, i) => {
+    const s = document.createElement('span');
+    if (ch === ' ') { s.className = 'sp'; s.textContent = ' '; return s; }
+    const t = typed[i];
+    const show = A.mode === 'copy' || i === 0 || (t !== undefined && t.toLowerCase() === ch.toLowerCase());
+    s.textContent = t !== undefined && t.toLowerCase() !== ch.toLowerCase() ? t : (show ? ch : '?');
+    if (t !== undefined) s.classList.add(t.toLowerCase() === ch.toLowerCase() ? 'done' : 'wrong');
+    else if (i === typed.length) s.classList.add('next');
+    if (!show && t === undefined) s.classList.add('hide');
+    if (i === pop) s.classList.add('pop');
+    return s;
+  }));
+}
+function arenaAiTime() {
+  const len = A.word.replace(/ /g, '').length;
+  const lv = A.level;
+  let perLetter = 1100 - lv * 80;
+  let think = 2200 - lv * 120;
+  const recent = A.times.slice(-4);
+  if (A.level === 0 && recent.length) { const avg = recent.reduce((x, y) => x + y, 0) / recent.length; return Math.max(2500, avg * 1.25); }
+  return (think + perLetter * len) * (.85 + Math.random() * .3);
+}
+function stopArenaAi() { clearTimeout(A.aiTimer); clearInterval(A.aiTick); }
+function scheduleArenaAi() {
+  stopArenaAi();
+  if (!A.running) return;
+  const total = arenaAiTime();
+  const start = performance.now();
+  $('ar-ai-say').textContent = arenaFoes[A.level][1] + ' 思考中…';
+  A.aiTick = setInterval(() => { $('ar-ai-p').style.setProperty('--p', Math.min(100, (performance.now() - start) / total * 100) + '%'); }, 100);
+  A.aiTimer = later(() => { if (A.running && !A.busy) aiAttack(); }, total);
+}
+function updateArenaHud() {
+  $('ar-me-hp').textContent = Math.max(0, A.meHp);
+  $('ar-ai-hp').textContent = Math.max(0, A.aiHp);
+  $('ar-me-bar').style.setProperty('--hp', Math.max(0, A.meHp / 10) + '%');
+  $('ar-ai-bar').style.setProperty('--hp', Math.max(0, A.aiHp / A.aiMax * 100) + '%');
+  $('ar-me-pips').textContent = '能量 ' + '◆'.repeat(A.energy) + '◇'.repeat(3 - A.energy);
+  $('ar-ai-pips').textContent = '';
+  $('ar-combo').textContent = A.combo >= 2 ? A.combo + ' 連擊！' : '';
+}
+function punchSound(big) {
+  tone(big ? 90 : 140, 0, big ? .35 : .18, 'sawtooth', big ? .2 : .14, 50);
+  tone(big ? 600 : 900, 0, .08, 'square', .06, 200);
+  if (big) later(() => tone(1200, 0, .4, 'sine', .1, 300), 60);
+}
+function strike(attacker, defender, dmg, big) {
+  const a = $(attacker), d = $(defender);
+  const dir = attacker === 'ar-me' ? 1 : -1;
+  const flip = attacker === 'ar-ai' ? ' scaleX(-1)' : '';
+  a.classList.remove('idle');
+  a.animate?.([{transform:'translateX(0)' + flip},{transform:'translateX(' + dir * 38 + 'vw) scale(1.15)' + flip, offset:.45},{transform:'translateX(0)' + flip}], {duration:520, easing:'ease-in-out'});
+  later(() => {
+    punchSound(big);
+    d.classList.add('hurt');
+    const fl = attacker === 'ar-ai' ? '' : ' scaleX(-1)';
+    d.animate?.([{transform:'translateX(0)' + fl},{transform:'translateX(' + dir * 14 + 'px) rotate(' + dir * 8 + 'deg)' + fl},{transform:'translateX(0)' + fl}], {duration:300});
+    const c = centerOf(d);
+    burst(c.x, c.y - 20, big ? ['💥','⚡','✨','🔥'] : ['💥','✨'], big ? 18 : 8, big ? 140 : 70, big ? 1.8 : 1.2);
+    floatText(c.x, c.r.top, '-' + dmg, big ? 'fast' : '');
+    if (big) { const f = document.createElement('div'); f.className = 'flash'; document.body.append(f); later(() => f.remove(), 400); }
+    later(() => { d.classList.remove('hurt'); a.classList.add('idle'); }, 300);
+  }, 230);
+}
+function submitArena() {
+  if (!A.running || A.busy) return;
+  const input = $('ar-input');
+  const typed = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!typed) return;
+  if (typed === A.word) playerAttack();
+  else {
+    A.wrongThis = true;
+    A.combo = 0; A.energy = 0;
+    A.aiHp = Math.min(A.aiMax, A.aiHp + 100);
+    addWrong(A.word);
+    sfx.error();
+    restartAnim(input, 'shake');
+    input.classList.add('bad');
+    $('ar-msg').textContent = '拼錯了！對手回血 +100，看看紅色的字母再改一下。';
+    updateArenaHud();
+  }
+}
+function addWrong(w) {
+  const e = S.wordbook[w] || {wrong:0, right:0};
+  if (!A.missed.includes(w)) { e.wrong++; A.missed.push(w); }
+  S.wordbook[w] = e;
+  save();
+}
+function playerAttack() {
+  A.busy = true;
+  stopArenaAi();
+  const t = performance.now() - A.qStart;
+  const letters = A.word.replace(/ /g, '').length;
+  A.times.push(t);
+  A.typed += letters; A.ms += t; A.right++;
+  if (!A.wrongThis) A.firstRight++;
+  const r = S.records.arena || {done:0, first:0, chars:0, ms:0, timed:0};
+  r.done++; if (!A.wrongThis) r.first++; r.chars += letters; r.ms += Math.max(1000, Math.min(t, 30000)); r.timed += letters;
+  S.records.arena = r;
+  if (S.wordbook[A.word]) S.wordbook[A.word].right++;
+  A.combo++;
+  A.energy = Math.min(3, A.energy + 1);
+  const big = A.energy >= 3;
+  const dmg = big ? 400 : [100, 150, 220][Math.min(A.combo, 3) - 1];
+  if (big) A.energy = 0;
+  A.aiHp -= dmg;
+  $('ar-msg').textContent = big ? '💥 大絕招！' : (t / letters < 600 ? '⚡ 好快！' : '打中了！') + ' ' + displayWord(A.word);
+  sfx.note(Math.min(A.combo + 2, 9));
+  if (big) banner('大絕招！💥');
+  strike('ar-me', 'ar-ai', dmg, big);
+  speakEn(displayWord(A.word));
+  save();
+  later(() => { updateArenaHud(); if (A.aiHp <= 0) arenaEnd(true); else { A.busy = false; nextArenaWord(); } }, 700);
+}
+function aiAttack() {
+  A.busy = true;
+  stopArenaAi();
+  A.lost++;
+  addWrong(A.word);
+  A.combo = 0;
+  A.aiCombo++;
+  const dmg = 80 + A.level * 12 + (A.aiCombo >= 2 ? 40 : 0);
+  A.meHp -= dmg;
+  $('ar-ai-say').textContent = arenaFoes[A.level][1] + '：「' + displayWord(A.word) + '」我先打好了！';
+  $('ar-msg').textContent = '被搶先了！這個字是 ' + displayWord(A.word);
+  strike('ar-ai', 'ar-me', dmg, false);
+  later(() => { updateArenaHud(); if (A.meHp <= 0) arenaEnd(false); else { A.busy = false; A.aiCombo = 0; nextArenaWord(); } }, 900);
+}
+function speakEn(text) {
+  if (!speechOn || !canSpeak) return;
+  const u = new SpeechSynthesisUtterance(text);
+  const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^en/i.test(x.lang));
+  u.lang = v?.lang || 'en-US'; if (v) u.voice = v; u.rate = .9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function arenaEnd(win) {
+  A.running = false;
+  stopArenaAi();
+  const hpPct = A.meHp / 1000;
+  const stars = win ? (hpPct >= .7 ? 3 : hpPct >= .4 ? 2 : 1) : 0;
+  if (win && !A.fromBook) {
+    S.arena.stars[A.level] = Math.max(S.arena.stars[A.level] || 0, stars);
+    S.arena.unlocked = Math.max(S.arena.unlocked, Math.min(arenaFoes.length, A.level + 2));
+  }
+  const reward = win ? 10 + A.level * 3 : 3;
+  S.coins += reward;
+  save();
+  const min = A.ms / 60000;
+  const lpm = min ? Math.round(A.typed / min) : 0;
+  const wpm = min ? Math.round(A.typed / 5 / min) : 0;
+  const attempts = A.right + A.missed.filter(w => !A.words.includes(w)).length;
+  $('ar-result-title').textContent = win ? '🏆 打贏 ' + arenaFoes[A.level][1] + '！🪙 +' + reward : '😵 被 ' + arenaFoes[A.level][1] + ' 打敗了…再挑戰一次！🪙 +' + reward;
+  [...$('ar-stars').children].forEach((s, i) => { s.classList.toggle('on', i < stars); });
+  const tiles = [['打對單字', A.right + ' 個'], ['一次就對', A.right ? Math.round(A.firstRight / A.right * 100) + '%' : '—'], ['打字速度', lpm + ' 字母／分'], ['約等於', wpm + ' WPM'], ['被搶先', A.lost + ' 次']];
+  $('ar-tiles').replaceChildren(...tiles.map(([l, v]) => { const d = document.createElement('div'); const s = document.createElement('strong'); s.textContent = v; d.append(l, s); return d; }));
+  $('ar-wrong').textContent = A.missed.length ? '📕 加入錯詞本：' + A.missed.map(w => displayWord(w) + '（' + (wordInfo[w]?.[1] || '') + '）').join('、') : '沒有打錯的字，太完美了！💯';
+  $('ar-next').hidden = !win || A.fromBook || A.level >= arenaFoes.length - 1;
+  arenaShow('result');
+  if (win) { confetti(90); sfx.fanfare(); } else sfx.error();
+}
+function renderBook() {
+  const entries = Object.entries(S.wordbook).sort((a, b) => b[1].wrong - a[1].wrong);
+  $('ar-book-list').replaceChildren(...(entries.length ? entries.map(([w, e]) => {
+    const d = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = (wordInfo[w]?.[0] || '') + ' ' + displayWord(w);
+    const z = document.createElement('span'); z.textContent = wordInfo[w]?.[1] || '';
+    const s = document.createElement('small'); s.textContent = '錯 ' + e.wrong + ' 次・對 ' + e.right + ' 次';
+    d.append(b, z, document.createElement('br'), s);
+    return d;
+  }) : [Object.assign(document.createElement('p'), {textContent:'錯詞本是空的，太棒了！'})]));
+  $('ar-book-fight').disabled = entries.length < 3;
+  $('ar-book-fight').textContent = entries.length < 3 ? '錯詞少於 3 個，還不能練習' : '用錯詞來練習 ⚔️';
+  arenaShow('book');
+}
+$('open-arena').addEventListener('click', openArena);
+$('start-arena').addEventListener('click', () => { $('go').click(); openArena(); });
+$('ar-close').addEventListener('click', closeArena);
+$('ar-book-btn').addEventListener('click', () => { if (A.running) return; renderBook(); });
+$('ar-book-back').addEventListener('click', () => { renderArenaSelect(); arenaShow('select'); });
+$('ar-book-clear').addEventListener('click', () => { if (confirmClearBook()) { S.wordbook = {}; save(); renderBook(); } });
+let bookArmed = false;
+function confirmClearBook() {
+  if (bookArmed) { bookArmed = false; return true; }
+  bookArmed = true; $('ar-book-clear').textContent = '再按一次確定清空';
+  later(() => { bookArmed = false; $('ar-book-clear').textContent = '清空錯詞本'; }, 3000);
+  return false;
+}
+$('ar-book-fight').addEventListener('click', () => { A.fromBook = true; startArena(Math.max(0, Math.min(S.arena.unlocked - 1, 2))); });
+$('ar-next').addEventListener('click', () => startArena(A.level + 1));
+$('ar-retry').addEventListener('click', () => startArena(A.level));
+$('ar-back').addEventListener('click', () => { A.fromBook = false; renderArenaSelect(); arenaShow('select'); });
+$('ar-send').addEventListener('click', () => { submitArena(); $('ar-input').focus(); });
+$('ar-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); submitArena(); return; }
+  if (e.key === 'Backspace') sfx.back();
+  else if (e.key.length === 1) sfx.tick();
+});
+$('ar-input').addEventListener('input', () => {
+  const input = $('ar-input');
+  input.classList.remove('bad');
+  const v = input.value.toLowerCase();
+  const n = v.length;
+  if (n && v[n - 1] !== A.word[n - 1]) { A.badKeys++; }
+  A.keys++;
+  $('ar-msg').textContent = '';
+  paintArenaLetters(n - 1);
 });
 </script>
 </body>
