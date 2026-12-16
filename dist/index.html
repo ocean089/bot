@@ -187,7 +187,7 @@ body.fever .combo-meter i{background:linear-gradient(90deg,#b18cff,#6fb6ff,#6fe0
 
 /* ---------- start screen ---------- */
 .start{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle at 20% 15%,#fff 0 6%,transparent 6.5%),radial-gradient(circle at 80% 10%,#fff 0 4%,transparent 4.5%),linear-gradient(#8fd8ff,#e3f7ff 45%,#b9ec8f 45.3%,#7cc95a)}
-.start-card{width:min(860px,100%);background:#fffaf0f2;border:6px solid #f3c98c;border-radius:34px;padding:clamp(16px,3vw,34px);text-align:center;box-shadow:0 10px 0 #e2ad6b}
+.start-card{width:min(1080px,100%);background:#fffaf0f2;border:6px solid #f3c98c;border-radius:34px;padding:clamp(16px,3vw,34px);text-align:center;box-shadow:0 10px 0 #e2ad6b}
 .start h1{margin:0;font-size:clamp(1.4rem,3vw,2rem);color:#a0663a;letter-spacing:.1em}
 .start p{margin:8px 0 14px;font-weight:700;color:#7a5a40}
 .heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin-bottom:14px}
@@ -382,8 +382,23 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
 .j-block.bump{animation:shake .3s}
 .j-block.out{transition:left .3s ease-in,top .3s ease-in,opacity .3s,transform .3s;opacity:0;transform:scale(.6)}
 
+
+/* ---------- 工具列選單、首頁、署名 ---------- */
+.hud .bank{max-width:11em}
+.home-btn{background:#fff0f6;border-color:#ff8fbd;box-shadow:0 3px 0 #f08cb3;font-size:1.05em}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;user-select:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{background:#fff0d6}
+.menu-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:30;display:grid;gap:8px;min-width:12em;padding:10px;background:#fffaf0;border:4px solid #f3d3a0;border-radius:18px;box-shadow:0 8px 20px #0003}
+.menu-pop.right{left:auto;right:0}
+.menu-pop .btn{text-align:left;font-size:1rem;padding:6px 12px}
+.games-btn{background:#efe6ff;border-color:#b98cff;box-shadow:0 3px 0 #8a63d2}
+.credit{margin-top:14px;font-size:.9rem;font-weight:800;color:#a07a55;letter-spacing:.06em}
+.app-credit{position:absolute;right:12px;bottom:2px;font-size:.72rem;font-weight:800;color:#b48a5f;opacity:.85;pointer-events:none}
+.ov-home{background:#fff0f6!important;border-color:#ff8fbd!important}
 /* ---------- responsive ---------- */
-@media (max-width:1500px){.btn .opt{display:none}}
+@media (max-width:1500px){.btn .xopt{display:none}}
 @media (max-width:900px){
   .btn .lbl{display:none}
   .bar{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
@@ -488,15 +503,15 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
 .mg-wizard .wand{position:absolute;right:-.45em;top:.1em;font-size:.55em;transform-origin:bottom left}
 .mg-wizard.cast .wand{animation:wand .35s}
 @keyframes wand{40%{transform:rotate(-50deg) scale(1.3)}}
-.mt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;will-change:top}
-.mt .rock{font-size:clamp(2rem,6vmin,3.4rem);line-height:1;filter:drop-shadow(0 0 12px #ff8a3d)}
-.mt .w{background:#fff;color:var(--ink);border:4px solid #ffb02e;border-radius:16px;padding:2px 12px 4px;font-weight:900;font-size:clamp(1.3rem,.6rem + 2.8vmin,2.3rem);white-space:nowrap;box-shadow:0 4px 0 #b36b00}
-.mt .w .g .zy{color:#7a5a8a}
-.mt.boss .rock{font-size:clamp(3rem,9vmin,5rem);filter:drop-shadow(0 0 20px #ffd84a)}
-.mt.boss .w{border-color:#ffd84a;background:linear-gradient(#fff9d6,#ffe27a)}
-.mt.target .w{outline:4px solid #7fdcff;outline-offset:2px}
-.mt.frozen .rock{filter:drop-shadow(0 0 12px #9fe8ff) hue-rotate(170deg)}
-.mt.frozen .w{border-color:#9fe8ff;box-shadow:0 4px 0 #3c8fb3}
+.mgm{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;will-change:top}
+.mgm .rock{font-size:clamp(2rem,6vmin,3.4rem);line-height:1;filter:drop-shadow(0 0 12px #ff8a3d)}
+.mgm .w{background:#fff;color:var(--ink);border:4px solid #ffb02e;border-radius:16px;padding:2px 12px 4px;font-weight:900;font-size:clamp(1.3rem,.6rem + 2.8vmin,2.3rem);white-space:nowrap;box-shadow:0 4px 0 #b36b00}
+.mgm .w .g .zy{color:#7a5a8a}
+.mgm.boss .rock{font-size:clamp(3rem,9vmin,5rem);filter:drop-shadow(0 0 20px #ffd84a)}
+.mgm.boss .w{border-color:#ffd84a;background:linear-gradient(#fff9d6,#ffe27a)}
+.mgm.target .w{outline:4px solid #7fdcff;outline-offset:2px}
+.mgm.frozen .rock{filter:drop-shadow(0 0 12px #9fe8ff) hue-rotate(170deg)}
+.mgm.frozen .w{border-color:#9fe8ff;box-shadow:0 4px 0 #3c8fb3}
 .mg-bolt{position:fixed;z-index:60;font-size:2rem;pointer-events:none}
 .mg-bar{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 14px 14px;background:#140f3add;border-top:3px solid #b98cff;flex-wrap:wrap}
 .mg-bar input{width:min(520px,70vw);font:900 clamp(1.3rem,3vmin,2rem)/1.2 inherit;padding:8px 16px;border-radius:999px;border:4px solid #b98cff;text-align:center;color:var(--ink)}
@@ -509,6 +524,38 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
 .mg-heard{min-height:1.3em;font-weight:800;color:#ffe9a8;font-size:.95rem}
 .mg-banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(1.8rem,6vmin,3.6rem);font-weight:900;text-shadow:0 4px 0 #0006;pointer-events:none;white-space:nowrap}
 .btn.magic-btn{background:linear-gradient(#6a3fa6,#3b2585);color:#fff;border-color:#b98cff;box-shadow:0 3px 0 #241657}
+
+/* ---------- 平板／觸控 ---------- */
+button,select,summary,input{touch-action:manipulation}
+body.touch .btn,body.touch .bank,body.touch summary.btn{min-height:46px;padding:6px 14px;font-size:1.05rem}
+body.touch .menu-pop .btn{min-height:50px;font-size:1.1rem}
+body.touch .theme-btn{min-height:56px}
+body.touch .heroes button{min-height:96px}
+body.touch #answer,body.touch #mg-input,body.touch #ar-input{font-size:max(1.4rem,16px)}
+body.touch .j-block{cursor:default}
+body.kb .app{height:var(--vvh)}
+body.kb .magic,body.kb .arena,body.kb .mul,body.kb .jelly{bottom:auto;height:var(--vvh)}
+body.kb .missions-box,body.kb .app-credit,body.kb .combo-hint{display:none}
+body.kb .bar{grid-template-columns:minmax(0,3fr) minmax(0,1fr);padding:4px 10px}
+body.kb .hud{padding:3px 8px}
+body.kb .hud .chip{padding:1px 8px}
+body.kb .plots{top:4%;bottom:4%;row-gap:6px}
+body.kb .plot .soil{display:none}
+body.kb .plot .sign{margin:auto 0}
+body.kb .hud .tools,body.kb .hud .day-chip,body.kb .hud #berry-chip,body.kb .hud #friend-chip{display:none}
+body.kb .hero,body.kb .visitor .mascot{display:none}
+body.kb .sign-word{font-size:clamp(1rem,.4rem + 2.6vmin,2rem)}
+body.kb .sun,body.kb .cloud,body.kb .fence,body.kb .hill,body.kb .decor-layer,body.kb .butterfly{display:none}
+@media (max-width:1100px) and (min-width:641px){
+  .hud .chip{padding:2px 9px}
+  .day-chip .em{display:none}
+}
+@media (orientation:portrait) and (min-width:641px){
+  .plots{top:24%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+  .bar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .missions-box{display:none}
+  .mg-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body data-phase="morning">
@@ -528,11 +575,13 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
       <button class="big-btn" id="go" type="button">開始玩！🚜</button>
     </div>
     <p><button class="btn ar-btn" id="start-arena" type="button">⚔️ 英文打字擂台</button> <button class="btn mul-btn" id="start-mul" type="button">✖️ 九九乘法 PK</button> <button class="btn magic-btn" id="start-magic" type="button">🔮 魔法守城</button> <button class="btn" id="new-player" type="button">🆕 新同學，從頭開始</button></p>
+    <footer class="credit">波波魚工作室 | pOpoYu Studio</footer>
   </div>
 </section>
 
 <div class="app" id="app" hidden>
   <header class="hud">
+    <button class="btn home-btn" id="go-home" type="button" title="回首頁">🏠<span class="lbl"> 首頁</span></button>
     <span class="chip hero-chip"><span class="em" id="hud-hero">🐱</span><span class="nm" id="hud-name">小貓</span></span>
     <span class="chip day-chip"><span class="em">📅</span><span>第 <b id="hud-day">1</b> 天</span></span>
     <span class="chip" id="coin-chip" title="金幣"><span class="em">🪙</span><b id="hud-coins">0</b></span>
@@ -541,18 +590,26 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
     <span class="spacer"></span>
     <div class="tools">
       <select class="bank" id="bank" aria-label="題庫"></select>
-      <button class="btn ar-btn" id="open-arena" type="button">⚔️<span class="lbl"> 英文擂台</span></button>
-      <button class="btn" id="open-jelly" type="button">🧩<span class="lbl"> 果凍方塊</span></button>
-      <button class="btn magic-btn" id="open-magic" type="button">🔮<span class="lbl"> 魔法守城</span></button>
-      <button class="btn mul-btn" id="open-mul" type="button">✖️<span class="lbl"> 九九 PK</span></button>
+      <details class="menu" id="games-menu"><summary class="btn games-btn">🎮<span class="lbl"> 小遊戲</span> ▾</summary>
+        <div class="menu-pop">
+          <button class="btn ar-btn" id="open-arena" type="button">⚔️ 英文打字擂台</button>
+          <button class="btn mul-btn" id="open-mul" type="button">✖️ 九九乘法 PK</button>
+          <button class="btn magic-btn" id="open-magic" type="button">🔮 魔法守城</button>
+          <button class="btn" id="open-jelly" type="button">🧩 果凍方塊回家</button>
+        </div>
+      </details>
       <button class="btn shop" id="open-shop" type="button">🛍️<span class="lbl"> 商店</span></button>
       <button class="btn" id="open-book" type="button">📖<span class="lbl"> 圖鑑</span></button>
       <button class="btn" id="open-records" type="button">📊<span class="lbl"> 紀錄</span></button>
-      <button class="btn" id="toggle-zy" type="button" aria-pressed="true" title="顯示注音">ㄅ<span class="lbl opt"> 注音</span></button>
-      <button class="btn" id="toggle-sound" type="button" aria-pressed="true" title="音效">🔊<span class="lbl opt"> 音效</span></button>
-      <button class="btn" id="toggle-speech" type="button" aria-pressed="true" title="朗讀答對的字詞">🗣️<span class="lbl opt"> 朗讀</span></button>
-      <button class="btn" id="toggle-full" type="button" title="全螢幕">⛶<span class="lbl opt"> 全螢幕</span></button>
-      <button class="btn" id="change-hero" type="button" title="換主角">🔄<span class="lbl opt"> 換主角</span></button>
+      <details class="menu" id="set-menu"><summary class="btn" title="設定">⚙️<span class="lbl"> 設定</span> ▾</summary>
+        <div class="menu-pop right">
+          <button class="btn" id="toggle-zy" type="button" aria-pressed="true">ㄅ<span> 顯示注音</span></button>
+          <button class="btn" id="toggle-sound" type="button" aria-pressed="true">🔊<span> 音效</span></button>
+          <button class="btn" id="toggle-speech" type="button" aria-pressed="true">🗣️<span> 朗讀答對的字詞</span></button>
+          <button class="btn" id="toggle-full" type="button">⛶<span> 全螢幕</span></button>
+          <button class="btn" id="change-hero" type="button">🔄<span> 換主角／換場景</span></button>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -573,6 +630,7 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
   </main>
 
   <footer class="bar">
+    <span class="app-credit">波波魚工作室 | pOpoYu Studio</span>
     <div class="missions-box">
       <div class="panel-title">🎯 今日任務</div>
       <div class="missions" id="missions"></div>
@@ -593,7 +651,7 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
 
 
 <section class="mul" id="mul" hidden aria-labelledby="mul-title">
-  <div class="mul-head"><h2 id="mul-title">✖️ 九九乘法 PK</h2><span class="spacer"></span><span class="chip"><span class="em">🪙</span><b id="mul-coins">0</b></span><button class="btn" id="mul-close" type="button">🏡 回農場</button></div>
+  <div class="mul-head"><h2 id="mul-title">✖️ 九九乘法 PK</h2><span class="spacer"></span><span class="chip"><span class="em">🪙</span><b id="mul-coins">0</b></span><button class="btn ov-home" data-home type="button">🏠 首頁</button><button class="btn" id="mul-close" type="button">🏡 回農場</button></div>
   <div class="mul-body">
     <div class="mul-card" id="mul-setup">
       <h3>① 選一位 AI 對手</h3>
@@ -626,7 +684,7 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
 
 
 <section class="arena" id="arena" hidden aria-labelledby="ar-title">
-  <div class="ar-head"><h2 id="ar-title">⚔️ 英文打字擂台</h2><span class="spacer"></span><button class="btn" id="open-jelly2" type="button">🧩 果凍方塊回家</button><button class="btn" id="ar-book-btn" type="button">📕 錯詞本 <b id="ar-book-n">0</b></button><button class="btn" id="ar-close" type="button">🏡 回農場</button></div>
+  <div class="ar-head"><h2 id="ar-title">⚔️ 英文打字擂台</h2><span class="spacer"></span><button class="btn" id="open-jelly2" type="button">🧩 果凍方塊回家</button><button class="btn" id="ar-book-btn" type="button">📕 錯詞本 <b id="ar-book-n">0</b></button><button class="btn ov-home" data-home type="button">🏠 首頁</button><button class="btn" id="ar-close" type="button">🏡 回農場</button></div>
   <div class="ar-body">
     <div class="ar-card" id="ar-select">
       <h3>① 選詞表</h3>
@@ -676,7 +734,7 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
 
 
 <section class="magic" id="magic" hidden aria-labelledby="mg-title">
-  <div class="mg-head"><h2 id="mg-title"><span class="em">🔮</span> <span class="tt">魔法守城</span></h2><span class="mg-chip" id="mg-hp">💙💙💙</span><span class="mg-chip">第 <b id="mg-lv">1</b> 關</span><span class="mg-chip">☄️ <b id="mg-left">0</b></span><span class="mg-chip">🪙 <b id="mg-coins">0</b></span><span class="spacer"></span><button class="btn" id="mg-map-btn" type="button">🗺️ 關卡</button><button class="btn" id="mg-close" type="button">🏡 回農場</button></div>
+  <div class="mg-head"><h2 id="mg-title"><span class="em">🔮</span> <span class="tt">魔法守城</span></h2><span class="mg-chip" id="mg-hp">💙💙💙</span><span class="mg-chip">第 <b id="mg-lv">1</b> 關</span><span class="mg-chip">☄️ <b id="mg-left">0</b></span><span class="mg-chip">🪙 <b id="mg-coins">0</b></span><span class="spacer"></span><button class="btn" id="mg-map-btn" type="button">🗺️ 關卡</button><button class="btn ov-home" data-home type="button">🏠 首頁</button><button class="btn" id="mg-close" type="button">🏡 回農場</button></div>
   <div class="mg-body" id="mg-body">
     <div class="mg-card" id="mg-select">
       <h3>☄️ 魔法隕石要撞城堡了！打出隕石上的字，用魔法打碎它！</h3>
@@ -706,7 +764,7 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
   </div>
 </section>
 <section class="jelly" id="jelly" hidden aria-labelledby="j-title">
-  <div class="j-head"><h2 id="j-title">🧩 果凍方塊回家</h2><span class="spacer"></span><button class="btn" id="j-map-btn" type="button">🗺️ 關卡</button><button class="btn" id="j-close" type="button">🏡 回農場</button></div>
+  <div class="j-head"><h2 id="j-title">🧩 果凍方塊回家</h2><span class="spacer"></span><button class="btn" id="j-map-btn" type="button">🗺️ 關卡</button><button class="btn ov-home" data-home type="button">🏠 首頁</button><button class="btn" id="j-close" type="button">🏡 回農場</button></div>
   <div class="j-body">
     <div class="j-card" id="j-select">
       <h3>把每塊果凍推回同顏色的門！橫的走左右門、直的走上下門，方的哪個門都可以。</h3>
@@ -3341,7 +3399,7 @@ function mgWordEl(word) {
 function mgSpawn(now) {
   const boss = MG.toSpawn === 1;
   const word = mgNextWord();
-  const el = document.createElement('div'); el.className = 'mt' + (boss ? ' boss' : '');
+  const el = document.createElement('div'); el.className = 'mgm' + (boss ? ' boss' : '');
   const rock = document.createElement('span'); rock.className = 'rock'; rock.textContent = boss ? '🌟' : pick(['☄️', '☄️', '🔥', '🪨']);
   el.append(rock, mgWordEl(word));
   const taken = MG.meteors.map(m => m.x);
@@ -3501,6 +3559,34 @@ $('mg-back').addEventListener('click', () => { sfx.tick(); mgMap(); });
 $('mg-retry').addEventListener('click', () => mgStart(MG.lv));
 $('mg-next').addEventListener('click', () => mgStart(Math.min(magicLevels.length - 1, MG.lv + 1)));
 document.addEventListener('visibilitychange', () => { if (document.hidden && MG.running) { MG.last = performance.now(); } });
+/* ================= 首頁按鈕、選單、平板 ================= */
+function goHome() {
+  if (!$('magic').hidden) closeMagic();
+  if (!$('arena').hidden) closeArena();
+  if (!$('jelly').hidden) closeJelly();
+  if (!$('mul').hidden) $('mul-close').click();
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  save(); showStart();
+}
+$('go-home').addEventListener('click', goHome);
+document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', goHome));
+// 點選單裡的按鈕或點外面，就把選單收起來
+document.querySelectorAll('.menu-pop .btn').forEach(b => b.addEventListener('click', () => { if (!b.id.startsWith('toggle-')) b.closest('details').open = false; }));
+document.addEventListener('pointerdown', e => { document.querySelectorAll('details.menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+document.querySelectorAll('details.menu').forEach(d => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('details.menu[open]').forEach(o => { if (o !== d) o.open = false; }); }));
+// 平板：螢幕鍵盤跳出來時，把畫面縮到鍵盤上方，題目和輸入框不會被擋住
+(function () {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const fit = () => {
+    const kb = innerHeight - vv.height > 140;
+    document.body.classList.toggle('kb', kb);
+    document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+    if (kb) window.scrollTo(0, 0);
+  };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+})();
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 </script>
 </body>
 </html>
