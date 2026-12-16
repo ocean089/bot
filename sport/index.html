@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>知識就是力量</title>
+<title>康樂運動會</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -157,7 +157,7 @@ td.l{text-align:left}
 <section id="home" class="view on">
   <canvas id="homeCv"></canvas>
   <div class="homeBox">
-    <h1 class="logo">知識就是<b>力量！</b></h1>
+    <h1 class="logo">康樂<b>運動會</b></h1>
     <div class="tag">知識就是力量｜健康就是本錢｜e起快樂前行</div>
     <div class="homeBtns">
       <button class="big" id="goHost">我是老師<small>大螢幕開場</small></button>
@@ -438,7 +438,7 @@ requestAnimationFrame(homeDraw);
 const H={code:null,players:{},CID:{},phase:'lobby',g:null,cfg:Object.assign({mode:"tug",types:["mul"],clk:"hour",banks:[],tables:[2,3,4,5,6,7,8,9],dur:90,groups:4,bank:'apple=蘋果\nbanana=香蕉\ncat=貓\ndog=狗\nbook=書\npencil=鉛筆\nschool=學校\nteacher=老師\nwater=水\nhappy=快樂'},LS.get('ks.cfg',{})),
   peer:null,bc:null,joinN:0,qid:0,wrongs:{},last:null};
 H.cfg.types=H.cfg.types.filter(t=>QTYPES.some(q=>q[0]===t)||t[0]==="u");if(!H.cfg.types.length)H.cfg.types=["mul"];H.cfg.banks=H.cfg.banks||[];
-const MODES={tug:['拔河對決','藍隊 vs 紅隊，答對就用力拉！'],boss:['打倒錯題魔王','全班一起答題攻擊，魔王蓄力時要擋下來'],race:["接力賽跑","分組賽跑，全組答對越多跑越快"],skate:["直排輪溜冰接力","輪流上場溜，輪到的人答對加倍，到點交棒"],ride:["騎動物陸上行舟","全組一起騎上動物造型的陸上行舟，答對越多跑越快"],hoop:["投籃大賽","答對就投籃，連對 5 題變三分球"],rope:["全班跳大繩","每一圈全班要答對夠多題才跳得過"]};
+const MODES={tug:['拔河對決','藍隊 vs 紅隊，答對就用力拉！'],boss:['打倒魔王','全班一起答題攻擊，魔王蓄力時要擋下來'],race:["接力賽跑","分組賽跑，全組答對越多跑越快"],skate:["直排輪接力","輪流上場溜，輪到的人答對加倍，到點交棒"],ride:["陸上行舟","全組一起騎上動物造型的陸上行舟，答對越多跑越快"],hoop:["投籃大賽","答對就投籃，連對 5 題變三分球"],rope:["全班跳大繩","每一圈全班要答對夠多題才跳得過"]};
 const isLane=m=>m==="race"||m==="skate"||m==="ride";
 const solo=m=>m==="boss"||m==="rope";
 const teamCount=()=>H.cfg.mode==='tug'?2:solo(H.cfg.mode)?1:H.cfg.groups;
@@ -614,7 +614,7 @@ function endGame(){
   const ps=plist().filter(p=>p.n>0);
   let head,win;
   if(g.mode==='tug'){win=Math.abs(g.rope)<.02?-1:g.rope<0?0:1;head=win<0?'平手！兩隊都超強':TEAMS[win][0]+'獲勝！'}
-  if(g.mode==='boss'){win=g.boss<=0?1:0;head=win?'打倒錯題魔王了！':(g.hp<=0?'全班被打倒了…再挑戰一次！':'時間到，魔王逃走了！')}
+  if(g.mode==='boss'){win=g.boss<=0?1:0;head=win?'打倒魔王了！':(g.hp<=0?'全班被打倒了…再挑戰一次！':'時間到，魔王逃走了！')}
   if(isLane(g.mode)){win=raceRank(g);head=TEAMS[win[0]][0]+'得到第一名！'}
   if(g.mode==='hoop'){win=hoopRank(g);head=TEAMS[win[0]][0]+'得到投籃冠軍！'}
   if(g.mode==='rope'){win=1;head=`全班最高連續跳 ${g.best} 下！`}
@@ -714,7 +714,7 @@ function renderResult(){
   ${rows.map(p=>`<tr><td>${esc(p.cls)}</td><td>${p.seat}</td><td class="l"><span class="dot" style="background:${tcol(p)}"></span>${esc(p.name)}</td><td><b>${p.c}</b></td><td>${p.w}</td><td>${p.n?Math.round(p.c/p.n*100)+'%':'-'}</td><td>${p.best}</td><td>${p.n?(p.tsum/p.n).toFixed(1):'-'}</td></tr>`).join('')}</tbody></table></div></div>`;
   $('#result').classList.remove('hide');
   $('#rAgain').onclick=backToLobby;
-  $('#rCsv').onclick=()=>{const blob=new Blob(['﻿'+table(',')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();a.download=`知識就是力量成績_${d.getMonth()+1}-${d.getDate()}_${d.getHours()}${String(d.getMinutes()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove()};
+  $('#rCsv').onclick=()=>{const blob=new Blob(['﻿'+table(',')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();a.download=`康樂運動會成績_${d.getMonth()+1}-${d.getDate()}_${d.getHours()}${String(d.getMinutes()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove()};
   $('#rCopy').onclick=async()=>{try{await navigator.clipboard.writeText(table('\t'));toast('已複製，可以貼到試算表')}catch(e){toast('複製失敗，請改用下載')}};
 }
 function table(sep){const L=H.last,mn=MODES[L.mode][0],d=new Date().toLocaleString('zh-TW');
@@ -843,7 +843,7 @@ function drawBossScene(c,t,g,now){
   g.projs.forEach(pr=>{const f=Math.min(1,(now-pr.t0)/480),x=pr.x0+(930-pr.x0)*f,y=pr.y0+(300-pr.y0)*f-Math.sin(f*Math.PI)*160;c.fillStyle=pr.col;c.strokeStyle=O;c.lineWidth=2;c.save();c.translate(x,y);c.rotate(f*9);star(c,0,0,pr.crit?20:12);c.stroke();c.restore()});
   // 血條
   const hb=(x,y,w,v,col,txt)=>{c.fillStyle='#fff';c.strokeStyle=O;c.lineWidth=4;rr(c,x,y,w,28,14);c.fill();c.stroke();c.save();rr(c,x,y,w,28,14);c.clip();c.fillStyle=col;c.fillRect(x,y,w*clamp(v,0,1),28);c.restore();label(c,txt,x+w/2,y+14,18)};
-  hb(700,96,520,g.boss/g.max,g.rage?'#ff4d6d':'#9b5cf6',`錯題大魔王 ${Math.ceil(g.boss)} / ${g.max}`);
+  hb(700,96,520,g.boss/g.max,g.rage?'#ff4d6d':'#9b5cf6',`大魔王 ${Math.ceil(g.boss)} / ${g.max}`);
   hb(60,96,460,g.hp/100,g.hp>40?'#40c057':'#fab005',`全班體力 ${Math.ceil(g.hp)}`);
   if(g.charge){const left=Math.max(0,5-(g.time-g.charge.t0));label(c,`魔王蓄力中！答對 ${g.charge.sh} / ${g.charge.need} 題擋下來（${left.toFixed(1)}）`,640,170,32,'#ffe066')}
   else label(c,`${Math.max(0,Math.ceil(g.next-g.time))} 秒後魔王蓄力`,290,150,20,'#fff');
