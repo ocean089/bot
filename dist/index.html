@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="給國小學童的繁體中文打字遊戲：滿版農場、連擊、金幣、精靈朋友與貼紙，讓練習打字變成遊戲。">
+<meta name="description" content="給國小學童的繁體中文打字遊戲：海洋、太空、恐龍、農場四種場景、連擊、金幣、精靈朋友與貼紙，讓練習打字變成遊戲。">
 <title>康樂小隊｜為自己努力</title>
 <style>
 :root{
@@ -407,6 +407,59 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---------- 場景主題 ---------- */
+.theme-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.theme-lbl{font-size:1.05rem}
+.themes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.theme-btn{display:flex;align-items:center;gap:6px;border:4px solid #cfe6f7;background:#fff;border-radius:18px;padding:6px 14px;font-weight:900;font-size:1.05rem;box-shadow:0 4px 0 #a9cbe3;transition:transform .12s}
+.theme-btn .ti{font-size:1.7rem;line-height:1}
+.theme-btn:hover{transform:translateY(-2px)}
+.theme-btn[aria-pressed=true]{border-color:#ff8fbd;background:#fff0f6;box-shadow:0 4px 0 #f08cb3,0 0 0 4px #ffd0e2}
+.theme-btn.pop{animation:pop .45s}
+.fence{font-size:clamp(1.4rem,4.2vmin,2.6rem);line-height:1;white-space:nowrap;overflow:hidden;letter-spacing:.2em;display:flex;align-items:flex-end}
+body:not([data-theme=farm]) .fence{background:none;height:auto;top:18%}
+/* 海洋 */
+body[data-theme=ocean]{--wood:#e8f8ff;--wood-b:#6cbfe6;--wood-s:#3f9cc8}
+body[data-theme=ocean] .world{background:linear-gradient(var(--o1,#8fe3ff),var(--o2,#3db6e8) 40%,var(--o3,#1f86c9) 90%,#f1d79a 90.3%,#e2c07a)}
+body[data-theme=ocean][data-phase=noon]{--o1:#a8f0ff;--o2:#47c3ef;--o3:#2793d4}
+body[data-theme=ocean][data-phase=afternoon]{--o1:#9fe6e0;--o2:#33a8c9;--o3:#1d73ad}
+body[data-theme=ocean][data-phase=night]{--o1:#2a5a9a;--o2:#173e7a;--o3:#0c2650}
+body[data-theme=ocean] .world::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,#ffffff1c 0 40px,transparent 40px 140px);-webkit-mask:linear-gradient(#000,transparent 60%);mask:linear-gradient(#000,transparent 60%)}
+body[data-theme=ocean] .sun{background:radial-gradient(circle at 35% 30%,#fff 0 12%,#d9f6ff 30%,#8fdcff99 70%);box-shadow:0 0 0 6px #ffffff55,0 0 40px #e6fbff;color:#2477a6}
+body[data-theme=ocean] .hill{background:#ff9fbf;height:12%;bottom:73%;opacity:.85}
+body[data-theme=ocean] .hill.b{background:#c39bff}
+body[data-theme=ocean] .cloud{filter:none}
+body[data-theme=ocean] .plot .soil{background:linear-gradient(#d4f6ff,#8fdcf5 78%,#f3dca0 78%);border-color:#5bb5dc;box-shadow:inset 0 0 0 4px #ffffff88,0 6px 0 #3f8fb8}
+body[data-theme=ocean] .plot[data-step="0"] .soil{background:linear-gradient(#a9c9a4,#7fa58a 78%,#c9b98a 78%);border-color:#6a9a7f;box-shadow:inset 0 0 0 4px #ffffff55,0 6px 0 #4f7a62}
+body[data-theme=ocean] .plot[data-step="4"] .soil{opacity:.8}
+body[data-theme=ocean] .stars-night{background:radial-gradient(circle,#bff 0 2px,transparent 3px) 0 0/63px 47px}
+/* 太空 */
+body[data-theme=space]{--wood:#eef0ff;--wood-b:#8d95d8;--wood-s:#6a72b8}
+body[data-theme=space] .world{background:radial-gradient(ellipse at 50% 140%,#b9bdd8 0 36%,#8a8fb4 52%,transparent 52.3%),linear-gradient(#0f1238,#2b2366 60%,#47318a)}
+body[data-theme=space] .stars-night{opacity:1;inset:0}
+body[data-theme=space] .sun{background:radial-gradient(circle at 35% 35%,#ffe0a8,#ff9f5a 55%,#d8643a);box-shadow:0 0 0 7px #ffd38a44,0 0 0 14px #ffb3e622,0 0 40px #ff9f5a88;color:#7a3010}
+body[data-theme=space] .hill{background:radial-gradient(circle at 30% 40%,#7a80a8 0 8%,transparent 9%),radial-gradient(circle at 70% 60%,#7a80a8 0 6%,transparent 7%),#9da2c6;height:12%;bottom:73%}
+body[data-theme=space] .hill.b{background:radial-gradient(circle at 40% 50%,#6f75a0 0 7%,transparent 8%),#8a90b8}
+body[data-theme=space] .rainbow{filter:hue-rotate(40deg) saturate(1.4)}
+body[data-theme=space] .plot .soil{background:radial-gradient(circle,#c8cdf0 0 3px,transparent 4px) 8px 8px/calc(100% - 16px) calc(100% - 16px),linear-gradient(#6a72b0,#4a5090);border-color:#c8cdf0;box-shadow:inset 0 0 0 3px #2c3170,0 6px 0 #2c3170}
+body[data-theme=space] .plot[data-step="0"] .soil{background:repeating-linear-gradient(45deg,#5a5f80 0 12px,#4b4f6c 12px 24px);border-color:#9aa0c0}
+body[data-theme=space] .plot[data-step="4"] .soil{opacity:.8}
+body[data-theme=space] .bubble{color:var(--ink)}
+/* 恐龍 */
+body[data-theme=dino]{--wood:#fff1d6;--wood-b:#b9844a;--wood-s:#8f6232}
+body[data-theme=dino] .world{background:linear-gradient(var(--d1,#ffd9a0),var(--d2,#ffeec8) 24%,#86c46a 24.2%,#5f9f48)}
+body[data-theme=dino][data-phase=noon]{--d1:#8fd6ff;--d2:#d8f3ff}
+body[data-theme=dino][data-phase=afternoon]{--d1:#ff9f6a;--d2:#ffd6a0}
+body[data-theme=dino][data-phase=night]{--d1:#3a2a5a;--d2:#7a5a8a}
+body[data-theme=dino] .hill{background:#5aa04a;height:20%}
+body[data-theme=dino] .hill.b{background:#4f9442}
+body[data-theme=dino] .plot .soil{background:#c9a477;border-color:#94683c;box-shadow:inset 0 -10px 0 #0000001c,0 6px 0 #6f4a26}
+body[data-theme=dino] .plot[data-step="0"] .soil{background:radial-gradient(circle,#a58a6a 0 5px,transparent 6px) 0 0/26px 22px,#b9a07e;border-color:#857055}
+body[data-theme=dino] .plot[data-step="1"] .soil{background:radial-gradient(circle at 50% 70%,#f7e2b0 0 30%,#d9b47c 31%)}
+body[data-theme=dino] .plot[data-step="2"] .soil{background:radial-gradient(circle at 50% 70%,#f2f7c8 0 30%,#a8d07a 31%)}
+body[data-theme=dino] .plot[data-step="3"] .soil{background:#8fc46a;border-color:#5f8f40}
+body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
 </style>
 </head>
 <body data-phase="morning">
@@ -418,6 +471,7 @@ td,th{padding:7px 5px;border-bottom:2px dashed #f0d6b0;text-align:left}
       <span class="ribbon" aria-hidden="true">💪 為自己努力 💪</span>
     </h1>
     <p>選一位小幫手，用打字開墾、播種、澆水、採收，還能交到精靈朋友喔！</p>
+    <div class="theme-row"><b class="theme-lbl">選場景</b><div class="themes" id="themes" role="group" aria-label="選擇場景"></div></div>
     <div class="heroes" id="heroes" role="group" aria-label="選擇小幫手"></div>
     <div class="start-row">
       <label for="bank-start"><b>題庫</b></label>
@@ -1157,9 +1211,9 @@ const missionPool = [
   {type:'words',   goal:15, text:n => '打對 ' + n + ' 個詞'},
   {type:'first',   goal:8,  text:n => '一次就打對 ' + n + ' 個詞'},
   {type:'combo',   goal:5,  text:n => '連擊達到 ' + n},
-  {type:'harvest', goal:4,  text:n => '採收 ' + n + ' 塊田'},
+  {type:'harvest', goal:4,  text:n => T.finishText(n)},
   {type:'fast',    goal:3,  text:n => '拿到 ' + n + ' 次閃電手 ⚡'},
-  {type:'friend',  goal:1,  text:n => '交 ' + n + ' 個精靈朋友'},
+  {type:'friend',  goal:1,  text:n => '交 ' + n + ' 個' + T.friend},
   {type:'golden',  goal:1,  text:n => '完成 ' + n + ' 個金色字詞 ✨'},
 ];
 const stickerDefs = [
@@ -1206,7 +1260,7 @@ function load() {
       if (!banks[state.bank]) state.bank = 'general';
       if (!heroes[state.hero]) state.hero = 0;
       state.caught = [...new Set(state.caught)].filter(i => species[i]);
-      state.decor = state.decor.filter(id => shopItems.some(item => item.id === id));
+      state.decor = state.decor.filter(id => typeof id === 'string');
       if (state.visitor && !species[state.visitor.species]) state.visitor = null;
       return state;
     }
@@ -1546,13 +1600,14 @@ function renderPlot(i, grow = false) {
     renderGlyphs(wordBox, p.word, isSel ? prefixCount(p.word, typedNow()) : -1, isSel && wrongNow);
     if (p.golden) { const tag = document.createElement('span'); tag.className = 'gold-tag'; tag.textContent = '✨'; el.querySelector('.sign').append(tag); }
   } else {
-    act.textContent = '🧺 收成完畢';
+    act.textContent = T.done;
     wordBox.textContent = crops[p.crop][1] + ' ✔';
   }
   const crop = el.querySelector('.crop');
-  crop.textContent = ['🌾','','🌱',crops[p.crop][0],'🧺'][p.step];
+  crop.textContent = p.step === 3 ? crops[p.crop][0] : T.stage[p.step];
+  crop.style.filter = p.step === 3 && crops[p.crop][2] ? 'hue-rotate(' + crops[p.crop][2] + 'deg) drop-shadow(0 5px 0 #0002)' : '';
   if (grow) restartAnim(crop, 'grow');
-  el.setAttribute('aria-label', '第 ' + (i + 1) + ' 塊田，' + (p.step < 4 ? actions[p.step][1] + '，' + p.word : '已收成'));
+  el.setAttribute('aria-label', '第 ' + (i + 1) + ' ' + (T.unit || '個') + T.plot + '，' + (p.step < 4 ? actions[p.step][1] + '，' + p.word : '完成'));
 }
 function renderPlots() { S.plots.forEach((_, i) => renderPlot(i)); }
 function mascot(index) {
@@ -1587,7 +1642,7 @@ function renderVisitor() {
   renderGlyphs(word, S.visitor.word, isSel ? prefixCount(S.visitor.word, typedNow()) : -1, isSel && wrongNow);
   sign.append(act, word);
   v.append(sign, mascot(S.visitor.species));
-  v.setAttribute('aria-label', '精靈' + species[S.visitor.species][1] + '，打出 ' + S.visitor.word + ' 交朋友');
+  v.setAttribute('aria-label', T.friend + species[S.visitor.species][1] + '，打出 ' + S.visitor.word + ' 交朋友');
 }
 function renderPreview() {
   const w = selWord();
@@ -1595,8 +1650,8 @@ function renderPreview() {
   renderGlyphs($('preview'), w, prefixCount(w, typed), wrongNow);
   let label = '';
   if (sel.kind === 'visitor' && S.visitor) label = '🤝 打出這個詞，跟' + species[S.visitor.species][1] + '交朋友';
-  else if (w) { const p = S.plots[sel.i]; label = actions[p.step][0] + ' 第 ' + (sel.i + 1) + ' 塊田：' + actions[p.step][1] + (p.golden ? '（金色字詞，金幣×3！）' : ''); }
-  else label = '今天的田都收成了！';
+  else if (w) { const p = S.plots[sel.i]; label = actions[p.step][0] + ' 第 ' + (sel.i + 1) + ' ' + (T.unit || '個') + T.plot + '：' + actions[p.step][1] + (p.golden ? '（金色字詞，金幣×3！）' : ''); }
+  else label = '今天的' + T.plot + '都完成了！';
   $('target-label').textContent = label;
 }
 function paintActive() {
@@ -1606,7 +1661,7 @@ function paintActive() {
 function renderDecor(newId) {
   const layer = $('decor');
   layer.replaceChildren();
-  document.body.classList.toggle('has-rainbow', S.decor.includes('rainbow'));
+  document.body.classList.toggle('has-rainbow', shopItems.some(it => it.x < 0 && S.decor.includes(it.id)));
   shopItems.filter(item => S.decor.includes(item.id) && item.x >= 0).forEach(item => {
     const d = document.createElement('button');
     d.type = 'button';
@@ -1664,7 +1719,7 @@ function renderCombo() {
   $('combo').classList.toggle('hot', S.combo >= 3);
   const toFever = S.combo % 8;
   $('combo-fill').style.setProperty('--p', (feverOn() ? 100 : toFever / 8 * 100) + '%');
-  $('combo-hint').textContent = feverOn() ? '🌈 豐收時刻！金幣 ×2' : (S.combo ? '再 ' + (8 - toFever) + ' 次進入豐收時刻' : '一次就打對可以累積連擊');
+  $('combo-hint').textContent = feverOn() ? T.fever + '！金幣 ×2' : (S.combo ? '再 ' + (8 - toFever) + ' 次進入' + T.fever.slice(2) : '一次就打對可以累積連擊');
 }
 function renderAll() {
   renderHud(); renderPlots(); renderVisitor(); renderPreview(); renderMissions(); renderCombo(); renderDecor(); setPhase();
@@ -1815,7 +1870,7 @@ function grow(i, typed, pos) {
     bumpMission('harvest', 1);
     flyTo(pos.x, pos.y, $('berry-chip'), crops[p.crop][0], 120, () => { $('hud-berries').textContent = S.berries; restartAnim($('berry-chip'), 'pop'); });
     sfx.harvest();
-    say('收成' + crops[p.crop][1] + '囉！' + crops[p.crop][0]);
+    say(T.harvestSay(crops[p.crop][1], crops[p.crop][0]));
     dance();
     maybeVisitor();
   } else {
@@ -1834,6 +1889,16 @@ function grow(i, typed, pos) {
 }
 function toolEffect(step, pos) {
   const {x, y} = pos;
+  if (T.fx && step < 3) {
+    const f = T.fx[step];
+    [sfx.dig, sfx.pop, sfx.water][step]();
+    const wobble = [{transform:'rotate(30deg) scale(.5)', opacity:0},{transform:'rotate(-25deg) scale(1.1)', opacity:1, offset:.3},{transform:'rotate(20deg)', offset:.6},{transform:'rotate(0) scale(1)', opacity:0}];
+    const rise = [{transform:'translateY(40px) scale(.6)', opacity:0},{transform:'translateY(0) scale(1.1)', opacity:1, offset:.3},{transform:'translateY(-160px) scale(.8)', opacity:0}];
+    if (f.big) bigIcon(x, y - 30, f.big, f.big === '🚀' ? rise : wobble, 1000);
+    if (f.burst) later(() => burst(x, y + 10, f.burst, 10, 60, 1), 250);
+    if (f.rain) rain(x, y, f.rain, 6, 90, 150);
+    return;
+  }
   if (step === 0) {
     sfx.dig();
     bigIcon(x, y - 10, '⛏️', [{transform:'rotate(40deg)', opacity:0},{transform:'rotate(-40deg)', opacity:1, offset:.3},{transform:'rotate(30deg)', offset:.55},{transform:'rotate(-35deg)', offset:.8},{transform:'rotate(0)', opacity:0}], 900);
@@ -1885,7 +1950,7 @@ function startFever() {
   checkStickers();
   save();
   document.body.classList.add('fever');
-  banner('🌈 豐收時刻！金幣 ×2', 'purple');
+  banner(T.fever + '！金幣 ×2', 'purple');
   sfx.sparkle();
   say('彩虹出來了！快打字！');
   clearInterval(feverTimer);
@@ -1894,7 +1959,7 @@ function startFever() {
     if (left <= 0) {
       clearInterval(feverTimer);
       document.body.classList.remove('fever');
-      say('豐收時刻結束囉，再接再厲！');
+      say(T.fever.slice(2) + '結束囉，再接再厲！');
       renderCombo();
     } else {
       $('combo-fill').style.setProperty('--p', (left / 25000 * 100) + '%');
@@ -1975,10 +2040,10 @@ function showSummary() {
   const stars = acc >= .9 ? 3 : acc >= .7 ? 2 : 1;
   if (!t.summarized) { t.summarized = true; if (stars === 3) S.totals.perfectDays++; checkStickers(); save(); }
   setPhase();
-  $('sum-copy').textContent = stars === 3 ? '太完美了！你是打字小農夫冠軍！🏆' : stars === 2 ? '好棒的一天！明天再挑戰三顆星！' : '辛苦了！每天練習會越來越厲害喔！';
+  $('sum-copy').textContent = stars === 3 ? '太完美了！你是打字' + T.champ + '冠軍！🏆' : stars === 2 ? '好棒的一天！明天再挑戰三顆星！' : '辛苦了！每天練習會越來越厲害喔！';
   const tiles = [
     ['打完的詞', t.done + ' 個'], ['打了幾個字', t.chars + ' 字'], ['一次就打對', Math.round(acc * 100) + '%'],
-    ['最高連擊', t.bestCombo + ' 🔥'], ['今天賺到', t.coins + ' 🪙'], ['新朋友', t.friends + ' 🧚'],
+    ['最高連擊', t.bestCombo + ' 🔥'], ['今天賺到', t.coins + ' 🪙'], ['新朋友', t.friends + ' ' + T.friendIcon],
   ];
   $('sum-tiles').replaceChildren(...tiles.map(([label, value]) => {
     const d = document.createElement('div');
@@ -2021,7 +2086,7 @@ function openShop() {
     card.innerHTML = '<span class="ic"></span><span class="nm"></span><small></small>';
     card.querySelector('.ic').textContent = item.icon;
     card.querySelector('.nm').textContent = item.name;
-    card.querySelector('small').textContent = owned ? '已經在農場上' : '🪙 ' + item.price;
+    card.querySelector('small').textContent = owned ? '已經在' + T.place : '🪙 ' + item.price;
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn';
@@ -2036,7 +2101,7 @@ function openShop() {
       save();
       $('shop-dlg').close();
       renderDecor(item.id);
-      toast(item.icon + ' ' + item.name + ' 搬到農場了！');
+      toast(item.icon + ' ' + item.name + ' 搬到' + T.place + '了！');
       sfx.fanfare(); confetti(40);
       say('哇！是' + item.name + '！');
     });
@@ -2057,7 +2122,7 @@ function openBook(tab = bookTab) {
         card.className = 'card' + (met ? '' : ' locked');
         if (met) card.append(mascot(i)); else { const q = document.createElement('span'); q.className = 'ic'; q.textContent = '❔'; card.append(q); }
         const n = document.createElement('b'); n.textContent = met ? name : '還沒遇見';
-        const s = document.createElement('small'); s.textContent = met ? note : '收成 3 塊田，精靈就會來玩';
+        const s = document.createElement('small'); s.textContent = met ? note : '完成 3 ' + (T.unit || '個') + T.plot + '，' + T.friend + '就會來玩';
         card.append(n, s);
         return card;
       })
@@ -2076,7 +2141,7 @@ function openBook(tab = bookTab) {
 $('tab-friends').addEventListener('click', () => openBook('friends'));
 $('tab-stickers').addEventListener('click', () => openBook('stickers'));
 function openRecords() {
-  const labels = [['farm','中文農場'],['friend','精靈朋友'],['en','英文'],['mul','九九乘法 PK'],['arena','英文擂台']];
+  const labels = [['farm','中文打字'],['friend','交朋友'],['en','英文'],['mul','九九乘法 PK'],['arena','英文擂台']];
   const speed = r => r.ms ? Math.round(r.timed * 60000 / r.ms) : '—';
   const total = {done:0, first:0, chars:0, ms:0, timed:0};
   $('record-rows').replaceChildren(...labels.map(([key, label]) => {
@@ -2199,7 +2264,7 @@ function showStart() {
   heroButtons.forEach((x, k) => x.setAttribute('aria-pressed', String(k === S.hero)));
   chosenHero = S.hero;
   fillBankSelect($('bank-start'));
-  $('go').textContent = isNew && !S.plots.length ? '開始玩！🚜' : '繼續玩！🚜';
+  setGoLabel();
   $('start').hidden = false;
   $('app').hidden = true;
   heroButtons[S.hero].focus();
@@ -2219,7 +2284,7 @@ $('go').addEventListener('click', () => {
   renderAll();
   sfx.fanfare();
   answer.focus();
-  later(() => say('嗨！我是' + heroes[S.hero][1] + '，一起打字種田吧！', 3000), 400);
+  later(() => say('嗨！我是' + heroes[S.hero][1] + '，' + T.greet, 3000), 400);
   if (S.plots.every(p => p.step === 4)) later(showSummary, 800);
 });
 let resetArmed = false;
@@ -2233,6 +2298,138 @@ $('new-player').addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch {}
   location.reload();
 });
+
+/* ================= 場景主題（海洋／太空／恐龍／農場） ================= */
+const SLOTS = [[4,38],[96,40],[7,8],[27,4],[60,11],[4,62],[45,12],[96,63],[17,9],[4,84],[38,2],[96,84],[72,10],[85,9],[-50,0],[52,5]];
+const PRICES = [8,15,20,25,30,35,40,45,55,60,70,80,100,120,150,200];
+const mkShop = (prefix, list) => list.map(([icon, name], i) => ({id: prefix + i, icon, name, price: PRICES[i], x: SLOTS[i][0], y: SLOTS[i][1]}));
+const themes = {
+  ocean: {
+    name: '海洋水族館', icon: '🐠', place: '海洋館', plot: '魚缸', go: '🐠', champ: '小館長',
+    friend: '海洋朋友', friendIcon: '🐬', chip: ['🐟', '完成的魚缸'], fever: '🌊 海浪派對', done: '🏆 魚缸完成',
+    stage: ['🦠', '✨', '🪸', null, '🏆'],
+    harvestSay: (n, ic) => '歡迎' + n + '住進魚缸！' + ic, finishText: n => '完成 ' + n + ' 個魚缸', greet: '一起打字照顧海洋館吧！',
+    intro: '選一位小幫手，用打字清珊瑚、佈置魚缸、餵魚，還能收集海洋朋友喔！',
+    sky: ['🐟', '🐠', '🐡'], flyer: '🐢', fence: '🌿🪸🌿🐚🌿🪸🌿🌿🪸🐚🌿🪸🌿🌿🪸🌿🐚🌿🪸🌿🌿🪸🐚🌿🪸🌿',
+    stickers: {harvest: ['🐠', '第一個魚缸'], fever: ['🌊', '海浪派對'], shop: ['🛍️', '第一件魚缸裝飾']},
+    crops: [['🐠','熱帶魚'],['🐡','河豚'],['🐙','章魚'],['🦀','螃蟹'],['🐢','海龜'],['🦑','魷魚'],['🐬','海豚'],['🦞','龍蝦'],['🐳','鯨魚'],['🦐','蝦子'],['🪼','水母'],['🦭','海豹']],
+    actions: [['🧽','清珊瑚','珊瑚變乾淨了！'],['🪸','佈置魚缸','魚缸變漂亮了！'],['🍤','餵魚','咕嘟咕嘟，吃飽飽！'],['🎉','開放參觀','大家都來看魚缸囉！']],
+    fx: [{big: '🧽', burst: ['🫧','✨','💧']}, {rain: ['🪸','🐚','🌿']}, {big: '🍤', rain: ['🦐','🫧']}],
+    shop: mkShop('o', [['🪸','粉紅珊瑚'],['🐚','大貝殼'],['🌿','海帶森林'],['🐟','小魚群'],['🐢','小海龜'],['🦀','寄居蟹'],['🐙','章魚老師'],['🦭','海豹寶寶'],['🤿','潛水員'],['🪼','水母燈'],['🐬','海豚'],['💎','寶石寶箱'],['🧜','美人魚'],['🐳','大鯨魚'],['🌈','海底極光'],['🏰','海底城堡']]),
+    species: [
+      ['🐬','跳跳豚','最愛跳出水面跟海鷗打招呼。','#a8d9f3'],['🐙','八爪捲','八隻手可以同時抱八個朋友。','#f7afbb'],['🦀','橫走走','走路只會往旁邊，卻從來不迷路。','#ffb08a'],['🐢','慢慢殼','游得很慢，但記得每一條洋流。','#badba4'],
+      ['🐡','鼓鼓泡','一緊張就把自己吹成圓球。','#ffe093'],['🦑','墨墨絲','害羞時會噴出一小朵墨水雲。','#d6b6e7'],['🦐','彎彎蝦','睡覺時會把自己彎成一個問號。','#ffc195'],['🐳','噴泉鯨','開心時頭頂會噴出彩色水柱。','#9fc6f5'],
+      ['🪼','透明傘','在黑漆漆的深海裡發出柔柔的光。','#e5d3fd'],['🦭','滑滑豹','最喜歡在冰上用肚子滑行。','#c3bfd6'],['🐚','聽海螺','把耳朵貼上去就能聽到大海說話。','#f7d4c2'],['🦞','大鉗鉗','用大鉗子幫小魚修剪海草。','#ff9d9d'],
+      ['🐠','彩條條','身上的條紋每天換一種顏色。','#ffd36e'],['🦈','微笑鯊','長得很大，其實只吃小小的浮游生物。','#b7c7d6'],['🐧','企鵝蹦','在海裡游得比在陸地上走得快。','#d8edf8'],['⭐','星星掌','手斷了也能慢慢長回來。','#ffca97'],
+      ['🦦','抱抱獺','睡覺時會牽著朋友的手才不會漂走。','#e9b68c'],['🐟','銀閃閃','和兄弟姊妹排成閃亮亮的魚群。','#cfe6f7'],['🪸','珊瑚寶','住在溫暖的海裡，是小魚的遊樂場。','#f4badc'],['🫧','泡泡仔','從海底一路往上飄，想看看太陽。','#d9f4ff'],
+      ['🐋','藍歌王','會唱很長很長的歌給遠方的朋友聽。','#8fb3e8'],['🦪','珍珠蚌','肚子裡藏著一顆圓圓的寶貝。','#e8e2d6'],['🐊','礁岩鱷','在河口曬太陽，假裝自己是一塊石頭。','#a9cf8f'],['🧜','海歌靈','在月光下唱歌，海浪會跟著打拍子。','#bfe9df'],
+    ],
+  },
+  space: {
+    name: '太空探險', icon: '🚀', place: '太空站', plot: '太空艙', go: '🚀', champ: '小太空人',
+    friend: '外星朋友', friendIcon: '👽', chip: ['🏅', '完成的任務'], fever: '🌠 流星雨時刻', done: '🏅 任務完成',
+    stage: ['🔩', '🛰️', '🥬', null, '🏅'], bookTab: '🎖️ 任務徽章',
+    harvestSay: (n, ic) => '發現' + n + '了！' + ic, finishText: n => '完成 ' + n + ' 個太空任務', greet: '一起打字去太空探險吧！',
+    intro: '選一位小幫手，用打字修理太空站、種太空蔬菜、發射火箭，還能認識外星朋友喔！',
+    sky: ['🛸', '☄️', '🛰️'], flyer: '🚀', fence: '',
+    stickers: {harvest: ['🚀', '第一次任務'], fever: ['🌠', '流星雨時刻'], shop: ['🛍️', '第一件太空裝備']},
+    crops: [['🪐','土星'],['🌕','月球'],['☄️','彗星'],['🌍','地球'],['🛸','飛碟'],['👽','外星人'],['🛰️','人造衛星'],['🌌','銀河'],['🌞','太陽'],['🔴','火星'],['🌟','恆星'],['👾','太空小怪獸']],
+    actions: [['🔧','修理太空站','太空站修好了！'],['🥬','種太空蔬菜','太空菜長出來了！'],['🚀','發射火箭','三、二、一，發射！'],['🔭','探索星球','找到新星球了！']],
+    fx: [{big: '🔧', burst: ['⚙️','🔩','✨']}, {rain: ['🌱','🥬']}, {big: '🚀', rain: ['🔥','✨','⭐']}],
+    shop: mkShop('s', [['🌱','太空小苗'],['🐶','太空狗狗'],['📡','大天線'],['🛰️','人造衛星'],['🧑‍🚀','太空人'],['🤖','機器人助手'],['🛸','小飛碟'],['🌕','月亮燈'],['🏠','月球基地'],['💡','能量燈'],['🎈','星星氣球'],['⛲','反重力噴泉'],['🦄','星際獨角獸'],['🎡','太空摩天輪'],['🌈','彩虹星雲'],['🚀','超級火箭']]),
+    species: [
+      ['👽','綠綠星','頭上的天線可以收到地球的卡通。','#badba4'],['🛸','轉轉碟','開飛碟時最愛轉圈圈。','#c3bfd6'],['🪐','環環','把彩色光環當成呼拉圈。','#ffd36e'],['🌕','圓月兔','在月亮上搗麻糬當點心。','#fff1b8'],
+      ['☄️','掃把尾','跑得超快，尾巴拖著亮亮的冰塵。','#a8d9f3'],['🌟','亮晶晶','晚上負責幫迷路的太空船指路。','#ffe093'],['🤖','螺絲寶','肚子餓了就吃一顆電池。','#cfd8e6'],['👾','嗶嗶怪','說話只會發出嗶嗶嗶的聲音。','#d6b6e7'],
+      ['🛰️','望遠望','每天繞著地球拍照片。','#b7c7d6'],['🌍','藍水球','身上有很多海洋和雲朵。','#9fd6c0'],['🌞','暖暖陽','把光和熱分給每一顆行星。','#ffca97'],['🌑','暗影影','喜歡玩躲貓貓，常常躲在地球後面。','#9a9fb8'],
+      ['🌌','銀河帶','身上裝滿了好幾億顆星星。','#b9a8ef'],['🧑‍🚀','小太空人','穿著大大的太空衣，走路一跳一跳。','#e8eef7'],['🚀','咻咻號','三、二、一就能衝上天空。','#f7afbb'],['🔭','遠遠鏡','可以看見好遠好遠的星星。','#e9c7a0'],
+      ['🌠','許願星','看見它的時候記得許個願。','#fff0a8'],['🌘','彎彎月','變瘦又變胖，每天都不一樣。','#f2e6b0'],['💫','暈暈星','轉太多圈，頭有點暈暈的。','#ffe0f0'],['🪨','小隕石','從很遠的地方旅行來的石頭。','#c9bba8'],
+      ['🌈','光譜靈','把星光分成七種顏色。','#f4badc'],['🧊','冰衛星','身上蓋著厚厚的冰，底下藏著海。','#d8edf8'],['🔴','火星仔','住在紅色沙漠，喜歡刮沙塵暴。','#ff9d8a'],['⚡','電電雲','木星上的雷雨是它打的鼓。','#ffe66d'],
+    ],
+  },
+  dino: {
+    name: '恐龍公園', icon: '🦖', place: '恐龍公園', plot: '恐龍窩', go: '🦖', champ: '小恐龍博士',
+    friend: '恐龍朋友', friendIcon: '🦕', chip: ['🦖', '養大的恐龍'], fever: '🌋 火山嘉年華', done: '🏞️ 住進公園',
+    stage: ['🪨', '🥚', '🐣', null, '🏞️'],
+    harvestSay: (n, ic) => n + '住進公園囉！' + ic, finishText: n => '養大 ' + n + ' 隻恐龍', greet: '一起打字照顧恐龍吧！',
+    intro: '選一位小幫手，用打字挖化石、孵蛋、餵恐龍，還能收集恐龍圖鑑喔！',
+    sky: ['☁️', '☁️', '☁️'], flyer: '🦋', fence: '🌴🌿🌋🌴🌿🌴🪨🌿🌴🌴🌿🌋🌴🌿🪨🌴🌿🌴🌴🌿🌋🌴🌿🌴🪨🌴',
+    stickers: {harvest: ['🦖', '第一隻恐龍'], fever: ['🌋', '火山嘉年華'], shop: ['🛍️', '第一件公園裝飾']},
+    crops: [['🦖','暴龍'],['🦕','腕龍'],['🦎','迅猛龍'],['🐊','棘龍'],['🐉','翼龍'],['🐢','甲龍'],['🦖','異特龍',120],['🦕','梁龍',190],['🦎','小盜龍',250],['🦕','副櫛龍',300],['🐊','滄龍',200],['🐉','風神翼龍',60]],
+    actions: [['⛏️','挖化石','挖到恐龍蛋了！'],['🔥','孵蛋','蛋殼裂開了！'],['🌿','餵恐龍','恐龍長大了！'],['🏞️','送進公園','恐龍住進公園囉！']],
+    fx: [{big: '⛏️', burst: ['🪨','🦴','🟫']}, {big: '🔥', burst: ['✨','🥚','💛']}, {big: '🌿', rain: ['🍃','🌿']}],
+    shop: mkShop('d', [['🌿','蕨類叢'],['🥚','恐龍蛋'],['🌴','椰子樹'],['🦴','化石展示'],['🐢','小甲龍'],['🦎','小迅猛龍'],['🦕','長脖子腕龍'],['🐊','沼澤鱷'],['🛖','探險小屋'],['🍄','發光蘑菇'],['🐉','翼龍'],['🌋','小火山'],['🦖','暴龍隊長'],['🚂','公園小火車'],['🌈','侏羅紀彩虹'],['🏯','恐龍博物館']]),
+    species: [
+      ['🦖','大嘴王','吼一聲，整座森林都安靜下來。','#a9cf8f'],['🦕','長脖脖','可以吃到最高最高的樹葉。','#9fd6c0'],['🥚','蛋殼殼','還沒孵出來，就會在蛋裡翻身。','#f7ecd0'],['🦴','骨頭寶','在土裡睡了好久好久。','#efe6d8'],
+      ['🌋','火山爺','打噴嚏的時候會冒出熱熱的煙。','#ff9d8a'],['🦎','快快爪','跑起來比風還快。','#c7e08a'],['🐊','泥巴鱷','在泥巴裡泡澡最舒服。','#8fbf7a'],['🐢','盾盾','背著硬硬的盔甲，誰都不怕。','#badba4'],
+      ['🪶','羽毛龍','身上的羽毛五顏六色。','#f4badc'],['🦤','搖搖鳥','走路搖搖擺擺，但很愛交朋友。','#c3bfd6'],['🪨','化石石','身上印著古老的貝殼花紋。','#c9bba8'],['🌿','蕨蕨葉','恐龍最愛的沙拉。','#b5e08a'],
+      ['🍃','葉子飛','被長脖子的恐龍吹得到處飛。','#d4e5a3'],['🐉','翼翼','張開翅膀就能在天空滑翔。','#b9a8ef'],['🦂','小蠍蠍','尾巴翹得高高的，其實很膽小。','#e9b68c'],['🐌','慢慢螺','比恐龍還要古老的小傢伙。','#f7d4c2'],
+      ['🦟','琥珀蟲','被琥珀包住，變成閃亮的寶石。','#ffd36e'],['🐾','腳印印','在泥地上留下大大的腳印。','#e0c3a0'],['🌴','椰椰樹','站在恐龍公園的入口迎接大家。','#a9dba0'],['🍖','大肉排','大嘴王最喜歡的點心。','#ffb4a0'],
+      ['🦣','長毛象','雖然比恐龍晚出現，也想來玩。','#d6b6a0'],['🐸','跳跳蛙','在大大的腳印水窪裡游泳。','#b5e08a'],['🌕','月光蛋','只在滿月的晚上才孵化。','#fff1b8'],['💎','琥珀珠','裡面藏著很久很久以前的秘密。','#ffc27a'],
+    ],
+  },
+  farm: {
+    name: '開心農場', icon: '🚜', place: '農場', plot: '田', unit: '塊', go: '🚜', champ: '小農夫',
+    friend: '精靈朋友', friendIcon: '🧚', chip: ['🧺', '收成'], fever: '🌈 豐收時刻', done: '🧺 收成完畢',
+    stage: ['🌾', '', '🌱', null, '🧺'],
+    harvestSay: (n, ic) => '收成' + n + '囉！' + ic, finishText: n => '採收 ' + n + ' 塊田', greet: '一起打字種田吧！',
+    intro: '選一位小幫手，用打字開墾、播種、澆水、採收，還能交到精靈朋友喔！',
+    sky: ['☁️', '☁️', '☁️'], flyer: '🦋', fence: '',
+    stickers: {harvest: ['🍓', '第一次收成'], fever: ['🌈', '豐收時刻'], shop: ['🛍️', '第一件裝飾']},
+    crops: crops.map(c => [...c]), actions: actions.map(a => [...a]), fx: null,
+    shop: shopItems.map(s => ({...s})), species: species.map(s => [...s]),
+  },
+};
+const themeOrder = ['ocean', 'space', 'dino', 'farm'];
+var T = themes.ocean;
+const swapIn = (arr, src) => arr.splice(0, arr.length, ...src);
+function applyTheme(id) {
+  if (!themes[id]) id = 'ocean';
+  S.caughtBy ||= {};
+  if (S.theme && S.theme !== id) { S.caughtBy[S.theme] = S.caught; S.caught = S.caughtBy[id] || []; }
+  S.theme = id;
+  T = themes[id];
+  swapIn(crops, T.crops); swapIn(actions, T.actions); swapIn(shopItems, T.shop); swapIn(species, T.species);
+  stickerDefs.forEach(d => {
+    const o = T.stickers[d[0]]; if (o) { d[1] = o[0]; d[2] = o[1]; }
+    if (d[0] === 'friend1') d[2] = '第一個' + T.friend;
+    if (d[0] === 'friend5') d[2] = '5 個' + T.friend;
+    if (d[0] === 'allfriends') d[2] = '集滿' + T.friend + '圖鑑';
+    if (d[0] === 'day3') d[2] = T.place + '第 3 天';
+  });
+  idleTalk[idleTalk.length - 1] = '點一' + (T.unit || '個') + T.plot + '開始吧！';
+  document.body.dataset.theme = id;
+  document.title = '康樂小隊｜為自己努力｜' + T.name;
+  const set = (sel, text) => { const el = document.querySelector(sel); if (el) el.textContent = text; };
+  set('#start .start-card > p', T.intro);
+  set('#berry-chip .em', T.chip[0]); $('berry-chip').title = T.chip[1];
+  set('#friend-chip .em', T.friendIcon); $('friend-chip').title = T.friend;
+  $('plots').setAttribute('aria-label', '六' + (T.unit || '個') + T.plot + '，點一' + (T.unit || '個') + '來打字');
+  document.querySelector('.combo-meter').title = '連擊 8 次進入' + T.fever.slice(2);
+  ['mul-close', 'ar-close', 'j-close'].forEach(b => { $(b).textContent = '🏡 回' + T.place; });
+  set('#shop-title', '🛍️ ' + T.place + '商店');
+  set('#shop-dlg .hint', '用打字賺來的金幣，把可愛的東西搬到' + T.place + '！買了以後可以點牠們玩喔。');
+  set('#tab-friends', T.friendIcon + ' ' + T.friend);
+  set('#tab-stickers', T.bookTab || '🏅 貼紙簿');
+  set('#summary-title', '🌙 今天的' + T.place + '工作完成！');
+  document.querySelectorAll('.cloud').forEach((c, i) => { c.textContent = T.sky[i % T.sky.length]; });
+  document.querySelector('.butterfly').textContent = T.flyer;
+  document.querySelector('.fence').textContent = T.fence;
+  if (S.visitor && !species[S.visitor.species]) S.visitor = null;
+  themeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === id)));
+  setGoLabel();
+}
+function setGoLabel() { $('go').textContent = (isNew && !S.plots.length ? '開始玩！' : '繼續玩！') + T.go; }
+const themeButtons = themeOrder.map(id => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'theme-btn'; b.dataset.theme = id;
+  b.innerHTML = '<span class="ti"></span><b></b>';
+  b.querySelector('.ti').textContent = themes[id].icon;
+  b.querySelector('b').textContent = themes[id].name;
+  b.addEventListener('click', () => { if (S.theme === id) return; applyTheme(id); save(); sfx.sparkle(); restartAnim(b, 'pop'); });
+  return b;
+});
+$('themes').append(...themeButtons);
+if (!S.theme) { if (S.caught.length) { S.caughtBy = {farm: S.caught}; S.caught = []; } }
+applyTheme(S.theme || 'ocean');
 buildPlots();
 showStart();
 
