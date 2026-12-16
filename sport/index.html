@@ -30,14 +30,15 @@ input,textarea{font:inherit;user-select:text;-webkit-user-select:text}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#7cc8ff}
 #cv{position:absolute;left:0;top:0;width:1280px;height:720px}
 .card{position:absolute;background:rgba(255,255,255,.95);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 rgba(29,26,46,.85);padding:12px 16px}
-.lset{left:22px;top:18px;width:616px;height:478px;overflow:auto}
-.ljoin{left:654px;top:18px;width:604px;height:478px;display:flex;flex-direction:column;gap:8px}
+.lset{left:22px;top:18px;width:616px;height:512px;overflow:auto}
+.ljoin{left:654px;top:18px;width:604px;height:512px;display:flex;flex-direction:column;gap:8px}
 .ttl{font-weight:900;font-size:18px;margin:4px 0 6px}
 .ttl small{font-weight:500;font-size:13px;color:#555}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.mode{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:8px 10px;text-align:left;box-shadow:0 4px 0 var(--ink)}
+.mode{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:6px 8px;text-align:left;box-shadow:0 4px 0 var(--ink)}
 .mode b{display:block;font-size:17px;font-weight:900;line-height:1.2}
-.mode span{font-size:12px;line-height:1.35;display:block;color:#444}
+.mode span{display:none}
+#modeDesc{margin-top:6px;font-weight:700;color:#444;font-size:14px}
 .mode.on{background:var(--sun)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:3px 12px;font-weight:700;font-size:15px}
@@ -104,6 +105,7 @@ td.l{text-align:left}
 .avs button.on{border-color:var(--ink);background:var(--sun)}
 .avs canvas{width:100%;height:auto;display:block}
 #jGo{width:100%;margin-top:16px}
+.homeLink{display:block;margin:12px auto 0;background:none;font-weight:700;font-size:17px;color:#555;text-decoration:underline;padding:8px}
 #jMsg{color:var(--hot);font-weight:900;min-height:1.4em;text-align:center;margin:8px 0 0}
 #play{background:#eef6ff;display:none;flex-direction:column}
 #play.on{display:flex}
@@ -172,6 +174,7 @@ td.l{text-align:left}
       <div class="card lset">
         <div class="ttl">1. 選比賽</div>
         <div id="modeBtns" class="modes"></div>
+        <div id="modeDesc"></div>
         <div class="ttl" style="margin-top:12px">2. 選題目 <small>可複選，會混在一起出</small></div>
         <div id="typeBtns" class="chips"></div>
         <div id="tabRow" class="chips sub"></div>
@@ -180,7 +183,7 @@ td.l{text-align:left}
         <div class="row" style="margin-top:6px"><label class="chip upl" tabindex="0">＋ 上傳題庫檔（CSV / TXT）<input type="file" id="upFile" accept=".csv,.txt,text/csv,text/plain" hidden></label><button class="chip" id="tplBtn">下載題庫範本</button></div>
         <textarea id="bank" spellcheck="false" placeholder="一行一題，例如：&#10;apple=蘋果&#10;3+5=8&#10;題目|正確答案|錯的1|錯的2|錯的3"></textarea>
         <div class="row"><span class="ttl">3. 比賽時間</span><div id="durBtns" class="chips"></div></div>
-        <div class="row" id="grpRow"><span class="ttl">接力組數</span><div id="grpBtns" class="chips"></div></div>
+        <div class="row" id="grpRow"><span class="ttl">分組數</span><div id="grpBtns" class="chips"></div></div>
       </div>
       <div class="card ljoin">
         <div class="jtop">
@@ -204,6 +207,7 @@ td.l{text-align:left}
     <div id="ctrl">
       <button id="cPause" class="hide">暫停</button>
       <button id="cEnd" class="hide">提早結束</button>
+      <button id="cHome">回首頁</button>
       <button id="cSnd">音效</button>
       <button id="cMus">音樂</button>
       <button id="cFull">全螢幕</button>
@@ -224,6 +228,7 @@ td.l{text-align:left}
     <input id="jName" maxlength="6" autocomplete="off" placeholder="例如：小明">
     <div class="lbl">選一個角色</div><div id="jAv" class="avs"></div>
     <button id="jGo" class="big">加入！</button>
+    <button id="jHome" class="homeLink">← 回首頁</button>
     <p id="jMsg"></p>
   </div>
 </section>
@@ -637,6 +642,7 @@ function endMsg(p){const L=H.last,g=L.g;let head,good=true;
 function buildLobby(){
   const c=H.cfg;
   $('#modeBtns').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="mode${c.mode===k?' on':''}" data-m="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('');
+  $('#modeDesc').textContent='玩法：'+MODES[c.mode][1];
   $('#typeBtns').innerHTML=QTYPES.map(([k,v])=>`<button class="chip${c.types.includes(k)?' on':''}" data-t="${k}">${v}</button>`).join('')+(c.banks||[]).map(b=>`<button class="chip${c.types.includes("u"+b.id)?" on":""}" data-t="u${b.id}">${esc(b.n)}（${parseBank(b.t).length} 題）</button><button class="chip x" data-del="${b.id}" title="刪除這個題庫">×</button>`).join("");
   const useTab=c.types.includes('mul')||c.types.includes('div');
   c.mults=c.mults||[1,2,3,4,5,6,7,8,9];
@@ -686,6 +692,8 @@ $('#bStart').onclick=startGame;
 $('#cPause').onclick=()=>{if(H.phase==='play'){H.phase='pause';hostAll({t:'ph',ph:'pause'});$('#cPause').textContent='繼續';bgm(null)}else if(H.phase==='pause'){H.phase='play';hostAll({t:'ph',ph:'play'});$('#cPause').textContent='暫停';bgm('play')}};
 $('#cEnd').onclick=()=>{if(H.phase==='play'||H.phase==='pause'||H.phase==='count'){if(H.phase==='count'){backToLobby();return}endGame()}};
 const sndUI=()=>{$('#cSnd').classList.toggle('off',!SND.on);$('#cMus').classList.toggle('off',!BGM.on)};sndUI();
+$('#cHome').onclick=()=>{location.href=location.pathname};
+$('#jHome').onclick=()=>{location.href=location.pathname};
 $('#cSnd').onclick=()=>{SND.on=!SND.on;LS.set('ks.snd',SND.on);sndUI()};
 $('#cMus').onclick=()=>{BGM.on=!BGM.on;LS.set('ks.mus',BGM.on);sndUI();ac();bgm(BGM.on?(H.phase==='play'?'play':H.phase==='lobby'?'lobby':null):null)};
 $('#cFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
