@@ -460,6 +460,55 @@ body[data-theme=dino] .plot[data-step="1"] .soil{background:radial-gradient(circ
 body[data-theme=dino] .plot[data-step="2"] .soil{background:radial-gradient(circle at 50% 70%,#f2f7c8 0 30%,#a8d07a 31%)}
 body[data-theme=dino] .plot[data-step="3"] .soil{background:#8fc46a;border-color:#5f8f40}
 body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
+
+/* ---------- 魔法守城 ---------- */
+.magic{position:fixed;inset:0;z-index:38;display:grid;grid-template-rows:auto minmax(0,1fr);color:#fff;background:radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/61px 53px,radial-gradient(circle,#ffe9a8 0 1px,transparent 2px) 23px 17px/83px 71px,linear-gradient(#1b1450,#3b2585 55%,#6a3fa6)}
+.magic .btn{color:var(--ink)}
+.mg-head{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#140f3acc;border-bottom:3px solid #b98cff;flex-wrap:wrap}
+.mg-head h2{margin:0;font-size:clamp(1.3rem,3vw,2rem)}.mg-head h2 .tt{background:linear-gradient(#fff,#d4b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.magic select{color:var(--ink)}.magic .hint{color:#e9dcff}
+.mg-chip{background:#ffffff22;border:2px solid #ffffff55;border-radius:999px;padding:3px 12px;font-weight:900;white-space:nowrap}
+.mg-body{display:grid;place-items:center;padding:12px;min-height:0}
+.mg-card{width:min(900px,100%);background:#ffffff14;border:3px solid #b98cff88;border-radius:28px;padding:clamp(14px,2.5vw,26px);text-align:center;backdrop-filter:blur(2px)}
+.mg-card h3{margin:.2em 0 .6em}
+.mg-row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0}
+.mg-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.mg-levels button{border:3px solid #b98cff;background:#2a1f66;color:#fff;border-radius:18px;padding:10px 6px;font-weight:900;font-size:1.05rem;box-shadow:0 4px 0 #120c38}
+.mg-levels button .ic{display:block;font-size:1.8rem}
+.mg-levels button small{display:block;color:#ffd84a}
+.mg-levels button:disabled{opacity:.4}
+.mg-play{position:relative;width:100%;height:100%;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.mg-field{position:relative;overflow:hidden}
+.mg-castle{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:clamp(4rem,14vmin,8rem);line-height:1;filter:drop-shadow(0 6px 0 #0004)}
+.mg-shield{position:absolute;left:50%;bottom:-62%;transform:translateX(-50%);width:min(110%,1400px);aspect-ratio:2.4;border-radius:50% 50% 0 0;border:5px solid #9fe8ffaa;background:radial-gradient(ellipse at 50% 100%,#7fdcff22,#7fdcff11 60%,transparent 70%);box-shadow:0 0 30px #7fdcff88,inset 0 0 40px #7fdcff55;pointer-events:none;transition:opacity .3s}
+.mg-shield.hit{animation:shield-hit .5s}
+@keyframes shield-hit{30%{border-color:#ff6a6a;box-shadow:0 0 50px #ff6a6a}}
+.mg-wizard{position:absolute;left:18%;bottom:4%;text-align:center;font-size:clamp(2.6rem,8vmin,4.5rem);line-height:1;filter:drop-shadow(0 4px 0 #0005)}
+.mg-wizard .hat{position:absolute;left:50%;top:-.55em;transform:translateX(-50%) rotate(-8deg);font-size:.7em}
+.mg-wizard .wand{position:absolute;right:-.45em;top:.1em;font-size:.55em;transform-origin:bottom left}
+.mg-wizard.cast .wand{animation:wand .35s}
+@keyframes wand{40%{transform:rotate(-50deg) scale(1.3)}}
+.mt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;will-change:top}
+.mt .rock{font-size:clamp(2rem,6vmin,3.4rem);line-height:1;filter:drop-shadow(0 0 12px #ff8a3d)}
+.mt .w{background:#fff;color:var(--ink);border:4px solid #ffb02e;border-radius:16px;padding:2px 12px 4px;font-weight:900;font-size:clamp(1.3rem,.6rem + 2.8vmin,2.3rem);white-space:nowrap;box-shadow:0 4px 0 #b36b00}
+.mt .w .g .zy{color:#7a5a8a}
+.mt.boss .rock{font-size:clamp(3rem,9vmin,5rem);filter:drop-shadow(0 0 20px #ffd84a)}
+.mt.boss .w{border-color:#ffd84a;background:linear-gradient(#fff9d6,#ffe27a)}
+.mt.target .w{outline:4px solid #7fdcff;outline-offset:2px}
+.mt.frozen .rock{filter:drop-shadow(0 0 12px #9fe8ff) hue-rotate(170deg)}
+.mt.frozen .w{border-color:#9fe8ff;box-shadow:0 4px 0 #3c8fb3}
+.mg-bolt{position:fixed;z-index:60;font-size:2rem;pointer-events:none}
+.mg-bar{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 14px 14px;background:#140f3add;border-top:3px solid #b98cff;flex-wrap:wrap}
+.mg-bar input{width:min(520px,70vw);font:900 clamp(1.3rem,3vmin,2rem)/1.2 inherit;padding:8px 16px;border-radius:999px;border:4px solid #b98cff;text-align:center;color:var(--ink)}
+.mg-bar input.bad{animation:shake .35s;border-color:#ff6a6a}
+.mg-combo{min-width:8em;font-weight:900}
+.mg-combo i{display:block;height:10px;border-radius:9px;background:#ffffff33;overflow:hidden}
+.mg-combo i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fdcff,#d4b8ff);transition:width .2s}
+.mg-mic{background:#ffe1f0!important}
+.mg-mic[aria-pressed=true]{background:#ff8fbd!important;color:#fff!important;opacity:1}
+.mg-heard{min-height:1.3em;font-weight:800;color:#ffe9a8;font-size:.95rem}
+.mg-banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(1.8rem,6vmin,3.6rem);font-weight:900;text-shadow:0 4px 0 #0006;pointer-events:none;white-space:nowrap}
+.btn.magic-btn{background:linear-gradient(#6a3fa6,#3b2585);color:#fff;border-color:#b98cff;box-shadow:0 3px 0 #241657}
 </style>
 </head>
 <body data-phase="morning">
@@ -478,7 +527,7 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
       <select class="bank" id="bank-start"></select>
       <button class="big-btn" id="go" type="button">開始玩！🚜</button>
     </div>
-    <p><button class="btn ar-btn" id="start-arena" type="button">⚔️ 英文打字擂台</button> <button class="btn mul-btn" id="start-mul" type="button">✖️ 九九乘法 PK</button> <button class="btn" id="new-player" type="button">🆕 新同學，從頭開始</button></p>
+    <p><button class="btn ar-btn" id="start-arena" type="button">⚔️ 英文打字擂台</button> <button class="btn mul-btn" id="start-mul" type="button">✖️ 九九乘法 PK</button> <button class="btn magic-btn" id="start-magic" type="button">🔮 魔法守城</button> <button class="btn" id="new-player" type="button">🆕 新同學，從頭開始</button></p>
   </div>
 </section>
 
@@ -494,6 +543,7 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
       <select class="bank" id="bank" aria-label="題庫"></select>
       <button class="btn ar-btn" id="open-arena" type="button">⚔️<span class="lbl"> 英文擂台</span></button>
       <button class="btn" id="open-jelly" type="button">🧩<span class="lbl"> 果凍方塊</span></button>
+      <button class="btn magic-btn" id="open-magic" type="button">🔮<span class="lbl"> 魔法守城</span></button>
       <button class="btn mul-btn" id="open-mul" type="button">✖️<span class="lbl"> 九九 PK</span></button>
       <button class="btn shop" id="open-shop" type="button">🛍️<span class="lbl"> 商店</span></button>
       <button class="btn" id="open-book" type="button">📖<span class="lbl"> 圖鑑</span></button>
@@ -625,6 +675,36 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
 </section>
 
 
+<section class="magic" id="magic" hidden aria-labelledby="mg-title">
+  <div class="mg-head"><h2 id="mg-title"><span class="em">🔮</span> <span class="tt">魔法守城</span></h2><span class="mg-chip" id="mg-hp">💙💙💙</span><span class="mg-chip">第 <b id="mg-lv">1</b> 關</span><span class="mg-chip">☄️ <b id="mg-left">0</b></span><span class="mg-chip">🪙 <b id="mg-coins">0</b></span><span class="spacer"></span><button class="btn" id="mg-map-btn" type="button">🗺️ 關卡</button><button class="btn" id="mg-close" type="button">🏡 回農場</button></div>
+  <div class="mg-body" id="mg-body">
+    <div class="mg-card" id="mg-select">
+      <h3>☄️ 魔法隕石要撞城堡了！打出隕石上的字，用魔法打碎它！</h3>
+      <div class="mg-row"><label for="mg-bank"><b>題庫</b></label><select class="bank" id="mg-bank"></select><button class="btn mg-mic" id="mg-mic" type="button" aria-pressed="false">🎤 語音魔法：關</button></div>
+      <p class="hint" id="mg-mic-hint">打字或唸出來都可以！連續打對 5 個會放出「❄️ 冰凍魔法」。最後會有金色大隕石喔！</p>
+      <div class="mg-levels" id="mg-levels"></div>
+    </div>
+    <div class="mg-play" id="mg-play" hidden>
+      <div class="mg-field" id="mg-field">
+        <div class="mg-shield" id="mg-shield"></div>
+        <div class="mg-castle" aria-hidden="true">🏰</div>
+        <div class="mg-wizard" id="mg-wizard" aria-hidden="true"><span class="hat">🎩</span><span id="mg-face">🐱</span><span class="wand">🪄</span></div>
+      </div>
+      <div class="mg-bar">
+        <div class="mg-combo">連擊 <b id="mg-combo">0</b><i><b id="mg-combo-fill"></b></i></div>
+        <input id="mg-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="打出隕石上的字，按 Enter 施法" aria-label="打出隕石上的字">
+        <button class="btn" id="mg-fire" type="button">✨ 施法</button>
+        <div class="mg-heard" id="mg-heard"></div>
+      </div>
+    </div>
+    <div class="mg-card" id="mg-result" hidden>
+      <div class="sum-stars" id="mg-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <h3 id="mg-result-title"></h3>
+      <div class="ar-tiles" id="mg-tiles"></div>
+      <button class="big-btn" id="mg-next" type="button">下一關 ➜</button> <button class="btn" id="mg-retry" type="button">再玩一次</button> <button class="btn" id="mg-back" type="button">🗺️ 關卡</button>
+    </div>
+  </div>
+</section>
 <section class="jelly" id="jelly" hidden aria-labelledby="j-title">
   <div class="j-head"><h2 id="j-title">🧩 果凍方塊回家</h2><span class="spacer"></span><button class="btn" id="j-map-btn" type="button">🗺️ 關卡</button><button class="btn" id="j-close" type="button">🏡 回農場</button></div>
   <div class="j-body">
@@ -2141,7 +2221,7 @@ function openBook(tab = bookTab) {
 $('tab-friends').addEventListener('click', () => openBook('friends'));
 $('tab-stickers').addEventListener('click', () => openBook('stickers'));
 function openRecords() {
-  const labels = [['farm','中文打字'],['friend','交朋友'],['en','英文'],['mul','九九乘法 PK'],['arena','英文擂台']];
+  const labels = [['farm','中文打字'],['friend','交朋友'],['en','英文'],['mul','九九乘法 PK'],['arena','英文擂台'],['magic','魔法守城']];
   const speed = r => r.ms ? Math.round(r.timed * 60000 / r.ms) : '—';
   const total = {done:0, first:0, chars:0, ms:0, timed:0};
   $('record-rows').replaceChildren(...labels.map(([key, label]) => {
@@ -3171,6 +3251,256 @@ $('j-reset').addEventListener('click', () => { sfx.back(); jellyStart(J.lv); });
 $('j-retry').addEventListener('click', () => jellyStart(J.lv));
 $('j-next').addEventListener('click', () => jellyStart(Math.min(jellyLevels.length - 1, J.lv + 1)));
 (function jellyLockLook() { const f = () => { ['open-jelly', 'open-jelly2'].forEach(id => { $(id).style.opacity = jellyOpen() ? '' : '.6'; $(id).title = jellyOpen() ? '果凍方塊回家' : '🔒 全破英文擂台 10 關解鎖'; }); }; f(); setInterval(f, 3000); })();
+/* ================= 魔法守城 ================= */
+const magicLevels = [
+  ['🌱','見習法師'],['🍄','森林小徑'],['🌙','月光草原'],['🌊','海風城牆'],
+  ['⚡','雷電山谷'],['🔥','火山入口'],['🐉','飛龍來襲'],['👑','大法師之戰'],
+];
+const MG = {bank:null, lv:0, running:false, hp:3, meteors:[], toSpawn:0, total:0, nextSpawn:0, raf:0, last:0, combo:0, best:0,
+  hits:0, wrong:0, chars:0, startAt:0, frozenUntil:0, rec:null, mic:false, wrongSince:false, uid:0};
+S.magic ||= {unlocked:1, stars:{}};
+const mgEn = () => Boolean(banks[MG.bank]?.en);
+function mgPool() {
+  const en = mgEn();
+  const words = [...new Set(banks[MG.bank].words)].filter(w => w && (en ? w.length <= 11 : [...w].length <= 4));
+  return words.length >= 6 ? words : [...new Set(banks[MG.bank].words)];
+}
+function openMagic() {
+  if ($('summary-dlg').open) return;
+  if (!$('arena').hidden) closeArena();
+  MG.bank ||= S.bank;
+  $('magic').hidden = false;
+  $('mg-close').textContent = '🏡 回' + (window.T ? T.place : '農場');
+  fillBankSelect($('mg-bank')); $('mg-bank').value = MG.bank;
+  mgMap();
+}
+function closeMagic() { mgStop(); $('magic').hidden = true; if (!$('app').hidden) { setCoinsShown(S.coins); answer.focus(); } }
+function mgShow(part) { ['select', 'play', 'result'].forEach(p => { $('mg-' + p).hidden = p !== part; }); }
+function mgMap() {
+  mgStop();
+  $('mg-coins').textContent = S.coins;
+  $('mg-levels').replaceChildren(...magicLevels.map(([ic, name], i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    const open = i < S.magic.unlocked, st = S.magic.stars[i] || 0;
+    b.disabled = !open;
+    b.innerHTML = '<span class="ic"></span><span class="n"></span><small></small>';
+    b.querySelector('.ic').textContent = open ? ic : '🔒';
+    b.querySelector('.n').textContent = '第 ' + (i + 1) + ' 關 ' + name;
+    b.querySelector('small').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+    b.addEventListener('click', () => { sfx.tick(); mgStart(i); });
+    return b;
+  }));
+  mgShow('select');
+}
+function mgParams(lv) {
+  const zh = !mgEn();
+  return {count: 8 + lv * 2, fall: Math.max(6000, 15500 - lv * 1250) * (zh ? 1.2 : 1), maxOn: Math.min(5, 2 + Math.floor(lv / 2)), gap: Math.max(1100, 3300 - lv * 280) * (zh ? 1.15 : 1)};
+}
+function mgStart(lv) {
+  mgStop();
+  MG.lv = lv; MG.hp = 3; MG.combo = 0; MG.best = 0; MG.hits = 0; MG.wrong = 0; MG.chars = 0; MG.frozenUntil = 0; MG.wrongSince = false;
+  MG.meteors.forEach(m => m.el.remove()); MG.meteors = [];
+  MG.p = mgParams(lv); MG.total = MG.p.count; MG.toSpawn = MG.total; MG.pool = shuffle(mgPool()); MG.poolI = 0;
+  $('mg-lv').textContent = lv + 1;
+  paintHero($('mg-face'), S.hero);
+  mgShow('play'); mgHud();
+  $('mg-input').value = ''; $('mg-input').placeholder = mgEn() ? 'Type the word, then press Enter' : '打出隕石上的字，按 Enter 施法';
+  MG.running = true; MG.startAt = performance.now(); MG.last = MG.startAt; MG.nextSpawn = MG.startAt + 900;
+  mgBanner('第 ' + (lv + 1) + ' 關 ' + magicLevels[lv][1] + '！');
+  MG.raf = requestAnimationFrame(mgTick);
+  setTimeout(() => $('mg-input').focus(), 50);
+  if (MG.mic) mgMicStart();
+}
+function mgStop() { MG.running = false; cancelAnimationFrame(MG.raf); mgMicStop(); }
+function mgHud() {
+  $('mg-hp').textContent = '💙'.repeat(MG.hp) + '🖤'.repeat(3 - MG.hp);
+  $('mg-left').textContent = MG.toSpawn + MG.meteors.length;
+  $('mg-combo').textContent = MG.combo;
+  $('mg-combo-fill').style.width = (MG.combo % 5) * 20 + '%';
+  $('mg-coins').textContent = S.coins;
+}
+function mgNextWord() {
+  const used = new Set(MG.meteors.map(m => m.word));
+  for (let k = 0; k < MG.pool.length; k++) {
+    const w = MG.pool[MG.poolI++ % MG.pool.length];
+    if (!used.has(w)) return w;
+  }
+  return MG.pool[0];
+}
+function mgWordEl(word) {
+  const box = document.createElement('span'); box.className = 'w';
+  if (mgEn()) { box.textContent = word; return box; }
+  [...word].forEach((ch, i) => {
+    const g = document.createElement('span'); g.className = 'g';
+    const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; g.append(c);
+    if (showZy) { const z = zyOf(word, ch, i); if (z) g.append(zhuyinEl(z)); }
+    box.append(g);
+  });
+  return box;
+}
+function mgSpawn(now) {
+  const boss = MG.toSpawn === 1;
+  const word = mgNextWord();
+  const el = document.createElement('div'); el.className = 'mt' + (boss ? ' boss' : '');
+  const rock = document.createElement('span'); rock.className = 'rock'; rock.textContent = boss ? '🌟' : pick(['☄️', '☄️', '🔥', '🪨']);
+  el.append(rock, mgWordEl(word));
+  const taken = MG.meteors.map(m => m.x);
+  let x = 0;
+  for (let k = 0; k < 12; k++) { x = 12 + Math.random() * 76; if (taken.every(t => Math.abs(t - x) > 16)) break; }
+  const m = {id: ++MG.uid, word, el, x, p: 0, fall: MG.p.fall * (boss ? 1.35 : 1) * (.9 + Math.random() * .2), boss, born: now};
+  el.style.left = x + '%';
+  $('mg-field').append(el);
+  MG.meteors.push(m); MG.toSpawn--;
+  mgHud();
+}
+function mgTick(now) {
+  if (!MG.running) return;
+  const dt = Math.min(100, now - MG.last); MG.last = now;
+  const frozen = now < MG.frozenUntil;
+  const field = $('mg-field'), H = field.clientHeight;
+  if (MG.toSpawn > 0 && now >= MG.nextSpawn && MG.meteors.length < MG.p.maxOn && (MG.toSpawn > 1 || MG.meteors.length === 0)) {
+    mgSpawn(now); MG.nextSpawn = now + MG.p.gap * (.8 + Math.random() * .4);
+  }
+  if (MG.meteors.length === 0 && MG.toSpawn > 0 && now < MG.nextSpawn - 600) MG.nextSpawn = now + 600;
+  const lowest = MG.meteors.reduce((a, m) => (!a || m.p > a.p ? m : a), null);
+  MG.meteors.slice().forEach(m => {
+    if (!frozen) m.p += dt / m.fall;
+    m.el.classList.toggle('frozen', frozen);
+    m.el.classList.toggle('target', m === lowest);
+    m.el.style.top = (8 + m.p * (H * .78 - 8)) + 'px';
+    if (m.p >= 1) mgCrash(m);
+  });
+  if (MG.running) MG.raf = requestAnimationFrame(mgTick);
+}
+function mgRemove(m) { MG.meteors = MG.meteors.filter(x => x !== m); }
+function mgCrash(m) {
+  mgRemove(m);
+  const r = m.el.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, ['💥', '🔥', '💨'], 10, 80, 1.3);
+  m.el.remove();
+  MG.hp--; MG.combo = 0;
+  restartAnim($('mg-shield'), 'hit'); restartAnim($('mg-field'), 'shake');
+  sfx.error();
+  S.review[m.word] = (S.review[m.word] || 0) + 1;
+  mgHud();
+  if (MG.hp <= 0) return mgEnd(false);
+  mgBanner(MG.hp === 1 ? '⚠️ 護盾快撐不住了！' : '💥 被撞到了！');
+  mgCheckEnd();
+}
+function mgNorm(t) { return mgEn() ? t.toLowerCase().replace(/[^a-z]/g, '') : t.replace(/[\s，。、！？,.!?]/g, ''); }
+function mgTry(text, fromVoice = false) {
+  if (!MG.running) return false;
+  const t = mgNorm(text);
+  if (!t) return false;
+  const hits = MG.meteors.filter(m => fromVoice ? t.includes(mgNorm(m.word)) : mgNorm(m.word) === t).sort((a, b) => b.p - a.p);
+  if (!hits.length) return false;
+  (fromVoice ? hits : hits.slice(0, 1)).forEach(m => mgZap(m));
+  return true;
+}
+function mgZap(m) {
+  mgRemove(m);
+  const now = performance.now();
+  const w = $('mg-wizard'); restartAnim(w, 'cast');
+  const a = w.getBoundingClientRect(), b = m.el.getBoundingClientRect();
+  const bolt = document.createElement('div'); bolt.className = 'mg-bolt'; bolt.textContent = '✨';
+  bolt.style.left = a.right + 'px'; bolt.style.top = a.top + 'px';
+  document.body.append(bolt);
+  const dx = b.left + b.width / 2 - a.right, dy = b.top + b.height / 2 - a.top;
+  bolt.animate([{transform: 'translate(0,0) scale(.6)'}, {transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.6) rotate(360deg)'}], {duration: 260, easing: 'ease-in'}).onfinish = () => {
+    bolt.remove();
+    burst(b.left + b.width / 2, b.top + b.height / 2, m.boss ? ['🌟', '✨', '💛', '🎉'] : ['✨', '⭐', '💜', '🫧'], m.boss ? 18 : 12, m.boss ? 120 : 80, 1.2);
+    m.el.remove();
+  };
+  m.el.style.transition = 'transform .25s'; m.el.style.transform = 'translate(-50%,-50%) scale(1.15)';
+  const first = !MG.wrongSince;
+  MG.wrongSince = false;
+  MG.hits++; MG.combo++; MG.best = Math.max(MG.best, MG.combo); MG.chars += [...m.word].length;
+  record('magic', first, m.word, now - m.born);
+  sfx.pop(); later(() => sfx.good(), 120);
+  if (!mgEn() && !MG.mic) speak(m.word);
+  const gain = m.boss ? 5 : 1;
+  S.coins += gain; mgHud();
+  if (MG.combo > 0 && MG.combo % 5 === 0) { MG.frozenUntil = now + 3500; mgBanner('❄️ 冰凍魔法！隕石停住了！'); sfx.sparkle(); }
+  else if (m.boss) mgBanner('🌟 打碎金色大隕石！');
+  mgCheckEnd();
+}
+function mgCheckEnd() { if (MG.running && MG.toSpawn === 0 && MG.meteors.length === 0) later(() => { if (MG.running) mgEnd(true); }, 500); }
+function mgBanner(text) {
+  const d = document.createElement('div'); d.className = 'mg-banner'; d.textContent = text;
+  $('mg-field').append(d);
+  d.animate([{opacity: 0, transform: 'translate(-50%,-30%) scale(.6)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .2}, {opacity: 1, offset: .75}, {opacity: 0, transform: 'translate(-50%,-80%)'}], {duration: 1600}).onfinish = () => d.remove();
+}
+function mgEnd(win) {
+  mgStop();
+  MG.meteors.forEach(m => m.el.remove()); MG.meteors = [];
+  const stars = win ? MG.hp : 0;
+  if (win) {
+    S.magic.stars[MG.lv] = Math.max(S.magic.stars[MG.lv] || 0, stars);
+    S.magic.unlocked = Math.max(S.magic.unlocked, Math.min(magicLevels.length, MG.lv + 2));
+  }
+  const reward = win ? 8 + MG.lv * 2 : 2;
+  S.coins += reward;
+  save();
+  const min = (performance.now() - MG.startAt) / 60000;
+  const acc = MG.hits + MG.wrong ? Math.round(MG.hits / (MG.hits + MG.wrong) * 100) : 0;
+  $('mg-result-title').textContent = win ? '🏰 城堡守住了！🪙 +' + reward : '😵 護盾破了…再試一次就會更厲害！🪙 +' + reward;
+  [...$('mg-stars').children].forEach((s, i) => s.classList.toggle('on', i < stars));
+  const tiles = [['打碎隕石', MG.hits + ' 顆'], ['最高連擊', MG.best + ' 🔥'], ['正確率', acc + '%'], ['速度', Math.round(MG.chars / Math.max(min, .1)) + (mgEn() ? ' 字母／分' : ' 字／分')]];
+  $('mg-tiles').replaceChildren(...tiles.map(([l, v]) => { const d = document.createElement('div'); const s = document.createElement('strong'); s.textContent = v; d.append(l, s); return d; }));
+  $('mg-next').hidden = !win || MG.lv >= magicLevels.length - 1;
+  mgShow('result');
+  if (win) { confetti(80); sfx.fanfare(); } else sfx.error();
+}
+/* 輸入 */
+let mgComposing = false;
+const mgInput = $('mg-input');
+mgInput.addEventListener('compositionstart', () => { mgComposing = true; });
+mgInput.addEventListener('compositionend', () => { mgComposing = false; mgAuto(); });
+mgInput.addEventListener('input', e => { if (!e.isComposing && !mgComposing) mgAuto(); });
+function mgAuto() { if (mgTry(mgInput.value)) mgInput.value = ''; }
+function mgSubmit() {
+  if (mgComposing || !MG.running) return;
+  if (!mgInput.value.trim()) return;
+  if (mgTry(mgInput.value)) { mgInput.value = ''; return; }
+  MG.wrong++; MG.combo = 0; MG.wrongSince = true; mgHud();
+  restartAnim(mgInput, 'bad'); sfx.error();
+}
+mgInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); mgSubmit(); } });
+$('mg-fire').addEventListener('click', () => { mgSubmit(); mgInput.focus(); });
+/* 語音魔法 */
+const MgRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function mgMicStart() {
+  if (!MgRec || MG.rec) return;
+  const r = new MgRec();
+  r.lang = mgEn() ? 'en-US' : 'zh-TW'; r.continuous = true; r.interimResults = true;
+  r.onresult = ev => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const t = ev.results[i][0].transcript;
+      $('mg-heard').textContent = '🎤 ' + t;
+      if (mgTry(t, true)) { $('mg-heard').textContent = '🎤 ' + t + ' ✨'; try { r.abort(); } catch {} }
+    }
+  };
+  r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { MG.mic = false; mgMicLabel(); toast('🎤 沒有麥克風權限，改用打字就可以囉！'); } };
+  r.onend = () => { MG.rec = null; if (MG.mic && MG.running) setTimeout(mgMicStart, 150); };
+  MG.rec = r;
+  try { r.start(); } catch { MG.rec = null; }
+}
+function mgMicStop() { if (MG.rec) { const r = MG.rec; MG.rec = null; r.onend = null; try { r.abort(); } catch {} } $('mg-heard').textContent = ''; }
+function mgMicLabel() { $('mg-mic').setAttribute('aria-pressed', String(MG.mic)); $('mg-mic').textContent = '🎤 語音魔法：' + (MG.mic ? '開' : '關'); }
+$('mg-mic').addEventListener('click', () => {
+  if (!MgRec) { toast('這個瀏覽器不支援語音辨識，請用 Chrome 或 Edge'); return; }
+  MG.mic = !MG.mic; mgMicLabel(); sfx.tick();
+  if (MG.mic) toast('🎤 開始後，大聲唸出隕石上的字就能施法！');
+});
+$('mg-bank').addEventListener('change', () => { MG.bank = $('mg-bank').value; sfx.tick(); });
+$('open-magic').addEventListener('click', openMagic);
+$('start-magic').addEventListener('click', () => { $('go').click(); openMagic(); });
+$('mg-close').addEventListener('click', closeMagic);
+$('mg-map-btn').addEventListener('click', () => { sfx.tick(); mgMap(); });
+$('mg-back').addEventListener('click', () => { sfx.tick(); mgMap(); });
+$('mg-retry').addEventListener('click', () => mgStart(MG.lv));
+$('mg-next').addEventListener('click', () => mgStart(Math.min(magicLevels.length - 1, MG.lv + 1)));
+document.addEventListener('visibilitychange', () => { if (document.hidden && MG.running) { MG.last = performance.now(); } });
 </script>
 </body>
 </html>
