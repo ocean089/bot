@@ -30,8 +30,8 @@ input,textarea{font:inherit;user-select:text;-webkit-user-select:text}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#7cc8ff}
 #cv{position:absolute;left:0;top:0;width:1280px;height:720px}
 .card{position:absolute;background:rgba(255,255,255,.95);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 rgba(29,26,46,.85);padding:12px 16px}
-.lset{left:22px;top:18px;width:616px;height:512px;overflow:auto}
-.ljoin{left:654px;top:18px;width:604px;height:512px;display:flex;flex-direction:column;gap:8px}
+.lset{left:22px;top:18px;width:616px;height:520px;overflow:auto}
+.ljoin{left:654px;top:18px;width:604px;height:520px;display:flex;flex-direction:column;gap:8px}
 .ttl{font-weight:900;font-size:18px;margin:4px 0 6px}
 .ttl small{font-weight:500;font-size:13px;color:#555}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -273,7 +273,11 @@ const AVS=[['#ffd9b8','#2b1d14',0,0],['#f6c7a0','#1d1d2b',2,2],['#ffd9b8','#5a37
   ['#f6c7a0','#5a3720',0,3],['#ffe0c4','#2b1d14',3,1],['#e8b089','#5a3720',1,0],['#ffd9b8','#7a4fd0',4,0],
   ['#ffd9b8','#2b1d14',6,0],['#c98e65','#1d1d2b',6,4],['#f6c7a0','#c9772b',7,5],['#ffe0c4','#5a3720',7,2],
   ['#e8b089','#2b1d14',0,4],['#ffd9b8','#1d1d2b',3,5],['#c98e65','#2b1d14',5,4],['#ffe0c4','#e6b84a',1,3],
-  ['#f6c7a0','#7a4fd0',2,5],['#ffd9b8','#d6336c',7,0],['#c98e65','#5a3720',4,1],['#ffe0c4','#1d1d2b',6,3]];
+  ['#f6c7a0','#7a4fd0',2,5],['#ffd9b8','#d6336c',7,0],['#c98e65','#5a3720',4,1],['#ffe0c4','#1d1d2b',6,3],
+  ['#ffd9b8','#e6b84a',3,6],['#f6c7a0','#2b1d14',0,7],['#ffe0c4','#5a3720',1,8],['#e8b089','#1d1d2b',0,9],
+  ['#ffd9b8','#c9772b',2,10],['#c98e65','#2b1d14',0,11],['#ffe0c4','#2b1d14',1,12],['#ffd9b8','#e6b84a',7,13],
+  ['#f6c7a0','#1d1d2b',3,14],['#ffe0c4','#5a3720',0,15],['#e8b089','#2b1d14',1,16],['#ffd9b8','#d6336c',2,17],
+  ['#c98e65','#1d1d2b',6,6],['#ffe0c4','#7a4fd0',4,7],['#f6c7a0','#2b1d14',5,8],['#ffd9b8','#5a3720',1,10]];
 const O='#2a1d16';
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function drawKid(c,x,y,s,av,shirt,pose,ph,dir=1,alpha=1,dizzy=false){
@@ -335,6 +339,27 @@ function drawKid(c,x,y,s,av,shirt,pose,ph,dir=1,alpha=1,dizzy=false){
   if(acc===4){c.fillStyle='#e8413a';c.strokeStyle=O;c.lineWidth=1.8;rr(c,-19,-85,38,7,3);c.fill();c.stroke();c.beginPath();c.moveTo(-18,-82);c.lineTo(-27,-76);c.lineTo(-24,-86);c.closePath();c.fill();c.stroke()}
   if(acc===5){c.strokeStyle=O;c.lineWidth=1.2;c.fillStyle='#ff8cc6';for(let i=0;i<5;i++){const a=i*1.2566;c.beginPath();c.arc(13+Math.cos(a)*4.5,-87+Math.sin(a)*4.5,3.6,0,7);c.fill();c.stroke()}c.fillStyle='#ffd43b';c.beginPath();c.arc(13,-87,2.8,0,7);c.fill()}
   if(acc===3){c.fillStyle='#e8413a';c.strokeStyle=O;c.lineWidth=2;c.beginPath();c.arc(0,-76,19,Math.PI,0);c.closePath();c.fill();c.stroke();rr(c,4,-79,22,5,2);c.fill();c.stroke()}
+  // 腮紅（每個人都有，比較可愛）
+  c.fillStyle='rgba(255,120,140,.45)';c.beginPath();c.ellipse(-10,-64,4,2.6,0,0,7);c.ellipse(14,-64,4,2.6,0,0,7);c.fill();
+  if(acc>=6){c.strokeStyle=O;c.lineWidth=2;
+    if(acc===6){[[-14,-1],[14,1]].forEach(([ex,d])=>{c.fillStyle=hair;c.beginPath();c.moveTo(ex-8,-85);c.lineTo(ex+d*3,-102);c.lineTo(ex+8,-85);c.closePath();c.fill();c.stroke();c.fillStyle='#ffb3c6';c.beginPath();c.moveTo(ex-4,-87);c.lineTo(ex+d*2,-97);c.lineTo(ex+4,-87);c.closePath();c.fill()})}
+    if(acc===7){[[-8,-.18],[8,.18]].forEach(([ex,r])=>{c.fillStyle='#fff';c.beginPath();c.ellipse(ex,-104,6.5,17,r,0,7);c.fill();c.stroke();c.fillStyle='#ffb3c6';c.beginPath();c.ellipse(ex,-104,3,11,r,0,7);c.fill()})}
+    if(acc===8){[-14,14].forEach(ex=>{c.fillStyle='#8a5a3a';c.beginPath();c.arc(ex,-88,7.5,0,7);c.fill();c.stroke();c.fillStyle='#e8b98a';c.beginPath();c.arc(ex,-88,3.8,0,7);c.fill()})}
+    if(acc===9){c.fillStyle='#69db7c';c.beginPath();c.arc(0,-74,21,Math.PI*1.02,Math.PI*1.98);c.lineTo(21,-70);c.lineTo(-21,-70);c.closePath();c.fill();c.stroke();
+      c.fillStyle='#fcc419';[[-12,-90],[0,-96],[12,-90]].forEach(([sx,sy])=>{c.beginPath();c.moveTo(sx-5,sy+4);c.lineTo(sx,sy-6);c.lineTo(sx+5,sy+4);c.closePath();c.fill();c.stroke()});
+      c.fillStyle='#fff';[-7,9].forEach(ex=>{c.beginPath();c.moveTo(ex-2,-74);c.lineTo(ex,-70);c.lineTo(ex+2,-74);c.fill()})}
+    if(acc===10){c.fillStyle='#ffd43b';c.beginPath();c.moveTo(-13,-86);c.lineTo(-13,-100);c.lineTo(-6,-92);c.lineTo(0,-103);c.lineTo(6,-92);c.lineTo(13,-100);c.lineTo(13,-86);c.closePath();c.fill();c.stroke();c.fillStyle='#ff4d6d';c.beginPath();c.arc(0,-90,2.6,0,7);c.fill()}
+    if(acc===11){[[-8,-12],[8,12]].forEach(([bx,tx])=>{c.beginPath();c.moveTo(bx,-89);c.quadraticCurveTo(tx*.6,-100,tx,-106);c.stroke();c.fillStyle='#b2f2bb';c.beginPath();c.arc(tx,-107,4.5,0,7);c.fill();c.stroke()})}
+    if(acc===12){c.fillStyle='#4dabf7';c.beginPath();c.arc(0,-78,18.5,Math.PI,0);c.closePath();c.fill();c.stroke();c.fillStyle='#ffd43b';c.beginPath();c.arc(0,-96.5,2.5,0,7);c.fill();c.stroke();c.fillStyle='#ff6b6b';
+      c.beginPath();c.ellipse(-9,-99,9,3,0,0,7);c.fill();c.stroke();c.fillStyle='#51cf66';c.beginPath();c.ellipse(9,-99,9,3,0,0,7);c.fill();c.stroke()}
+    if(acc===13){c.strokeStyle='#ffd43b';c.lineWidth=3.5;c.beginPath();c.ellipse(0,-101,13,4,0,0,7);c.stroke();c.strokeStyle=O;c.lineWidth=1;c.stroke()}
+    if(acc===14){c.fillStyle='#7048e8';c.beginPath();c.moveTo(-22,-83);c.lineTo(22,-83);c.lineTo(4,-122);c.closePath();c.fill();c.stroke();c.fillStyle='#ffe066';[[0,-100],[-8,-90],[7,-108]].forEach(([sx,sy])=>{c.beginPath();for(let k=0;k<10;k++){const r=k%2?1.6:3.6,a=k*Math.PI/5-Math.PI/2;c.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}c.closePath();c.fill()})}
+    if(acc===15){c.fillStyle='#8ce99a';c.beginPath();c.arc(0,-76,20.5,Math.PI*1.02,Math.PI*1.98);c.lineTo(20,-72);c.lineTo(-20,-72);c.closePath();c.fill();c.stroke();
+      [-10,10].forEach(ex=>{c.fillStyle='#8ce99a';c.beginPath();c.arc(ex,-94,6.5,0,7);c.fill();c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(ex,-94,4,0,7);c.fill();c.fillStyle=O;c.beginPath();c.arc(ex+1,-94,2,0,7);c.fill()})}
+    if(acc===16){c.fillStyle='#fff';c.beginPath();c.arc(-9,-94,8,0,7);c.arc(0,-99,9,0,7);c.arc(9,-94,8,0,7);c.fill();c.stroke();c.fillStyle='#fff';rr(c,-13,-91,26,8,2);c.fill();c.stroke()}
+    if(acc===17){c.fillStyle='#ffa8a8';c.beginPath();c.moveTo(2,-90);c.lineTo(-8,-97);c.lineTo(-8,-84);c.closePath();c.moveTo(2,-90);c.lineTo(12,-97);c.lineTo(12,-84);c.closePath();c.fill();c.stroke();
+      c.fillStyle='#fff';c.strokeStyle=O;c.lineWidth=1.5;c.beginPath();c.arc(-22,-82,3,0,7);c.arc(-20,-90,2.4,0,7);c.fill()}
+  }
   if(dizzy){c.fillStyle='#ffd43b';for(let i=0;i<3;i++){const a=ph*2+i*2.1;star(c,Math.cos(a)*16,-100+Math.sin(a)*4,4)}}
   c.restore();
 }
@@ -439,10 +464,10 @@ requestAnimationFrame(homeDraw);
 const H={code:null,players:{},CID:{},phase:'lobby',g:null,cfg:Object.assign({mode:"tug",pk:"class",types:["mul"],clk:"hour",banks:[],tables:[2,3,4,5,6,7,8,9],dur:90,groups:4,bank:'apple=蘋果\nbanana=香蕉\ncat=貓\ndog=狗\nbook=書\npencil=鉛筆\nschool=學校\nteacher=老師\nwater=水\nhappy=快樂'},LS.get('ks.cfg',{})),
   peer:null,bc:null,joinN:0,qid:0,wrongs:{},last:null};
 H.cfg.types=H.cfg.types.filter(t=>QTYPES.some(q=>q[0]===t)||t[0]==="u");if(!H.cfg.types.length)H.cfg.types=["mul"];H.cfg.banks=H.cfg.banks||[];
-const MODES={tug:['拔河對決','藍隊 vs 紅隊，答對就用力拉！'],boss:['打倒魔王','全班一起答題攻擊，魔王蓄力時要擋下來'],race:["接力賽跑","分組賽跑，全組答對越多跑越快"],skate:["直排輪接力","在溜冰場一人溜一圈（200 公尺）就交棒，全隊接力溜完 2000 公尺；輪到的人答對加倍"],ride:["陸上行舟","全組一起騎上動物造型的陸上行舟，答對越多跑越快"],hoop:["投籃大賽","答對就投籃，連對 5 題變三分球"],rope:["全班跳大繩","每一圈全班要答對夠多題才跳得過"],pickle:["匹克球","球打到我們這邊時，全隊要答對夠多題才接得回去，先得 7 分獲勝"]};
-const isLane=m=>m==="race"||m==="skate"||m==="ride";
+const MODES={tug:['拔河對決','藍隊 vs 紅隊，答對就用力拉！'],boss:['打倒魔王','全班一起答題攻擊，魔王蓄力時要擋下來'],race:["接力賽跑","分組賽跑，全組答對越多跑越快"],skate:["直排輪接力","在溜冰場一人溜一圈（200 公尺）就交棒，全隊接力溜完 2000 公尺；輪到的人答對加倍"],ride:["陸上行舟","全組一起騎上動物造型的陸上行舟，答對越多跑越快"],hoop:["投籃大賽","答對就投籃，連對 5 題變三分球"],rope:["全班跳大繩","每一圈全班要答對夠多題才跳得過"],swim:["游泳比賽","分組游泳接力，全組答對越多游越快，先游到終點的獲勝"],hockey:["直排輪曲棍球","藍隊 vs 紅隊，答對就把球往對方球門推，推進球門得 1 分"],pickle:["匹克球","球打到我們這邊時，全隊要答對夠多題才接得回去，先得 7 分獲勝"]};
+const isLane=m=>m==="race"||m==="skate"||m==="ride"||m==="swim";
 const solo=m=>m==="boss"||m==="rope"||(m==="pickle"&&H.cfg.pk!=="teams");
-const teamCount=()=>H.cfg.mode==='tug'||(H.cfg.mode==='pickle'&&H.cfg.pk==='teams')?2:solo(H.cfg.mode)?1:H.cfg.groups;
+const teamCount=()=>H.cfg.mode==='tug'||H.cfg.mode==='hockey'||(H.cfg.mode==='pickle'&&H.cfg.pk==='teams')?2:solo(H.cfg.mode)?1:H.cfg.groups;
 const dn=p=>p.name.startsWith(p.cls)?p.name:`${p.cls}${p.seat}號 ${p.name}`;
 const plist=()=>Object.values(H.players).sort((a,b)=>a.j-b.j);
 const teamOf=t=>plist().filter(p=>p.team===t);
@@ -527,12 +552,16 @@ function newGame(){
   const g={mode:m,time:0,dur:H.cfg.dur,tc,rope:0,pull:[0,0],pos:Array(tc).fill(0),fin:[],feed:[],fx:[],projs:[],conf:[],shake:0,last:{}};
   g.leg=Array(tc).fill(0);
   if(m==='hoop'){g.score=Array(tc).fill(0);g.balls=[]}
+  if(m==='hockey'){g.puck=0;g.sc=[0,0];g.goalAt=-9;g.lastGoal=-1}
   if(m==='pickle'){g.cpu=H.cfg.pk!=='teams';g.sc=[0,0];g.rally=0;g.pre=[0,0];g.T=3.4;pkServe(g,0,1)}
   if(m==='rope'){g.T=3.2;g.cyc={t0:0,sh:0,need:ropeNeed(3.2)};g.jumps=0;g.best=0;g.fail=0;g.jumpAt=0}
   if(m==='boss'){g.max=Math.round(n*H.cfg.dur*.21);g.boss=g.max;g.hp=100;g.next=9;g.charge=null;g.hurt=0;g.rage=false;g.atk=null}
   return g;
 }
 function effect(p){const g=H.g,t=p.team,now=Date.now(),L=g.last[p.key]||{x:640,y:600};
+  if(g.mode==='hockey'){if(g.time-g.goalAt>1.4){const size=Math.max(3,teamOf(t).length),pow=1+Math.min(p.combo,10)*.04;g.puck+=(t===0?1:-1)*.8/size*pow;g.pull[t]=1;
+      if(Math.abs(g.puck)>=1){const w=g.puck>0?0:1;g.sc[w]++;g.puck=0;g.goalAt=g.time;g.lastGoal=w;feed(`${TEAMS[w][0]} 射門得分！ ${g.sc[0]} : ${g.sc[1]}`,TEAMS[w][1]);SFX.cheer();g.shake=8}}
+    g.fx.push({x:L.x,y:L.y-130,txt:'+1',col:TEAMS[t][1],t0:now})}
   if(g.mode==='tug'){const size=Math.max(3,teamOf(t).length),pow=1+Math.min(p.combo,10)*.04;g.rope=clamp(g.rope+(t===0?-1:1)*.2/size*pow,-1,1);g.pull[t]=1;
     g.fx.push({x:L.x,y:L.y-150,txt:'+1',col:TEAMS[t][1],t0:now})}
   else if(g.mode==='boss'){let d=1+(p.combo>=5?1:0);const crit=Math.random()<.08;if(crit)d*=3;
@@ -618,6 +647,7 @@ function bossTick(g,now){
 function stMsg(p){const g=H.g,m={t:'st',ph:H.phase,c:p.c,w:p.w,combo:p.combo};
   if(!g||H.phase==='lobby')return m;
   m.left=Math.max(0,g.dur-g.time);m.mode=g.mode;
+  if(g.mode==='hockey')m.v={pk:+g.puck.toFixed(3),sc:g.sc};
   if(g.mode==='tug')m.v={r:+g.rope.toFixed(3)};
   if(g.mode==='boss')m.v={b:g.boss/g.max,hp:g.hp,ch:g.charge?1:0,sh:g.charge?g.charge.sh:0,nd:g.charge?g.charge.need:0};
   if(g.mode==='hoop')m.v={sc:g.score.map(v=>Math.round(v)),rank:hoopRank(g).indexOf(p.team)+1};
@@ -632,6 +662,7 @@ function endGame(){
   const g=H.g;H.phase='end';bgm(null);$('#cPause').classList.add('hide');$('#cEnd').classList.add('hide');
   const ps=plist().filter(p=>p.n>0);
   let head,win;
+  if(g.mode==='hockey'){win=g.sc[0]===g.sc[1]?-1:g.sc[0]>g.sc[1]?0:1;head=(win<0?'平手！兩隊都超強':TEAMS[win][0]+'獲勝！')+`（${g.sc[0]} : ${g.sc[1]}）`}
   if(g.mode==='tug'){win=Math.abs(g.rope)<.02?-1:g.rope<0?0:1;head=win<0?'平手！兩隊都超強':TEAMS[win][0]+'獲勝！'}
   if(g.mode==='boss'){win=g.boss<=0?1:0;head=win?'打倒魔王了！':(g.hp<=0?'全班被打倒了…再挑戰一次！':'時間到，魔王逃走了！')}
   if(isLane(g.mode)){win=raceRank(g);head=TEAMS[win[0]][0]+'得到第一名！'}
@@ -652,7 +683,7 @@ function endGame(){
   setTimeout(renderResult,1800);
 }
 function endMsg(p){const L=H.last,g=L.g;let head,good=true;
-  if(g.mode==='tug'){if(L.win<0)head='平手！';else{good=L.win===p.team;head=good?'你們'+TEAMS[p.team][0]+'贏了！':TEAMS[L.win][0]+'贏了，下次再拚！'}}
+  if(g.mode==='tug'||g.mode==='hockey'){if(L.win<0)head='平手！';else{good=L.win===p.team;head=good?'你們'+TEAMS[p.team][0]+'贏了！':TEAMS[L.win][0]+'贏了，下次再拚！'}}
   else if(g.mode==='boss'){good=!!L.win;head=L.head}
   else if(g.mode==='rope'){good=true;head=L.head}
   else if(g.mode==='pickle'){good=g.cpu?L.win===0:L.win===p.team;head=L.head}
@@ -756,24 +787,52 @@ function bgFor(kind0){const rink=kind0==='skate',lane=isLane(kind0)&&!rink,kind=
   const sky=c.createLinearGradient(0,0,0,400);if(night){sky.addColorStop(0,'#2a1650');sky.addColorStop(1,'#f0875d')}else{sky.addColorStop(0,'#4fb6ff');sky.addColorStop(1,'#d6f1ff')}c.fillStyle=sky;c.fillRect(0,0,1280,400);
   // 遠山
   c.fillStyle=night?'#5b3570':'#9fd8a0';c.beginPath();c.moveTo(0,330);for(let x=0;x<=1280;x+=80)c.quadraticCurveTo(x+40,280+(x%240?20:-10),x+80,330);c.lineTo(1280,400);c.lineTo(0,400);c.fill();
-  // 學校
-  const sx=330,sy=160;c.fillStyle=night?'#6b4a7a':'#f6e6c6';c.fillRect(sx,sy+40,620,190);c.fillStyle=night?'#8a3d4d':'#e2574c';c.fillRect(sx-10,sy+30,640,16);
-  c.fillStyle=night?'#6b4a7a':'#f6e6c6';c.fillRect(sx+250,sy,120,60);c.fillStyle=night?'#8a3d4d':'#e2574c';c.beginPath();c.moveTo(sx+240,sy+4);c.lineTo(sx+310,sy-34);c.lineTo(sx+380,sy+4);c.fill();
-  c.fillStyle='#fff';c.beginPath();c.arc(sx+310,sy+28,18,0,7);c.fill();c.strokeStyle=O;c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(sx+310,sy+28);c.lineTo(sx+310,sy+16);c.moveTo(sx+310,sy+28);c.lineTo(sx+319,sy+30);c.stroke();
-  for(let r=0;r<3;r++)for(let i=0;i<12;i++){if(i===5||i===6)continue;c.fillStyle=night?(Math.random()<.5?'#ffd98a':'#3a2a52'):'#7cc4f2';c.fillRect(sx+18+i*50,sy+62+r*54,34,32);c.strokeStyle=night?'#2a1a3a':'#5a6b7a';c.lineWidth=2;c.strokeRect(sx+18+i*50,sy+62+r*54,34,32)}
-  c.fillStyle=night?'#3a2a52':'#8a5a3a';c.fillRect(sx+282,sy+160,56,70);
+  // 康樂國小：白色兩層樓、二樓粉橘色拱窗、灰綠屋頂；左邊司令台有彩繪牆；右邊斜屋頂側樓
+  const wall=night?'#7a6a8a':'#f3f2ec',line=night?'#5d4f6e':'#d9d8d0',arch=night?'#9a5d6a':'#eaa391',roof=night?'#4d5a55':'#9aa89a',win=night?(()=>Math.random()<.5?'#ffd98a':'#2e2440'):()=>'#45505e';
+  // 右側斜屋頂側樓
+  c.fillStyle=wall;c.fillRect(1060,215,230,150);c.fillStyle=roof;c.beginPath();c.moveTo(1040,218);c.lineTo(1110,178);c.lineTo(1290,178);c.lineTo(1290,218);c.closePath();c.fill();
+  for(let i=0;i<4;i++){c.fillStyle=win();c.fillRect(1080+i*52,240,32,34);c.fillRect(1080+i*52,300,32,40)}
+  // 主樓
+  c.fillStyle=wall;c.fillRect(380,200,700,170);
+  c.strokeStyle=line;c.lineWidth=1;for(let y=206;y<370;y+=9){c.beginPath();c.moveTo(380,y);c.lineTo(1080,y);c.stroke()}
+  c.fillStyle=roof;c.fillRect(370,188,720,14);
+  // 中央山牆
+  c.fillStyle=wall;c.fillRect(640,150,140,52);c.fillStyle=roof;c.beginPath();c.moveTo(626,154);c.lineTo(710,120);c.lineTo(794,154);c.closePath();c.fill();
+  c.fillStyle=night?'#5d4f6e':'#cfcfc6';c.fillRect(694,160,32,30);
+  // 二樓拱窗
+  for(let i=0;i<12;i++){const x=396+i*56;c.fillStyle=arch;c.beginPath();c.arc(x+22,232,22,Math.PI,0);c.fill();c.fillStyle=win();c.fillRect(x+4,234,36,34);c.fillStyle=wall;c.fillRect(x+21,234,2,34)}
+  c.fillStyle=night?'#8a7a9a':'#fff';c.fillRect(380,272,700,8);
+  // 一樓走廊柱子
+  c.fillStyle=night?'#3a2f4a':'#6c7480';c.fillRect(384,286,692,80);
+  for(let i=0;i<=13;i++){c.fillStyle=wall;c.fillRect(380+i*53.5,282,10,88)}
+  // 左側司令台（彩繪牆）
+  c.fillStyle=night?'#6b5b7b':'#e9e9e3';c.fillRect(150,228,250,14);c.fillStyle=wall;c.fillRect(160,240,12,130);c.fillRect(378,240,12,130);
+  const mg=c.createLinearGradient(0,242,0,360);mg.addColorStop(0,night?'#3b4b8a':'#4dabf7');mg.addColorStop(1,night?'#5a7bc0':'#a5d8ff');c.fillStyle=mg;c.fillRect(172,242,206,120);
+  c.fillStyle=night?'#2f6a3a':'#51cf66';c.beginPath();c.moveTo(172,362);c.quadraticCurveTo(260,300,378,330);c.lineTo(378,362);c.closePath();c.fill();
+  c.strokeStyle='#e8413a';c.lineWidth=5;c.beginPath();c.arc(300,362,40,Math.PI,0);c.stroke();
+  c.fillStyle='#fff';[[205,272],[335,262]].forEach(([bx,by])=>{c.beginPath();c.ellipse(bx,by,14,5,0,0,7);c.fill()});
+  c.fillStyle='#ff6b6b';c.beginPath();c.moveTo(250,272);c.lineTo(276,266);c.lineTo(262,280);c.closePath();c.fill();c.beginPath();c.moveTo(320,290);c.lineTo(346,282);c.lineTo(332,298);c.closePath();c.fill();
+  c.fillStyle='#ffd9b8';c.beginPath();c.arc(214,318,10,0,7);c.fill();c.fillStyle='#4dabf7';c.fillRect(205,328,18,22);c.fillStyle='#2b1d14';c.beginPath();c.arc(214,314,10,Math.PI,0);c.fill();
+  c.fillStyle=night?'#6b5b7b':'#d0cfc8';c.fillRect(150,360,250,12);
+  // 校名
+  c.font='900 20px "Noto Sans TC",sans-serif';c.textAlign='center';c.fillStyle=night?'#ffe8a3':'#5a4a3a';c.fillText('康 樂 國 小',730,180);
   // 旗桿
-  c.fillStyle='#ddd';c.fillRect(220,120,5,250);c.fillStyle='#ff4d6d';c.fillRect(225,122,50,32);
+  c.fillStyle='#ddd';c.fillRect(424,118,4,252);c.fillRect(440,128,4,242);c.fillStyle='#ff4d6d';c.fillRect(428,120,40,26);c.fillStyle='#4dabf7';c.fillRect(444,130,34,22);
   // 樹
   for(let i=0;i<14;i++){const x=20+i*95+(i%2)*20,y=350+(i%3)*6;c.fillStyle='#7a4a2a';c.fillRect(x-4,y-10,8,30);c.fillStyle=night?'#2f5a3f':(i%2?'#2fa65a':'#3cbf6a');c.beginPath();c.arc(x,y-24,26,0,7);c.arc(x-16,y-10,18,0,7);c.arc(x+16,y-10,18,0,7);c.fill()}
   // 草地
   const gy=lane?300:370;const gr=c.createLinearGradient(0,gy,0,720);gr.addColorStop(0,night?'#3f7a45':'#6fd05c');gr.addColorStop(1,night?'#2c5a33':'#3e9e4a');c.fillStyle=gr;c.fillRect(0,gy,1280,720-gy);
   c.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<8;i++)if(i%2)c.fillRect(0,gy+i*(720-gy)/8,1280,(720-gy)/8);
-  if(lane){c.fillStyle=kind0==="skate"?"#6f87a6":kind0==="ride"?"#7cc66a":"#d9674a";c.fillRect(0,330,1280,370);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=3;
+  if(lane){c.fillStyle=kind0==="swim"?"#2f9be0":kind0==="ride"?"#7cc66a":"#d9674a";c.fillRect(0,330,1280,370);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=3;
     const n=H.g?H.g.tc:4,lh=370/n;for(let i=0;i<=n;i++){c.beginPath();c.moveTo(0,330+i*lh);c.lineTo(1280,330+i*lh);c.stroke()}
     for(let i=0;i<n;i++){c.fillStyle=TEAMS[i][1];c.globalAlpha=.18;c.fillRect(0,330+i*lh,1280,lh);c.globalAlpha=1}
     for(let y=330,k2=0;y<700;y+=12,k2++)for(let x=0;x<2;x++){c.fillStyle=(k2+x)%2?'#fff':'#111';c.fillRect(1160+x*12,y,12,12)}
     c.fillStyle='#fff';c.fillRect(118,330,4,370)}
+  if(kind0==='swim'){const n=H.g?H.g.tc:4,lh=370/n;c.fillStyle='#e9f6ff';c.fillRect(0,318,1280,14);c.fillStyle='rgba(255,255,255,.18)';for(let k=0;k<40;k++){c.beginPath();c.ellipse((k*197)%1280,340+(k*53)%350,26,3,0,0,7);c.fill()}
+    for(let i=1;i<n;i++)for(let x=0;x<1280;x+=14){c.fillStyle=(x/14)%4<2?'#e8413a':'#fff';c.beginPath();c.arc(x+7,330+i*lh,5,0,7);c.fill()}}
+  if(kind==='hockey'){c.fillStyle='#e9ecef';rr(c,30,400,1220,310,60);c.fill();c.fillStyle='#2f6fd0';rr(c,44,412,1192,286,52);c.fill();c.strokeStyle='#fff';c.lineWidth=4;
+    c.beginPath();c.moveTo(640,412);c.lineTo(640,698);c.stroke();c.beginPath();c.arc(640,555,60,0,7);c.stroke();[[110,1],[1170,-1]].forEach(([gx,d])=>{c.beginPath();c.moveTo(gx+d*80,412);c.lineTo(gx+d*80,698);c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.arc(gx,555,52,d>0?-Math.PI/2:Math.PI/2,d>0?Math.PI/2:Math.PI*1.5);c.fill();c.stroke()});
+    c.fillStyle='#e8413a';c.beginPath();c.arc(640,555,7,0,7);c.fill()}
   if(kind==='tug'){c.fillStyle='#c9a26b';c.beginPath();c.ellipse(640,600,560,90,0,0,7);c.fill();c.fillStyle='rgba(0,0,0,.06)';c.beginPath();c.ellipse(640,605,540,80,0,0,7);c.fill();
     c.strokeStyle='#fff';c.lineWidth=5;c.setLineDash([16,12]);c.beginPath();c.moveTo(640,520);c.lineTo(640,690);c.stroke();c.setLineDash([]);
     [[640-230,TEAMS[0][1]],[640+230,TEAMS[1][1]]].forEach(([x,col])=>{c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.moveTo(x,522);c.lineTo(x,688);c.stroke()})}
@@ -801,6 +860,7 @@ function draw(ts){
   clouds.forEach(cl=>{cl.x+=cl.v/60;if(cl.x>1380)cl.x=-140;c.beginPath();c.ellipse(cl.x,cl.y,50*cl.s,20*cl.s,0,0,7);c.ellipse(cl.x+30*cl.s,cl.y-12*cl.s,34*cl.s,22*cl.s,0,0,7);c.ellipse(cl.x-30*cl.s,cl.y-4*cl.s,30*cl.s,16*cl.s,0,0,7);c.fill()});
   bunting(c,1280,ts,22);
   if(kind==='lobby')drawLobby(c,t);
+  else if(kind==='hockey')drawHockey(c,t,g,now);
   else if(kind==='tug')drawTug(c,t,g,now);
   else if(kind==='boss')drawBossScene(c,t,g,now);
   else if(kind==='skate')drawSkate(c,t,g,now);
@@ -902,6 +962,8 @@ function drawRace(c,t,g,now){
       crew.forEach((p,i)=>{const xx=x-bw*.16-i*(bw*.72/Math.max(1,crew.length));g.last[p.key]={x:xx,y:by};const st=kidPose(p,now);drawKid(c,xx,by,sk,p.av,TEAMS[tm][1],done?'cheer':'run',ph,1,p.online||p.bot?1:.4,st.dizzy&&!done)});
       arr.slice(6).forEach(p=>{g.last[p.key]={x:x-bw*.5,y:by}});
       drawAnimal(c,an,x,by-34*sk+10-bob,bw,t,run)}
+    else if(g.mode==='swim'){const cy2=330+lh*tm+lh*.55,cur=arr.length?arr[Math.floor(Math.min(99.9,g.pos[tm])/25)%arr.length]:null;arr.forEach(p=>{g.last[p.key]={x,y:cy2}});
+      if(cur){drawSwimmer(c,x,cy2,Math.min(1.35,lh/68),cur.av,TEAMS[tm][1],t*8+tm,done);label(c,cur.name,x,cy2-Math.min(40,lh*.42),Math.max(13,Math.min(18,lh*.2)),'#fff')}}
     else arr.slice(0,5).forEach((p,i)=>{const xx=x-i*30*s;g.last[p.key]={x:xx,y};const st=kidPose(p,now);drawKid(c,xx,y-(i%2)*4,s*(i?.82:1),p.av,TEAMS[tm][1],done?'cheer':'run',t*(done?5:10)+i,1,p.online||p.bot?1:.4,st.dizzy&&!done)});
     if(g.mode==='race')arr.slice(5).forEach(p=>{g.last[p.key]={x:x-150*s,y}});
     if(done){const r=g.fin.indexOf(tm)+1;c.fillStyle=['#ffd43b','#ced4da','#e8a066'][r-1]||'#fff';c.strokeStyle=O;c.lineWidth=3;c.beginPath();c.arc(1220,330+lh*tm+lh/2,Math.min(24,lh*.35),0,7);c.fill();c.stroke();label(c,String(r),1220,330+lh*tm+lh/2,Math.min(26,lh*.36),O,'center','#fff')}
@@ -1003,13 +1065,38 @@ function drawSkate(c,t,g,now){const R=rinkGeo(g.tc),items=[];
   rk.forEach((tm,i)=>{const m=Math.min(2000,Math.round(g.pos[tm]*20)),done=g.fin.includes(tm);label(c,`${i+1}. ${TEAMS[tm][0]}  ${done?'完成！':`第 ${legOf(g,tm)+1}/${LAPS} 棒`}  ${m} m`,30,106+i*30,19,TEAMS[tm][1],'left','#fff')});
   label(c,'目標 2000 公尺',640,315,22,'#fff');
   drawFx(c,now,g)}
+function drawSwimmer(c,x,y,s,av,col,ph,done){const skin=AVS[((av|0)%AVS.length+AVS.length)%AVS.length][0];c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';
+  c.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<4;i++){c.beginPath();c.ellipse(-34-i*17,6+Math.sin(ph+i)*2,10-i*2,3.5,0,0,7);c.fill()}
+  c.fillStyle='rgba(10,50,110,.35)';c.beginPath();c.ellipse(-22,8,30,8,0,0,7);c.fill();
+  const arm=(a,front)=>{const ax=Math.cos(a)*26,ay=-Math.max(0,Math.sin(a))*24+Math.max(0,-Math.sin(a))*6;c.strokeStyle=O;c.lineWidth=8;c.beginPath();c.moveTo(-2,2);c.lineTo(-2+ax,2+ay);c.stroke();c.strokeStyle=skin;c.lineWidth=4.5;c.stroke()};
+  if(done){arm(Math.PI/2+.2);}else{arm(ph%(Math.PI*2));arm(ph%(Math.PI*2)+Math.PI)}
+  c.fillStyle=skin;c.strokeStyle=O;c.lineWidth=2;c.beginPath();c.arc(8,-4,13,0,7);c.fill();c.stroke();
+  c.fillStyle=col;c.beginPath();c.arc(8,-4,13,Math.PI*1.08,Math.PI*1.92);c.quadraticCurveTo(8,-12,-4,-8);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#bdf0ff';c.beginPath();c.arc(15,-3,3.6,0,7);c.fill();c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.ellipse(6,9,20,4,0,0,7);c.fill();
+  if(!done){c.fillStyle='rgba(255,255,255,.9)';[[-30,-6],[-24,-12],[-36,-10]].forEach(([a,b],k)=>{c.beginPath();c.arc(a+Math.sin(ph*2+k)*3,b,2.2,0,7);c.fill()})}
+  c.restore()}
+function drawHockey(c,t,g,now){const px=640+g.puck*530,py=555,A=teamOf(0),B=teamOf(1),items=[];
+  const place=(arr,side)=>arr.forEach((p,i)=>{const col=Math.floor(i/3),row=i%3,base=side===0?px-50-col*70:px+50+col*70,x=clamp(base+Math.sin(g.time*2+i)*8,90,1190),y=455+row*95+(col%2)*30;
+    items.push({y,fn:()=>{g.last[p.key]={x,y};const st=kidPose(p,now),dir=side===0?1:-1,s=.72;drawKid(c,x,y,s,p.av,TEAMS[side][1],'skate',g.time*7+i,dir,p.online||p.bot?1:.4,st.dizzy);
+      c.strokeStyle='#8a5a2b';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(x+dir*8*s,y-44*s);c.lineTo(x+dir*30*s,y-2);c.lineTo(x+dir*42*s,y-2);c.stroke()}})});
+  place(A,0);place(B,1);
+  items.push({y:py+1,fn:()=>{c.fillStyle='#111';c.beginPath();c.ellipse(px,py,11,5,0,0,7);c.fill();c.fillStyle='#555';c.beginPath();c.ellipse(px,py-2,11,4,0,0,7);c.fill()}});
+  items.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
+  // 球門
+  [[60,0],[1220,1]].forEach(([gx,k])=>{c.strokeStyle=TEAMS[k][1];c.lineWidth=6;c.strokeRect(gx-18,510,36,90);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;for(let yy=515;yy<600;yy+=10){c.beginPath();c.moveTo(gx-18,yy);c.lineTo(gx+18,yy);c.stroke()}});
+  // 計分板
+  c.fillStyle='rgba(29,26,46,.85)';rr(c,420,84,440,64,16);c.fill();label(c,TEAMS[0][0],520,116,26,TEAMS[0][1]);label(c,`${g.sc[0]} : ${g.sc[1]}`,640,116,40,'#fff');label(c,TEAMS[1][0],760,116,26,TEAMS[1][1]);
+  label(c,'藍隊往右攻、紅隊往左攻，把球推進球門！',640,168,18,'#fff');
+  if(g.time-g.goalAt<1.5&&g.lastGoal>=0)bigText(c,TEAMS[g.lastGoal][0]+' 射門得分！',640,330,60,TEAMS[g.lastGoal][1],1);
+  drawFx(c,now,g)}
 function drawFx(c,now,g){g.fx=g.fx.filter(f=>now-f.t0<900);g.fx.forEach(f=>{const k=(now-f.t0)/900;c.save();c.globalAlpha=1-k;label(c,f.txt,f.x,f.y-k*50,f.big?46:30,f.col);c.restore()})}
 function drawHud(c,t,g,now){
   const left=Math.max(0,g.dur-g.time);c.fillStyle=left<10?'#ff4d6d':'#fff';c.strokeStyle=O;c.lineWidth=4;rr(c,570,14,140,58,18);c.fill();c.stroke();
   c.font='900 40px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=left<10?'#fff':O;c.fillText(fmtT(left),640,44);
   label(c,MODES[g.mode][0],120,40,30,'#ffcc33','center');
   label(c,`房號 ${H.code}`,1180,30,18,'#fff');
-  const fp={tug:[640,168],boss:[290,180],race:[1060,96],skate:[1060,96],ride:[1060,96],hoop:[640,310],rope:[1060,96],pickle:[1040,236]}[g.mode];
+  const fp={tug:[640,168],boss:[290,180],race:[1060,96],skate:[1060,96],ride:[1060,96],hoop:[640,310],rope:[1060,96],pickle:[1040,236],hockey:[1040,236],swim:[1060,96]}[g.mode];
   g.feed=g.feed.filter(f=>now-f.t0<4500);g.feed.forEach((f,i)=>{c.save();c.globalAlpha=Math.min(1,(4500-(now-f.t0))/500);c.fillStyle='rgba(29,26,46,.75)';rr(c,fp[0]-200,fp[1]+i*40,400,34,10);c.fill();label(c,f.txt,fp[0],fp[1]+17+i*40,18,f.col);c.restore()})}
 
 /* ================= 學生端 ================= */
@@ -1090,6 +1177,8 @@ function onFb(m){clearTimeout(P.unl);const fb=$('#pFb');P.fbUntil=Date.now()+m.w
 function onSt(m){
   if(m.left!=null)$('#pTime').textContent=fmtT(m.left);$('#pScore').textContent=`答對 ${m.c}`;
   const v=m.v,st=$('#pStat');if(!v||P.phase==='lobby'){return}
+  if(m.mode==='hockey'){const my=P.team===0?v.pk:-v.pk,pct=50+v.pk*50;
+    st.innerHTML=`<div class="stxt" style="font-size:24px">藍隊 ${v.sc[0]} : ${v.sc[1]} 紅隊</div><div class="bar" style="position:relative"><i style="position:absolute;left:calc(${pct}% - 9px);width:18px;top:0;bottom:0;background:#222;border-radius:9px"></i></div><div class="stxt">${my>.4?'快射門了！繼續答！':my<-.4?'守住球門！答對把球搶回來！':'搶球中！答對就推球'}</div>`}
   if(m.mode==='tug'){const mine=P.team===0?-v.r:v.r,pct=50-v.r*50;
     st.innerHTML=`<div class="bar"><i style="width:${pct}%;background:${TEAMS[0][1]}"></i><i style="left:${pct}%;right:0;background:${TEAMS[1][1]}"></i></div><div class="stxt">${mine>.05?'我們領先！繼續拉！':mine<-.05?'快追上！答對就拉回來！':'不分上下！'}</div>`}
   if(m.mode==='boss'){st.className=v.ch?'alert':'';
