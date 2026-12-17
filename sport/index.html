@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>康樂運動會</title>
+<title>康樂競技場</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -205,7 +205,7 @@ td.l{text-align:left}
 <section id="home" class="view on">
   <canvas id="homeCv"></canvas>
   <div class="homeBox">
-    <h1 class="logo">康樂<b>運動會</b></h1>
+    <h1 class="logo">康樂<b>競技場</b></h1>
     <div class="tag">知識就是力量｜健康就是本錢｜e起快樂前行</div>
     <div class="homeBtns">
       <button class="big" id="goHost">我是老師<small>大螢幕開場</small></button>
@@ -263,6 +263,7 @@ td.l{text-align:left}
       <button id="cHome">回首頁</button>
       <button id="cSnd">音效</button>
       <button id="cMus">音樂</button>
+      <button id="cNext">換歌 ♪</button>
       <button id="cFull">全螢幕</button>
     </div>
     <div id="toast" style="opacity:0"></div>
@@ -468,11 +469,48 @@ const PATS={
   lobby:{bpm:104,mel:[67,null,72,null,76,null,74,72,69,null,72,null,74,null,null,null,67,null,72,null,76,null,79,76,74,null,72,null,72,null,null,null],bass:[48,null,null,null,55,null,null,null,53,null,null,null,55,null,null,null]},
   play:{bpm:152,mel:[72,null,76,79,76,null,72,74,76,76,74,72,74,null,null,null,72,null,76,79,81,null,79,76,74,76,74,72,72,null,null,null],bass:[48,null,55,null,48,null,55,null,53,null,60,null,53,null,60,null,48,null,55,null,45,null,52,null,50,null,55,null,48,null,55,null]}
 };
+// ===== 自動作曲：每次都產生一首新的原創小曲（調性、速度、和弦、節奏、樂器都隨機）=====
+function makeSong(mood){const R=a=>a[Math.floor(Math.random()*a.length)],play=mood==='play';
+  const SC={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],penta:[0,2,4,7,9],mixo:[0,2,4,5,7,9,10],dorian:[0,2,3,5,7,9,10],minpenta:[0,3,5,7,10],lydian:[0,2,4,6,7,9,11]};
+  const scName=play?R(['major','major','penta','mixo','minor','dorian','minpenta','lydian']):R(['major','penta','lydian','dorian','mixo']),sc=SC[scName],minorish=/minor|dorian|minpenta/.test(scName);
+  const key=60+R([0,2,-3,5,-5,4,-1,3,7]);
+  const PR=minorish?[[0,8,3,10],[0,5,7,0],[0,10,8,7],[0,3,10,5],[0,0,8,10],[0,5,8,7]]:[[0,7,9,5],[0,5,7,7],[9,5,0,7],[0,9,5,7],[0,5,0,7],[0,2,5,7],[5,7,0,0],[0,4,5,7],[0,9,2,7]];
+  const prog=R(PR),progB=R(PR);
+  const notes=[];for(let o=-12;o<=24;o+=12)sc.forEach(d=>notes.push(key+o+d));notes.sort((a,b)=>a-b);
+  const near=x=>notes.reduce((b,n)=>Math.abs(n-x)<Math.abs(b-x)?n:b,notes[0]);
+  const third=r=>near(key+r+(minorish?3:4)),fifth=r=>near(key+r+7);
+  const RH=play?['10101010','11101110','10111010','11111110','10011010','10101110','11011011','10110110','11101010','10111011']:['10001000','10101000','10001010','10100010','11001000','10000000','10101010','10011000'];
+  const ctr=play?[67,76]:[64,74];
+  function bar(root,prev,rh){const out=[];let cur=prev;for(let i=0;i<8;i++){if(rh[i]!=='1'){out.push(null);continue}
+      if(i===0||i===4){const ct=[near(key+root+12),third(root+12),fifth(root+12)].map(n=>n<ctr[0]?n+12:n>ctr[1]+5?n-12:n);cur=ct.reduce((b,n)=>Math.abs(n-cur)<Math.abs(b-cur)?n:b,ct[0])}
+      else{let ix=notes.indexOf(near(cur))+R([-2,-1,-1,1,1,2,0,3,-3]);ix=Math.max(0,Math.min(notes.length-1,ix));cur=notes[ix];if(cur<ctr[0])cur=near(cur+12);if(cur>ctr[1]+5)cur=near(cur-12)}
+      out.push(cur)}return out}
+  function phrase(pg,seed){let prev=seed;const rhs=[R(RH),R(RH)];const res=[];pg.forEach((r,b)=>{const m=bar(r,prev,rhs[b%2]);res.push(...m);const last=m.filter(x=>x!=null).pop();if(last)prev=last});
+    // 樂句結尾落在主音
+    for(let i=res.length-1;i>=0;i--)if(res[i]!=null){res[i]=near(key+pg[pg.length-1]+12);break}return res}
+  const A=phrase(prog,ctr[0]+3),A2=A.slice(0,24).concat(phrase(prog,A[23]||70).slice(24)),B=phrase(progB,ctr[1]-2);
+  const form=R([[A,A2,B,A2],[A,B,A,B],[A,A,B,A2],[A,A2,A,B]]),mel=[].concat(...form);
+  const BS=play?['root','oct','pump','walk','arp','oct']:['root','arp','root','walk'],bs=R(BS);
+  const bassBar=r=>{const b=key-24+r;switch(bs){case'oct':return[b,b+12,b,b+12,b,b+12,b,b+12];case'pump':return[b,b,b,b,b,b,b,b];case'walk':return[b,null,third(r)-24,null,fifth(r)-24,null,b+9<fifth(r)-24+5?b+9:b+10,null];
+      case'arp':return[b,null,third(r)-24,null,fifth(r)-24,null,third(r)-24,null];default:return[b,null,null,null,fifth(r)-24,null,null,null]}};
+  const bassA=[].concat(...prog.map(bassBar)),bassB=[].concat(...progB.map(bassBar)),bass=[].concat(...form.map(f=>f===B?bassB:bassA));
+  const DR=play?['k.h.s.h.','k.hks.h.','khhskhhs','k..hs..h','k.s.k.s.','kkh.s.h.','k.h.shhh','k..ks.h.']:['','k...h...','h.h.h.h.','k.....h.',''];
+  const dr=R(DR),fill=play?R(['k.s.sss.','kkssksss','s.s.ssss']):'';
+  const drum=dr?[].concat(...Array(16).fill(0).map((_,i)=>[...(i%4===3&&fill&&Math.random()<.5?fill:dr)])).join(''):'';
+  const w=R(play?['square','square','triangle','sawtooth','square']:['triangle','sine','square','triangle']);
+  const arp=Math.random()<(play?.45:.6)?[].concat(...form.map(f=>[].concat(...(f===B?progB:prog).map(r=>{const c=[near(key+r+24),third(r+24),fifth(r+24)];return[c[0],c[1],c[2],c[1],c[0],c[1],c[2],c[1]]})))):null;
+  return {bpm:play?132+Math.floor(Math.random()*44):86+Math.floor(Math.random()*34),w,v:w==='sawtooth'?.022:w==='sine'?.06:w==='triangle'?.075:.03,mel,bass,dr:drum,arp,gen:1}}
 function bgm(name){BGM.name=name;clearInterval(BGM.timer);BGM.timer=null;BGM.step=0;if(!name||!BGM.on||!AC)return;
-  const list=TRACKS[name]||[PATS[name]];if(!list[0])return;BGM.last=BGM.last||{};let i=Math.floor(Math.random()*list.length);if(list.length>1&&i===BGM.last[name])i=(i+1+Math.floor(Math.random()*(list.length-1)))%list.length;BGM.last[name]=i;
-  const p=list[i],shift=[0,0,2,-2,5][Math.floor(Math.random()*5)],bpm=p.bpm*(.95+Math.random()*.1);
-  BGM.timer=setInterval(()=>{if(!SND.on)return;const s=BGM.step++;const n=p.mel[s%p.mel.length];if(n!=null)tone(midi(n+shift),.13,p.w||'square',p.v||.03);const b=p.bass[s%p.bass.length];if(b!=null)tone(midi(b+shift),.2,'triangle',.07);
-    if(p.dr){const d=p.dr[s%p.dr.length];if(d==='k')tone(110,.12,'sine',.16,0,45);else if(d==='s')noise(.09,.08,1800,.8);else if(d==='h')noise(.03,.035,7000,1)}},60000/bpm/2)}
+  const list=TRACKS[name]||[PATS[name]];if(!list[0])return;
+  // 25% 用手寫的曲子，75% 現場自動作曲（每首都不一樣）
+  let p=Math.random()<.25?list[Math.floor(Math.random()*list.length)]:makeSong(name),shift=p.gen?0:[0,0,2,-2,5][Math.floor(Math.random()*5)],loops=0;
+  let bpm=p.bpm*(.96+Math.random()*.08);
+  const tick=()=>{if(!SND.on)return;const s=BGM.step++,L=p.mel.length;
+    if(s>0&&s%L===0&&++loops>=2){p=makeSong(name);shift=0;loops=0;BGM.step=1;clearInterval(BGM.timer);bpm=p.bpm;BGM.timer=setInterval(tick,60000/bpm/2)}
+    const n=p.mel[s%L];if(n!=null)tone(midi(n+shift),.13,p.w||'square',p.v||.03);const b=p.bass[s%p.bass.length];if(b!=null)tone(midi(b+shift),.2,'triangle',.07);
+    if(p.arp&&s%2===0){const a=p.arp[s%p.arp.length];if(a!=null)tone(midi(a+shift),.08,'triangle',.022)}
+    if(p.dr){const d=p.dr[s%p.dr.length];if(d==='k')tone(110,.12,'sine',.16,0,45);else if(d==='s')noise(.09,.08,1800,.8);else if(d==='h')noise(.03,.035,7000,1)}};
+  BGM.timer=setInterval(tick,60000/bpm/2)}
 
 /* ================= 題目 ================= */
 const QTYPES=[['mul','九九乘法'],['add10','10 以內加減'],['add18','18 以內加減'],['clock','幾點鐘'],['add100','100 以內加減'],['div','除法'],['cmp','比大小'],['frac','幾分之幾'],['fadd','單位分數累加'],['abc','英文大小寫'],['e3word','學扶三年級：單字'],['e3first','學扶三年級：開頭字母'],['e3exp','學扶三年級：常用語'],['e3listen','學扶三年級：聽力'],['spell','拼字（點字母）'],['bank','貼上題庫']];
@@ -890,6 +928,7 @@ const sndUI=()=>{$('#cSnd').classList.toggle('off',!SND.on);$('#cMus').classList
 $('#cHome').onclick=()=>{location.href=location.pathname};
 $('#jHome').onclick=()=>{location.href=location.pathname};
 $('#cSnd').onclick=()=>{SND.on=!SND.on;LS.set('ks.snd',SND.on);sndUI()};
+$('#cNext').onclick=()=>{ac();if(!BGM.on){BGM.on=true;LS.set('ks.mus',true);sndUI()}bgm(H.phase==='play'?'play':'lobby')};
 $('#cMus').onclick=()=>{BGM.on=!BGM.on;LS.set('ks.mus',BGM.on);sndUI();ac();bgm(BGM.on?(H.phase==='play'?'play':H.phase==='lobby'?'lobby':null):null)};
 $('#cFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 function backToLobby(){H.phase='lobby';H.g=null;hostAll({t:'ph',ph:'lobby'});$('#lobby').classList.remove('hide');$('#result').classList.add('hide');$('#cPause').classList.add('hide');$('#cEnd').classList.add('hide');bgm('lobby');renderRoster()}
@@ -909,7 +948,7 @@ function renderResult(){
   ${rows.map(p=>`<tr><td>${esc(p.cls)}</td><td>${p.seat}</td><td class="l"><span class="dot" style="background:${tcol(p)}"></span>${esc(p.name)}</td><td><b>${p.c}</b></td><td>${p.w}</td><td>${p.n?Math.round(p.c/p.n*100)+'%':'-'}</td><td>${p.best}</td><td>${p.n?(p.tsum/p.n).toFixed(1):'-'}</td></tr>`).join('')}</tbody></table></div></div>`;
   $('#result').classList.remove('hide');
   $('#rAgain').onclick=backToLobby;
-  $('#rCsv').onclick=()=>{const blob=new Blob(['﻿'+table(',')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();a.download=`康樂運動會成績_${d.getMonth()+1}-${d.getDate()}_${d.getHours()}${String(d.getMinutes()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove()};
+  $('#rCsv').onclick=()=>{const blob=new Blob(['﻿'+table(',')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();a.download=`康樂競技場成績_${d.getMonth()+1}-${d.getDate()}_${d.getHours()}${String(d.getMinutes()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove()};
   $('#rCopy').onclick=async()=>{try{await navigator.clipboard.writeText(table('\t'));toast('已複製，可以貼到試算表')}catch(e){toast('複製失敗，請改用下載')}};
 }
 function table(sep){const L=H.last,mn=MODES[L.mode][0],d=new Date().toLocaleString('zh-TW');
