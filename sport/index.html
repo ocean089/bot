@@ -112,7 +112,25 @@ td.l{text-align:left}
 .avs button{border:3px solid #ddd;border-radius:14px;background:#f4f8ff;padding:2px}
 .avs button.on{border-color:var(--ink);background:var(--sun)}
 .avs canvas{width:100%;height:auto;display:block}
-#jGo{width:100%;margin-top:16px}
+#jGo{width:100%;margin-top:10px}
+.jRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jcard h2{margin-bottom:0}
+.jB{position:sticky;bottom:0;background:#fff;padding-bottom:4px;z-index:2}
+.jB #jMsg{margin:6px 0 0;text-align:center;font-weight:900}
+.jB .homeLink{margin-top:0;padding:4px}
+@media (min-width:560px){.avs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* 橫放平板／電腦：左邊填資料、右邊選角色，按鈕永遠在畫面上 */
+@media (min-width:860px){
+  .jcard{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:22px;height:calc(100vh - 32px);height:calc(100dvh - 32px)}
+  .jL{grid-column:1;grid-row:1;overflow:auto}
+  .jR{grid-column:2;grid-row:1;overflow:auto;display:flex;flex-direction:column;min-height:0}
+  .jR .avs{overflow:auto;grid-template-columns:repeat(8,minmax(0,1fr));padding-right:4px}
+  .jB{grid-column:1 / span 2;grid-row:2;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+  .jB #jGo{margin-top:6px;order:2}
+  .jB #jMsg{order:3}
+  .jB .homeLink{order:1}
+  .lbl{margin:10px 0 5px}
+}
 .homeLink{display:block;margin:12px auto 0;background:none;font-weight:700;font-size:17px;color:#555;text-decoration:underline;padding:8px}
 #jMsg{color:var(--hot);font-weight:900;min-height:1.4em;text-align:center;margin:8px 0 0}
 #play{background:#eef6ff;display:none;flex-direction:column}
@@ -228,17 +246,21 @@ td.l{text-align:left}
 <!-- ============ 學生：加入 ============ -->
 <section id="join" class="view">
   <div class="jcard">
-    <h2>加入比賽</h2>
-    <div class="lbl">房號（看大螢幕）</div>
-    <input id="jCode" inputmode="numeric" maxlength="4" autocomplete="off">
-    <div class="lbl">班級</div><div id="jCls" class="seg"></div>
-    <div class="lbl">座號</div><div id="jSeat" class="seats"></div>
-    <div class="lbl">暱稱（可以不填）</div>
-    <input id="jName" maxlength="6" autocomplete="off" placeholder="例如：小明">
-    <div class="lbl">選一個角色</div><div id="jAv" class="avs"></div>
-    <button id="jGo" class="big">加入！</button>
-    <button id="jHome" class="homeLink">← 回首頁</button>
-    <p id="jMsg"></p>
+    <div class="jL">
+      <h2>加入比賽</h2>
+      <div class="jRow"><div><div class="lbl">房號（看大螢幕）</div><input id="jCode" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+        <div><div class="lbl">暱稱（可以不填）</div><input id="jName" maxlength="6" autocomplete="off" placeholder="例如：小明"></div></div>
+      <div class="lbl">① 班級</div><div id="jCls" class="seg"></div>
+      <div class="lbl">② 座號</div><div id="jSeat" class="seats"></div>
+    </div>
+    <div class="jR">
+      <div class="lbl">③ 選一個角色</div><div id="jAv" class="avs"></div>
+    </div>
+    <div class="jB">
+      <button id="jGo" class="big">加入！</button>
+      <p id="jMsg"></p>
+      <button id="jHome" class="homeLink">← 回首頁</button>
+    </div>
   </div>
 </section>
 
