@@ -183,6 +183,7 @@ td.l{text-align:left}
         <div class="row" style="margin-top:6px"><label class="chip upl" tabindex="0">＋ 上傳題庫檔（CSV / TXT）<input type="file" id="upFile" accept=".csv,.txt,text/csv,text/plain" hidden></label><button class="chip" id="tplBtn">下載題庫範本</button></div>
         <textarea id="bank" spellcheck="false" placeholder="一行一題，例如：&#10;apple=蘋果&#10;3+5=8&#10;題目|正確答案|錯的1|錯的2|錯的3"></textarea>
         <div class="row"><span class="ttl">3. 比賽時間</span><div id="durBtns" class="chips"></div></div>
+        <div class="row" id="pkRow"><span class="ttl">匹克球賽制</span><div id="pkBtns" class="chips"></div></div>
         <div class="row" id="grpRow"><span class="ttl">分組數</span><div id="grpBtns" class="chips"></div></div>
       </div>
       <div class="card ljoin">
@@ -435,13 +436,13 @@ function bunting(c,W,t,n){const cols=['#ff4d6d','#ffcc33','#2f7bf6','#1fa855','#
 requestAnimationFrame(homeDraw);
 
 /* ================= 老師端（主機） ================= */
-const H={code:null,players:{},CID:{},phase:'lobby',g:null,cfg:Object.assign({mode:"tug",types:["mul"],clk:"hour",banks:[],tables:[2,3,4,5,6,7,8,9],dur:90,groups:4,bank:'apple=蘋果\nbanana=香蕉\ncat=貓\ndog=狗\nbook=書\npencil=鉛筆\nschool=學校\nteacher=老師\nwater=水\nhappy=快樂'},LS.get('ks.cfg',{})),
+const H={code:null,players:{},CID:{},phase:'lobby',g:null,cfg:Object.assign({mode:"tug",pk:"class",types:["mul"],clk:"hour",banks:[],tables:[2,3,4,5,6,7,8,9],dur:90,groups:4,bank:'apple=蘋果\nbanana=香蕉\ncat=貓\ndog=狗\nbook=書\npencil=鉛筆\nschool=學校\nteacher=老師\nwater=水\nhappy=快樂'},LS.get('ks.cfg',{})),
   peer:null,bc:null,joinN:0,qid:0,wrongs:{},last:null};
 H.cfg.types=H.cfg.types.filter(t=>QTYPES.some(q=>q[0]===t)||t[0]==="u");if(!H.cfg.types.length)H.cfg.types=["mul"];H.cfg.banks=H.cfg.banks||[];
-const MODES={tug:['拔河對決','藍隊 vs 紅隊，答對就用力拉！'],boss:['打倒魔王','全班一起答題攻擊，魔王蓄力時要擋下來'],race:["接力賽跑","分組賽跑，全組答對越多跑越快"],skate:["直排輪接力","輪流上場溜，輪到的人答對加倍，到點交棒"],ride:["陸上行舟","全組一起騎上動物造型的陸上行舟，答對越多跑越快"],hoop:["投籃大賽","答對就投籃，連對 5 題變三分球"],rope:["全班跳大繩","每一圈全班要答對夠多題才跳得過"]};
+const MODES={tug:['拔河對決','藍隊 vs 紅隊，答對就用力拉！'],boss:['打倒魔王','全班一起答題攻擊，魔王蓄力時要擋下來'],race:["接力賽跑","分組賽跑，全組答對越多跑越快"],skate:["直排輪接力","輪流上場溜，輪到的人答對加倍，到點交棒"],ride:["陸上行舟","全組一起騎上動物造型的陸上行舟，答對越多跑越快"],hoop:["投籃大賽","答對就投籃，連對 5 題變三分球"],rope:["全班跳大繩","每一圈全班要答對夠多題才跳得過"],pickle:["匹克球","球打到我們這邊時，全隊要答對夠多題才接得回去，先得 7 分獲勝"]};
 const isLane=m=>m==="race"||m==="skate"||m==="ride";
-const solo=m=>m==="boss"||m==="rope";
-const teamCount=()=>H.cfg.mode==='tug'?2:solo(H.cfg.mode)?1:H.cfg.groups;
+const solo=m=>m==="boss"||m==="rope"||(m==="pickle"&&H.cfg.pk!=="teams");
+const teamCount=()=>H.cfg.mode==='tug'||(H.cfg.mode==='pickle'&&H.cfg.pk==='teams')?2:solo(H.cfg.mode)?1:H.cfg.groups;
 const dn=p=>p.name.startsWith(p.cls)?p.name:`${p.cls}${p.seat}號 ${p.name}`;
 const plist=()=>Object.values(H.players).sort((a,b)=>a.j-b.j);
 const teamOf=t=>plist().filter(p=>p.team===t);
@@ -463,7 +464,7 @@ async function startHost(){
   let code=null,peer=null;
   for(let i=0;i<5&&!peer;i++){code=String(1000+rnd(9000));const r=await openPeer(code);if(r&&r!=='taken')peer=r;else if(r!=='taken'){break}}
   H.code=code;H.peer=peer&&peer!=='taken'?peer:null;
-  H.bc=new BroadcastChannel('ks-'+code);
+  try{H.bc=new BroadcastChannel("ks-"+code)}catch(e){H.bc={postMessage(){}}}
   H.bc.onmessage=e=>{const m=e.data;if(!m||m.dir!=='up')return;if(m.t==='ping'){H.bc.postMessage({dir:'down',to:m.cid,t:'pong'});return}
     hostRecv(m.cid,m,x=>H.bc.postMessage(Object.assign({dir:'down',to:m.cid},x)))};
   if(H.peer){H.peer.on('connection',conn=>{conn.on('data',m=>{if(m&&m.t)hostRecv(conn.peer,m,x=>{try{if(conn.open)conn.send(x)}catch(e){}})});
@@ -526,6 +527,7 @@ function newGame(){
   const g={mode:m,time:0,dur:H.cfg.dur,tc,rope:0,pull:[0,0],pos:Array(tc).fill(0),fin:[],feed:[],fx:[],projs:[],conf:[],shake:0,last:{}};
   g.leg=Array(tc).fill(0);
   if(m==='hoop'){g.score=Array(tc).fill(0);g.balls=[]}
+  if(m==='pickle'){g.cpu=H.cfg.pk!=='teams';g.sc=[0,0];g.rally=0;g.pre=[0,0];g.T=3.4;pkServe(g,0,1)}
   if(m==='rope'){g.T=3.2;g.cyc={t0:0,sh:0,need:ropeNeed(3.2)};g.jumps=0;g.best=0;g.fail=0;g.jumpAt=0}
   if(m==='boss'){g.max=Math.round(n*H.cfg.dur*.21);g.boss=g.max;g.hp=100;g.next=9;g.charge=null;g.hurt=0;g.rage=false;g.atk=null}
   return g;
@@ -539,6 +541,7 @@ function effect(p){const g=H.g,t=p.team,now=Date.now(),L=g.last[p.key]||{x:640,y
   else if(g.mode==='hoop'){const size=Math.max(2,teamOf(t).length),avg=Math.max(2,plist().length/g.tc),pts=p.combo>=5?3:2;g.score[t]+=pts*avg/size;
     g.balls.push({x0:L.x,y0:L.y-80,t,t0:now,pts})}
   else if(g.mode==='rope'){g.cyc.sh++}
+  else if(g.mode==='pickle'){if(t===g.turn&&g.t0<=g.time)g.sh++;else if(!(g.cpu&&t!==0))g.pre[t]=Math.min(g.pre[t]+1,Math.floor(pkNeed(g,t)*.4))}
   else if(isLane(g.mode)){if(g.fin.includes(t))return;const arr=teamOf(t),size=Math.max(2,arr.length);let K=H.cfg.dur*.21,pow=1+Math.min(p.combo,10)*.03;
     if(g.mode==='skate'){K*=1+1/size;if(skater(g,t)===p){pow*=2;g.fx.push({x:L.x,y:L.y-120,txt:'×2',col:'#ffe066',t0:now})}}
     g.pos[t]=Math.min(100,g.pos[t]+100/(size*K)*pow);
@@ -571,6 +574,7 @@ function hostTick(){
       else if(!p.bot&&p.online&&!p.q)giveQ(p)});
     if(g.mode==='boss')bossTick(g,now);
     if(g.mode==='rope')ropeTick(g,now);
+    if(g.mode==='pickle')pkTick(g,now);
     // 投射物命中
     g.projs=g.projs.filter(pr=>{if(now-pr.t0<480)return true;g.boss=Math.max(0,g.boss-pr.d);g.hurt=now;SFX.hit();
       g.fx.push({x:930+rnd(120)-60,y:250+rnd(80),txt:(pr.crit?'會心 ':'')+'-'+pr.d,col:pr.crit?'#ff4d6d':'#fff',t0:now,big:pr.crit});return false});
@@ -578,12 +582,24 @@ function hostTick(){
     if(g.mode==='tug'&&Math.abs(g.rope)>=1)over='done';
     if(g.mode==='boss'&&(g.boss<=0||g.hp<=0))over='done';
     if(isLane(g.mode)&&g.fin.length>=g.tc)over='done';
+    if(g.mode==='pickle'&&Math.max(...g.sc)>=7&&Math.abs(g.sc[0]-g.sc[1])>=2)over='done';
     if(g.time>=g.dur)over='time';
     if(over)endGame();
   }
   // 狀態廣播
   H.stAt=H.stAt||0;if(now-H.stAt>(H.phase==='play'?500:1500)){H.stAt=now;plist().forEach(p=>hostSend(p,stMsg(p)))}
 }
+// 匹克球：球飛向 turn 這一隊，飛行時間 T 秒內要答對 need 題才接得回去
+const pkNeed=(g,t)=>{const n=g.cpu?plist().filter(p=>p.online||p.bot).length:teamOf(t).filter(p=>p.online||p.bot).length;return Math.max(2,Math.ceil(Math.max(1,n)*g.T*.18))};
+function pkServe(g,turn,delay){g.turn=turn;g.t0=g.time+delay;g.sh=g.cpu&&turn===1?0:g.pre[turn]|0;g.pre[turn]=0;g.need=g.cpu&&turn===1?0:pkNeed(g,turn)}
+function pkPoint(g,win,why){g.sc[win]++;g.lastPt={t:Date.now(),win,why};const nm=g.cpu?(win===0?'全班':'電腦教練'):TEAMS[win][0];feed(`${nm} 得分！${g.sc[0]} : ${g.sc[1]}`,g.cpu?(win===0?'#8ce99a':'#ff8787'):TEAMS[win][1]);win===0||!g.cpu?SFX.cheer():SFX.bad();g.rally=0;g.T=3.4;g.smash=0;pkServe(g,win,1.6)}
+function pkTick(g,now){if(g.time<g.t0)return;const f=(g.time-g.t0)/g.T;
+  if(g.cpu&&g.turn===1){if(f<.55)return;const miss=Math.min(.75,.1+g.rally*.025+(g.smash?.35:0));if(Math.random()<miss){pkPoint(g,0,g.smash?'殺球得分':'教練沒接到');return}
+    g.rally++;g.smash=0;SFX.pop();g.T=Math.max(2,g.T-.06);pkServe(g,0,0);return}
+  if(f<1)return;
+  if(g.sh>=g.need){const sm=g.sh>=g.need*1.6;g.rally++;SFX.hit();if(g.rally%5===0)feed(`好球！來回 ${g.rally} 拍！`,'#ffe066');
+    g.T=Math.max(2,g.T-.06);const nx=1-g.turn;g.smash=sm?1:0;if(sm)feed((g.cpu?'全班':TEAMS[g.turn][0])+' 殺球！','#ffe066');pkServe(g,nx,0);if(sm&&!g.cpu)g.T0=g.T,g.T=Math.max(1.8,g.T*.8)}
+  else pkPoint(g,1-g.turn,'沒接到')}
 const ropeNeed=T=>Math.max(2,Math.ceil(plist().filter(p=>p.online||p.bot).length*T*.2));
 function ropeTick(g,now){if(g.time-g.cyc.t0<g.T)return;
   if(g.cyc.sh>=g.cyc.need){g.jumps++;g.best=Math.max(g.best,g.jumps);g.T=Math.max(2,g.T-.06);g.jumpAt=now;SFX.pop();if(g.jumps%10===0){feed(`全班連續跳 ${g.jumps} 下！`,'#ffe066');SFX.cheer()}}
@@ -603,6 +619,7 @@ function stMsg(p){const g=H.g,m={t:'st',ph:H.phase,c:p.c,w:p.w,combo:p.combo};
   if(g.mode==='tug')m.v={r:+g.rope.toFixed(3)};
   if(g.mode==='boss')m.v={b:g.boss/g.max,hp:g.hp,ch:g.charge?1:0,sh:g.charge?g.charge.sh:0,nd:g.charge?g.charge.need:0};
   if(g.mode==='hoop')m.v={sc:g.score.map(v=>Math.round(v)),rank:hoopRank(g).indexOf(p.team)+1};
+  if(g.mode==='pickle')m.v={sc:g.sc,turn:g.turn,sh:g.sh,nd:g.need,pre:g.pre[p.team]|0,r:g.rally,cpu:g.cpu?1:0,me:p.team,wait:g.time<g.t0?1:0};
   if(g.mode==='rope')m.v={sh:g.cyc.sh,nd:g.cyc.need,j:g.jumps,b:g.best};
   if(isLane(g.mode)){m.v={pos:g.pos.map(v=>Math.round(v)),rank:raceRank(g).indexOf(p.team)+1};if(g.mode==="skate"){const s=skater(g,p.team);m.v.cur=s?s.name:"";m.v.me=s===p?1:0}}
   return m}
@@ -617,6 +634,7 @@ function endGame(){
   if(g.mode==='boss'){win=g.boss<=0?1:0;head=win?'打倒魔王了！':(g.hp<=0?'全班被打倒了…再挑戰一次！':'時間到，魔王逃走了！')}
   if(isLane(g.mode)){win=raceRank(g);head=TEAMS[win[0]][0]+'得到第一名！'}
   if(g.mode==='hoop'){win=hoopRank(g);head=TEAMS[win[0]][0]+'得到投籃冠軍！'}
+  if(g.mode==='pickle'){win=g.sc[0]===g.sc[1]?-1:g.sc[0]>g.sc[1]?0:1;head=g.cpu?(win===0?'全班打贏電腦教練！':win<0?'平手！再來一局':'電腦教練贏了，再挑戰一次！'):(win<0?'平手！兩隊都超強':TEAMS[win][0]+'贏得匹克球 PK！');head+=`（${g.sc[0]} : ${g.sc[1]}）`}
   if(g.mode==='rope'){win=1;head=`全班最高連續跳 ${g.best} 下！`}
   const by=(f,flt=()=>true)=>{const c=ps.filter(flt);if(!c.length)return null;return c.reduce((a,b)=>f(b)>f(a)?b:a)};
   const acc=p=>p.c/p.n,avg=p=>p.tsum/Math.max(1,p.n);
@@ -626,8 +644,8 @@ function endGame(){
   const a3=by(p=>p.best*1000+p.c);if(a3)aw.push(['連擊王',a3,`連對 ${a3.best} 題`]);
   const a4=by(p=>-avg(p),p=>p.c>=5&&acc(p)>=.7);if(a4)aw.push(['閃電手',a4,`平均 ${avg(a4).toFixed(1)} 秒`]);
   H.last={g,head,win,aw,mode:g.mode};
-  if(g.mode==='boss'&&!win)SFX.sad();else{SFX.fanfare();setTimeout(SFX.cheer,300)}
-  if(!(g.mode==='boss'&&!win))for(let i=0;i<180;i++)g.conf.push({x:Math.random()*1280,y:-Math.random()*400,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,c:pick(['#ff4d6d','#ffcc33','#2f7bf6','#1fa855','#9b5cf6','#fff'])});
+  if((g.mode==='boss'&&!win)||(g.mode==='pickle'&&g.cpu&&win!==0))SFX.sad();else{SFX.fanfare();setTimeout(SFX.cheer,300)}
+  if(!((g.mode==='boss'&&!win)||(g.mode==='pickle'&&g.cpu&&win!==0)))for(let i=0;i<180;i++)g.conf.push({x:Math.random()*1280,y:-Math.random()*400,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,c:pick(['#ff4d6d','#ffcc33','#2f7bf6','#1fa855','#9b5cf6','#fff'])});
   plist().forEach(p=>hostSend(p,endMsg(p)));
   setTimeout(renderResult,1800);
 }
@@ -635,6 +653,7 @@ function endMsg(p){const L=H.last,g=L.g;let head,good=true;
   if(g.mode==='tug'){if(L.win<0)head='平手！';else{good=L.win===p.team;head=good?'你們'+TEAMS[p.team][0]+'贏了！':TEAMS[L.win][0]+'贏了，下次再拚！'}}
   else if(g.mode==='boss'){good=!!L.win;head=L.head}
   else if(g.mode==='rope'){good=true;head=L.head}
+  else if(g.mode==='pickle'){good=g.cpu?L.win===0:L.win===p.team;head=L.head}
   else{const r=L.win.indexOf(p.team)+1;head=`你們${TEAMS[p.team][0]}第 ${r} 名！`;good=r===1}
   return {t:'end',head,good,c:p.c,w:p.w,best:p.best,acc:p.n?Math.round(p.c/p.n*100):0,aw:L.aw.filter(a=>a[1]===p).map(a=>a[0])}}
 
@@ -654,6 +673,8 @@ function buildLobby(){
   $('#bank').classList.toggle('hide',!c.types.includes('bank'));$('#bank').value=c.bank;
   $('#durBtns').innerHTML=[60,90,120,180].map(s=>`<button class="chip${c.dur===s?' on':''}" data-d="${s}">${s<120?s+' 秒':s/60+' 分鐘'}</button>`).join('');
   $('#grpRow').classList.toggle("hide",!(isLane(c.mode)||c.mode==="hoop"));
+  $('#pkRow').classList.toggle('hide',c.mode!=='pickle');
+  $('#pkBtns').innerHTML=[['class','全班 vs 電腦教練'],['teams','藍隊 vs 紅隊 PK']].map(([k,v])=>`<button class="chip${c.pk===k?' on':''}" data-pk="${k}">${v}</button>`).join('');
   $('#grpBtns').innerHTML=[2,3,4,5,6].map(n=>`<button class="chip${c.groups===n?' on':''}" data-g="${n}">${n} 組</button>`).join('');
   renderRoster();
 }
@@ -672,6 +693,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.del){const bk=c.banks.find(x=>String(x.id)===b.dataset.del);if(bk&&b.dataset.sure){c.banks=c.banks.filter(x=>x!==bk);c.types=c.types.filter(t=>t!=='u'+bk.id);if(!c.types.length)c.types=['add10'];saveCfg();buildLobby()}
     else if(bk){b.dataset.sure=1;b.textContent='確定刪除？';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×'}},2500)}}
   else if(b.dataset.d){c.dur=+b.dataset.d;saveCfg();buildLobby()}
+  else if(b.dataset.pk){const tc0=teamCount();c.pk=b.dataset.pk;ensureTeams(teamCount()!==tc0&&teamCount()>1);plist().forEach(p=>hostSend(p,youMsg(p)));saveCfg();buildLobby()}
   else if(b.dataset.g){c.groups=+b.dataset.g;ensureTeams(true);saveCfg();buildLobby()}
   else if(b.dataset.k&&H.phase==='lobby'){const p=H.players[b.dataset.k];if(p&&!solo(H.cfg.mode)){p.team=(p.team+1)%teamCount();hostSend(p,youMsg(p));renderRoster()}}
 });
@@ -753,6 +775,8 @@ function bgFor(kind0){const lane=isLane(kind0),kind=lane?kind0+(H.g?H.g.tc:4):ki
   if(kind==='tug'){c.fillStyle='#c9a26b';c.beginPath();c.ellipse(640,600,560,90,0,0,7);c.fill();c.fillStyle='rgba(0,0,0,.06)';c.beginPath();c.ellipse(640,605,540,80,0,0,7);c.fill();
     c.strokeStyle='#fff';c.lineWidth=5;c.setLineDash([16,12]);c.beginPath();c.moveTo(640,520);c.lineTo(640,690);c.stroke();c.setLineDash([]);
     [[640-230,TEAMS[0][1]],[640+230,TEAMS[1][1]]].forEach(([x,col])=>{c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.moveTo(x,522);c.lineTo(x,688);c.stroke()})}
+  if(kind0==='pickle'){c.fillStyle='#2f9e6e';c.fillRect(0,440,1280,280);c.fillStyle='#2f74c0';c.fillRect(70,470,1140,230);c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(70,470,1140,230);
+    [490,790].forEach(x=>{c.beginPath();c.moveTo(x,470);c.lineTo(x,700);c.stroke()});c.beginPath();c.moveTo(70,585);c.lineTo(490,585);c.moveTo(790,585);c.lineTo(1210,585);c.stroke()}
   if(kind0==='hoop'){c.fillStyle='#e2a766';c.fillRect(0,300,1280,420);c.strokeStyle='rgba(120,70,20,.25)';c.lineWidth=2;for(let y=300;y<720;y+=26){c.beginPath();c.moveTo(0,y);c.lineTo(1280,y);c.stroke()}
     c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(20,310,1240,395);c.beginPath();c.moveTo(20,430);c.lineTo(1260,430);c.stroke()}
   return BG[kind]=b}
@@ -775,6 +799,7 @@ function draw(ts){
   else if(isLane(kind))drawRace(c,t,g,now);
   else if(kind==='hoop')drawHoop(c,t,g,now);
   else if(kind==='rope')drawRopeScene(c,t,g,now);
+  else if(kind==='pickle')drawPickle(c,t,g,now);
   if(g&&H.phase!=='lobby')drawHud(c,t,g,now);
   if(H.phase==='count'){const s=Math.ceil((H.cdEnd-now)/1000),f=1-((H.cdEnd-now)/1000%1);bigText(c,s>0?String(s):'開始！',640,360,(s>0?170:130)*(1.3-f*.3),'#ffcc33',1-f*.2)}
   if(H.phase==='pause'){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,1280,720);bigText(c,'暫停中',640,360,110,'#fff',1)}
@@ -930,13 +955,38 @@ function drawRopeScene(c,t,g,now){const ps=plist(),ph=clamp((g.time-g.cyc.t0)/g.
   label(c,`這一圈答對 ${g.cyc.sh} / ${g.cyc.need} 題就跳得過`,640,245,16,'#fff');
   if(failed)bigText(c,'絆到了！',640,360,80,'#ff6b6b',1);
   drawFx(c,now,g)}
+function paddle(c,x,y,s,dir){c.save();c.translate(x,y);c.rotate(dir*-.5);c.fillStyle='#ff922b';c.strokeStyle=O;c.lineWidth=2;c.fillRect(-2*s,0,4*s,12*s);c.strokeRect(-2*s,0,4*s,12*s);c.beginPath();c.ellipse(0,-9*s,8*s,10*s,0,0,7);c.fill();c.stroke();c.restore()}
+function drawPickle(c,t,g,now){const sides=g.cpu?[plist(),[]]:[teamOf(0),teamOf(1)],pos=[[],[]];
+  const lay=(arr,side)=>{const n=arr.length,cols=Math.max(1,Math.min(5,Math.ceil(n/3))),rows=Math.ceil(n/cols);arr.forEach((p,i)=>{const r=i%rows,cI=Math.floor(i/rows),dx=110+cI*95+(r%2)*30,x=side?640+dx:640-dx,y=540+r*(150/Math.max(1,rows-1||1));pos[side].push({p,x,y})})};
+  lay(sides[0],0);if(!g.cpu)lay(sides[1],1);
+  // 網子
+  const drawNet=()=>{c.fillStyle='#ddd';c.fillRect(636,420,8,280);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1;for(let y=470;y<560;y+=8){c.beginPath();c.moveTo(560,y);c.lineTo(720,y+60);c.stroke()}c.fillStyle='#fff';c.strokeStyle=O;c.lineWidth=2;c.fillRect(560,460,160,10)};
+  const all=[...pos[0].map(o=>({...o,side:0})),...pos[1].map(o=>({...o,side:1}))].sort((a,b)=>a.y-b.y);
+  const hitterOf=side=>{const L=pos[side];return L.length?L[g.rally%L.length]:null};
+  drawNet();
+  all.forEach(({p,x,y,side})=>{g.last[p.key]={x,y};const st=kidPose(p,now),dir=side?-1:1,s=.78;drawKid(c,x,y,s,p.av,g.cpu?'#7b4fd6':TEAMS[side][1],st.hop?'throw':'idle',t*4+x,dir,p.online||p.bot?1:.4,st.dizzy);paddle(c,x+dir*20*s,y-48*s,s*1.3,dir)});
+  let cx=960,cy=640;if(g.cpu){drawKid(c,cx,cy,1.35,3,'#495057',g.turn===1?'throw':'idle',t*4,-1);paddle(c,cx-26,cy-66,1.8,-1);label(c,'電腦教練',cx,cy+22,20,'#fff')}
+  // 球
+  const hA=g.cpu?{x:cx-20,y:cy}:hitterOf(1),hB=hitterOf(0),pt=side=>side===0?(hB||{x:300,y:600}):(hA||{x:980,y:600});
+  const from=pt(1-g.turn),to=pt(g.turn),dur=g.cpu&&g.turn===1?g.T*.55:g.T,f=g.time<g.t0?0:clamp((g.time-g.t0)/dur,0,1);
+  const bx=from.x+(to.x-from.x)*f,by=(from.y-70)+((to.y-70)-(from.y-70))*f-Math.sin(f*Math.PI)*230;
+  c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(bx,from.y+(to.y-from.y)*f+4,12,4,0,0,7);c.fill();
+  c.fillStyle='#e6f53b';c.strokeStyle=O;c.lineWidth=2.5;c.beginPath();c.arc(bx,by,13,0,7);c.fill();c.stroke();c.fillStyle='rgba(0,0,0,.35)';[[-5,-4],[4,-5],[0,3],[-6,5],[6,4]].forEach(([a,b])=>{c.beginPath();c.arc(bx+a,by+b,1.8,0,7);c.fill()});
+  // 計分板
+  const nm=i=>g.cpu?(i?'電腦教練':'全班'):TEAMS[i][0],col=i=>g.cpu?(i?'#adb5bd':'#b197fc'):TEAMS[i][1];
+  c.fillStyle='rgba(29,26,46,.85)';rr(c,420,84,440,64,16);c.fill();label(c,nm(0),520,116,26,col(0));label(c,`${g.sc[0]} : ${g.sc[1]}`,640,116,40,'#fff');label(c,nm(1),760,116,26,col(1));
+  label(c,g.rally>1?`來回 ${g.rally} 拍`:'先得 7 分、贏 2 分獲勝',640,168,18,'#fff');
+  if(!(g.cpu&&g.turn===1)&&g.time>=g.t0){const bxx=g.turn?720:120,r=Math.min(1,g.sh/g.need);c.fillStyle='#fff';c.strokeStyle=O;c.lineWidth=3;rr(c,bxx,200,440,24,12);c.fill();c.stroke();c.save();rr(c,bxx,200,440,24,12);c.clip();c.fillStyle=r>=1?'#40c057':'#fab005';c.fillRect(bxx,200,440*r,24);c.restore();
+    label(c,`${nm(g.turn)} 接球！答對 ${g.sh} / ${g.need}`,bxx+220,212,16,'#fff')}
+  if(g.lastPt&&now-g.lastPt.t<1500)bigText(c,g.lastPt.why+'！'+nm(g.lastPt.win)+'得分',640,330,52,'#ffe066',1);
+  drawFx(c,now,g)}
 function drawFx(c,now,g){g.fx=g.fx.filter(f=>now-f.t0<900);g.fx.forEach(f=>{const k=(now-f.t0)/900;c.save();c.globalAlpha=1-k;label(c,f.txt,f.x,f.y-k*50,f.big?46:30,f.col);c.restore()})}
 function drawHud(c,t,g,now){
   const left=Math.max(0,g.dur-g.time);c.fillStyle=left<10?'#ff4d6d':'#fff';c.strokeStyle=O;c.lineWidth=4;rr(c,570,14,140,58,18);c.fill();c.stroke();
   c.font='900 40px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=left<10?'#fff':O;c.fillText(fmtT(left),640,44);
   label(c,MODES[g.mode][0],120,40,30,'#ffcc33','center');
   label(c,`房號 ${H.code}`,1180,30,18,'#fff');
-  const fp={tug:[640,168],boss:[290,180],race:[1060,96],skate:[1060,96],ride:[1060,96],hoop:[640,310],rope:[1060,96]}[g.mode];
+  const fp={tug:[640,168],boss:[290,180],race:[1060,96],skate:[1060,96],ride:[1060,96],hoop:[640,310],rope:[1060,96],pickle:[1040,236]}[g.mode];
   g.feed=g.feed.filter(f=>now-f.t0<4500);g.feed.forEach((f,i)=>{c.save();c.globalAlpha=Math.min(1,(4500-(now-f.t0))/500);c.fillStyle='rgba(29,26,46,.75)';rr(c,fp[0]-200,fp[1]+i*40,400,34,10);c.fill();label(c,f.txt,fp[0],fp[1]+17+i*40,18,f.col);c.restore()})}
 
 /* ================= 學生端 ================= */
@@ -965,7 +1015,8 @@ $('#jGo').onclick=async()=>{
 };
 async function clientConnect(code,onMsg,onLost){
   const cid='c'+Math.random().toString(36).slice(2,10);
-  if(window.BroadcastChannel){const bc=new BroadcastChannel('ks-'+code);
+  let bc0=null;try{bc0=window.BroadcastChannel?new BroadcastChannel("ks-"+code):null}catch(e){}
+  if(bc0){const bc=bc0;
     const ok=await new Promise(res=>{const tm=setTimeout(()=>res(false),600);bc.onmessage=e=>{const m=e.data;if(m&&m.dir==='down'&&m.to===cid&&m.t==='pong'){clearTimeout(tm);res(true)}};bc.postMessage({dir:'up',t:'ping',cid})});
     if(ok){bc.onmessage=e=>{const m=e.data;if(m&&m.dir==='down'&&m.to===cid)onMsg(m)};return {send:x=>bc.postMessage(Object.assign({dir:'up',cid},x)),close(){bc.close()}}}
     bc.close()}
@@ -1022,6 +1073,8 @@ function onSt(m){
     st.innerHTML=`<div class="lane"><span>魔王</span><div class="bar"><i style="width:${v.b*100}%;background:#9b5cf6"></i></div></div><div class="lane" style="margin-top:4px"><span>體力</span><div class="bar"><i style="width:${v.hp}%;background:#40c057"></i></div></div><div class="stxt">${v.ch?`魔王蓄力！全班答對 ${v.sh}/${v.nd} 題擋下來！`:'答對就攻擊魔王！'}</div>`}
   else st.className='';
   if(m.mode==='hoop'){const mx=Math.max(1,...v.sc);st.innerHTML=`<div class="lanes">${v.sc.map((p,i)=>`<div class="lane" style="${i===P.team?'font-size:17px':''}"><span style="color:${TEAMS[i][1]};width:3em">${TEAMS[i][0]}${i===P.team?'★':''}</span><div class="bar"><i style="width:${p/mx*100}%;background:${TEAMS[i][1]}"></i></div><span>${p}</span></div>`).join('')}</div><div class="stxt">我們目前第 ${v.rank} 名｜連對 5 題投三分球！</div>`}
+  if(m.mode==='pickle'){const mine=v.cpu?0:v.me,nm=i=>v.cpu?(i?'電腦教練':'全班'):TEAMS[i][0],my=v.turn===mine&&!v.wait;st.className=my?'alert':'';
+    st.innerHTML=`<div class="stxt" style="font-size:24px">${nm(0)} ${v.sc[0]} : ${v.sc[1]} ${nm(1)}</div>${my?`<div class="bar"><i style="width:${Math.min(100,v.sh/v.nd*100)}%;background:${v.sh>=v.nd?'#40c057':'#fab005'}"></i></div><div class="stxt">球來了！我們要答對 ${v.sh}/${v.nd} 題才接得回去</div>`:`<div class="stxt">${v.wait?'準備發球…':'對方在接球，先答題蓄力（已蓄 '+v.pre+'）'}</div>`}`}
   if(m.mode==='rope'){st.innerHTML=`<div class="bar"><i style="width:${Math.min(100,v.sh/v.nd*100)}%;background:${v.sh>=v.nd?'#40c057':'#fab005'}"></i></div><div class="stxt">這一圈全班答對 ${v.sh}/${v.nd} 題｜連續 ${v.j} 下（最高 ${v.b}）</div>`}
   if(isLane(m.mode)){st.innerHTML=`<div class="lanes">${v.pos.map((p,i)=>`<div class="lane" style="${i===P.team?'font-size:17px':''}"><span style="color:${TEAMS[i][1]};width:3em">${TEAMS[i][0]}${i===P.team?'★':''}</span><div class="bar"><i style="width:${p}%;background:${TEAMS[i][1]}"></i></div></div>`).join('')}</div><div class="stxt">${v.me?"輪到你溜了！答對加倍！":v.cur?`現在是 ${esc(v.cur)} 在溜｜`:""}我們目前第 ${v.rank} 名</div>`}
 }
