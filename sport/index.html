@@ -52,6 +52,14 @@ input,textarea{font:inherit;user-select:text;-webkit-user-select:text}
 .jtop{display:flex;gap:16px;align-items:center}
 #qr{width:150px;height:150px;flex:none;border:3px solid var(--ink);border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;font-size:12px;text-align:center;padding:6px}
 #qr img{width:136px;height:136px;image-rendering:pixelated}
+#qr{cursor:zoom-in;position:relative}
+#qr::after{content:'🔍 點我放大';position:absolute;left:0;right:0;bottom:0;background:rgba(42,29,22,.75);color:#fff;font-size:11px;font-weight:900;padding:2px 0}
+#qrBig{position:fixed;inset:0;z-index:9999;background:rgba(20,16,40,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:zoom-out}
+#qrBig.on{display:flex}
+#qrBig img{width:min(78vh,90vw);height:min(78vh,90vw);image-rendering:pixelated;background:#fff;border-radius:18px;border:6px solid #fff}
+#qrBig .bc{color:#fff;font-weight:900;font-size:min(6vh,7vw);letter-spacing:.15em}
+#qrBig .bc b{color:#ffd43b;font-size:1.3em}
+#qrBig .x{position:absolute;top:2vh;right:2vw;width:64px;height:64px;border-radius:50%;border:4px solid #fff;background:#ff4d6d;color:#fff;font-size:34px;font-weight:900;cursor:pointer}
 #code{font-size:66px;font-weight:900;letter-spacing:8px;line-height:1}
 .sm{font-size:13px;color:#444;word-break:break-all}
 #netState{font-weight:700}
@@ -188,7 +196,7 @@ td.l{text-align:left}
       </div>
       <div class="card ljoin">
         <div class="jtop">
-          <div id="qr">載入中…</div>
+          <div id="qr" title="點我放大">載入中…</div>
           <div>
             <div class="sm">平板掃 QR，或打開網址輸入房號</div>
             <div id="code">----</div>
@@ -500,7 +508,7 @@ async function startHost(){
   $('#code').textContent=code;
   const url=location.origin+location.pathname+'?room='+code;
   $('#url').textContent=location.protocol==='file:'?'（目前是本機檔案，要放到網站上平板才能掃）':url;
-  try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qr').innerHTML=q.createImgTag(5,0)}catch(e){$('#qr').textContent='QR 載入失敗，請輸入房號'}
+  try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qr').innerHTML=q.createImgTag(5,0);H.qrBig=q.createDataURL(12,2);H.qrUrl=url}catch(e){$('#qr').textContent='QR 載入失敗，請輸入房號'}
   addEventListener('beforeunload',e=>{if(plist().some(p=>!p.bot)){e.preventDefault();e.returnValue=''}});
   setInterval(hostTick,50);requestAnimationFrame(draw);
 }
@@ -1199,6 +1207,13 @@ $('#goHost').onclick=()=>{ac();startHost()};
 $('#goJoin').onclick=()=>{ac();homeOn=false;buildJoin();show('join')};
 if(params.get('room')){homeOn=false;buildJoin();show('join')}
 }
+</script>
+<div id="qrBig"><button class="x" aria-label="關閉">✕</button><img alt="QR code"><div class="bc">房號 <b></b></div></div>
+<script>
+(function(){const B=document.getElementById("qrBig");
+  document.getElementById("qr").addEventListener("click",()=>{if(!H.qrBig)return;B.querySelector("img").src=H.qrBig;B.querySelector("b").textContent=document.getElementById("code").textContent;B.classList.add("on")});
+  B.addEventListener("click",()=>B.classList.remove("on"));
+  addEventListener("keydown",e=>{if(e.key==="Escape")B.classList.remove("on")});})();
 </script>
 </body>
 </html>
