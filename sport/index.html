@@ -153,6 +153,16 @@ td.l{text-align:left}
 #pQ>.qt{max-width:100%}
 #pOpts button{overflow:hidden;white-space:nowrap}
 #pOpts .ot{display:inline-block}
+#pOpts.sp{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#pQ .say{position:absolute;right:10px;top:10px;width:clamp(56px,10vw,90px);height:clamp(56px,10vw,90px);border-radius:50%;border:4px solid var(--ink);background:#ffd43b;font-size:clamp(28px,5vw,46px);box-shadow:0 4px 0 var(--ink);z-index:2}
+.spSlots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.spSlots span{width:clamp(40px,9vw,80px);height:clamp(52px,11vw,96px);border-bottom:6px solid var(--ink);display:grid;place-items:center;font-family:Verdana,sans-serif;font-weight:900;font-size:clamp(32px,7vw,64px);background:#fff;border-radius:10px 10px 0 0}
+.spSlots span.f{background:#fff3bf}
+.spTiles{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;min-height:0}
+#pOpts .spTiles button{width:clamp(56px,12vw,110px);height:clamp(56px,12vw,110px);font-family:Verdana,sans-serif;font-size:clamp(30px,7vw,60px);background:#ffe066;padding:0;white-space:nowrap}
+#pOpts .spTiles button:disabled{opacity:.2}
+.spCtl{display:flex;gap:10px;justify-content:center}
+#pOpts .spCtl button{font-size:clamp(18px,3.5vw,28px);padding:8px 18px;background:#fff}
 #pOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1.3;min-height:0}
 #pOpts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 #pOpts button{border:4px solid var(--ink);border-radius:22px;font-weight:900;font-size:clamp(28px,7vw,72px);box-shadow:0 6px 0 var(--ink);color:var(--ink);word-break:break-word;padding:4px;line-height:1.1}
@@ -220,6 +230,7 @@ td.l{text-align:left}
         <div id="divRow" class="chips sub"></div>
         <div id="quoRow" class="chips sub"></div>
         <div id="abcRow" class="chips sub"></div>
+        <div id="spRow" class="chips sub"></div>
         <div id="clkRow" class="chips sub"></div>
         <div class="row" style="margin-top:6px"><label class="chip upl" tabindex="0">＋ 上傳題庫檔（CSV / TXT）<input type="file" id="upFile" accept=".csv,.txt,text/csv,text/plain" hidden></label><button class="chip" id="tplBtn">下載題庫範本</button></div>
         <textarea id="bank" spellcheck="false" placeholder="一行一題，例如：&#10;apple=蘋果&#10;3+5=8&#10;題目|正確答案|錯的1|錯的2|錯的3"></textarea>
@@ -464,7 +475,7 @@ function bgm(name){BGM.name=name;clearInterval(BGM.timer);BGM.timer=null;BGM.ste
     if(p.dr){const d=p.dr[s%p.dr.length];if(d==='k')tone(110,.12,'sine',.16,0,45);else if(d==='s')noise(.09,.08,1800,.8);else if(d==='h')noise(.03,.035,7000,1)}},60000/bpm/2)}
 
 /* ================= 題目 ================= */
-const QTYPES=[['mul','九九乘法'],['add10','10 以內加減'],['add18','18 以內加減'],['clock','幾點鐘'],['add100','100 以內加減'],['div','除法'],['cmp','比大小'],['frac','幾分之幾'],['fadd','單位分數累加'],['abc','英文大小寫'],['bank','貼上題庫']];
+const QTYPES=[['mul','九九乘法'],['add10','10 以內加減'],['add18','18 以內加減'],['clock','幾點鐘'],['add100','100 以內加減'],['div','除法'],['cmp','比大小'],['frac','幾分之幾'],['fadd','單位分數累加'],['abc','英文大小寫'],['e3word','學扶三年級：單字'],['e3first','學扶三年級：開頭字母'],['e3exp','學扶三年級：常用語'],['e3listen','學扶三年級：聽力'],['spell','拼字（點字母）'],['bank','貼上題庫']];
 function numOpts(ans,near,min=0){const set=new Set([ans]);shuffle(near.filter(v=>v>=min&&v!==ans)).forEach(v=>{if(set.size<4)set.add(v)});let g=0;while(set.size<4&&g++<80){const d=ans+(rnd(2)?1:-1)*(1+rnd(6));if(d>=min)set.add(d)}
   const o=shuffle([...set]);return {o:o.map(String),a:o.indexOf(ans)}}
 function csvSplit(l){const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out}
@@ -481,6 +492,20 @@ function clockSVG(h,m){const ha=((h%12)+m/60)*30,ma=m*6,hand=(a,len,w,col)=>{con
   for(let i=0;i<60;i++){const r=i*6*Math.PI/180,L=i%5?6:12;s+=`<line x1="${(100+Math.sin(r)*86).toFixed(1)}" y1="${(100-Math.cos(r)*86).toFixed(1)}" x2="${(100+Math.sin(r)*(86-L)).toFixed(1)}" y2="${(100-Math.cos(r)*(86-L)).toFixed(1)}" stroke="#1d1a2e" stroke-width="${i%5?1.5:3}"/>`}
   for(let i=1;i<=12;i++){const r=i*30*Math.PI/180;s+=`<text x="${(100+Math.sin(r)*63).toFixed(1)}" y="${(100-Math.cos(r)*63+7).toFixed(1)}" font-size="20" font-weight="900" text-anchor="middle" fill="#1d1a2e" font-family="sans-serif">${i}</text>`}
   return s+hand(ha,42,9,'#e8413a')+hand(ma,68,6,'#2f7bf6')+'<circle cx="100" cy="100" r="7" fill="#1d1a2e"/></svg>'}
+// 學扶三年級英文（對應單元：字母 Aa–Zz、字母開頭音、常用語）— 自編單字表
+const W3=[['apple','🍎','蘋果'],['ant','🐜','螞蟻'],['bear','🐻','熊'],['ball','⚽','球'],['banana','🍌','香蕉'],['cat','🐱','貓'],['cake','🎂','蛋糕'],['cup','🥤','杯子'],
+  ['dog','🐶','狗'],['duck','🦆','鴨子'],['egg','🥚','蛋'],['elephant','🐘','大象'],['fish','🐟','魚'],['fox','🦊','狐狸'],['frog','🐸','青蛙'],['girl','👧','女孩'],['goat','🐐','山羊'],
+  ['hat','🎩','帽子'],['horse','🐴','馬'],['hand','✋','手'],['ink','🖋️','墨水'],['juice','🧃','果汁'],['jam','🍓','果醬'],['kite','🪁','風箏'],['king','👑','國王'],['key','🔑','鑰匙'],
+  ['lion','🦁','獅子'],['leg','🦵','腿'],['lemon','🍋','檸檬'],['monkey','🐒','猴子'],['milk','🥛','牛奶'],['moon','🌙','月亮'],['nose','👃','鼻子'],['nine','9️⃣','九'],['net','🥅','網子'],
+  ['orange','🍊','柳橙'],['ox','🐂','公牛'],['pig','🐷','豬'],['pen','🖊️','筆'],['panda','🐼','熊貓'],['queen','👸','女王'],['rabbit','🐰','兔子'],['red','🟥','紅色'],['rain','🌧️','雨'],
+  ['sun','☀️','太陽'],['six','6️⃣','六'],['star','⭐','星星'],['tiger','🐯','老虎'],['ten','🔟','十'],['tree','🌳','樹'],['umbrella','☂️','雨傘'],['up','⬆️','上面'],['van','🚐','廂型車'],
+  ['violin','🎻','小提琴'],['water','💧','水'],['watch','⌚','手錶'],['box','📦','盒子'],['yellow','🟨','黃色'],['yoyo','🪀','溜溜球'],['zebra','🦓','斑馬'],['zoo','🏞️','動物園'],
+  ['book','📕','書'],['bird','🐦','鳥'],['car','🚗','汽車'],['bag','🎒','書包'],['ruler','📏','尺']];
+const E3X=[['早安','Good morning.'],['午安','Good afternoon.'],['晚安（睡前）','Good night.'],['你好','Hello.'],['再見','Goodbye.'],['謝謝你','Thank you.'],['不客氣','You\'re welcome.'],
+  ['對不起','I\'m sorry.'],['安靜','Be quiet.'],['過來這裡','Come here.'],['起立','Stand up.'],['坐下','Sit down.'],['排隊','Line up.'],['舉手','Raise your hand.'],['看','Look.'],['聽','Listen.'],
+  ['打開你的書','Open your book.'],['闔上你的書','Close your book.'],['你好嗎？','How are you?'],['我很好','I\'m fine.'],['很高興認識你','Nice to meet you.'],['我的名字是…','My name is ...'],['你叫什麼名字？','What\'s your name?'],['請','Please.']];
+function spellPool(cfg){const src=cfg.spellSrc||'g3';if(src==='g3')return W3.map(([w,e,c])=>({w,h:`${e} ${c}`}));
+  return parseBank(bankText(cfg,src)||'').map(it=>{const A=/^[A-Za-z]{2,12}$/;return A.test(it.a)?{w:it.a,h:it.q}:A.test(it.q)?{w:it.q,h:it.a}:null}).filter(Boolean)}
 function genQ(cfg){
   const ok=t=>{if(QTYPES.some(q=>q[0]===t))return t!=='bank'||parseBank(cfg.bank).length>=2;const tx=bankText(cfg,t);return !!tx&&parseBank(tx).length>=2};
   let types=cfg.types.filter(ok);if(!types.length)types=['add10'];
@@ -510,6 +535,19 @@ function genQ(cfg){
     const cs=[...new Set([...(sim[L]||''),...shuffle([...AB])])].filter(x=>x!==L).slice(0,3);
     const conv=x=>toLow?x.toLowerCase():x,shown=toLow?L:L.toLowerCase(),o=shuffle([L,...cs]).map(conv);
     return {k,p:`${shown} 的${toLow?'小寫':'大寫'}`,o,a:o.indexOf(conv(L))}}
+  if(k==='e3word'){const [w,e,c]=pick(W3),set=new Set([w]);shuffle(W3.filter(x=>x[0]!==w&&(x[0][0]===w[0]||x[0].length===w.length)).map(x=>x[0])).forEach(x=>{if(set.size<4)set.add(x)});
+    while(set.size<4)set.add(pick(W3)[0]);const o=shuffle([...set]);return {k,p:`${e} ${c}`,o,a:o.indexOf(w)}}
+  if(k==='e3first'){const [w,e,c]=pick(W3.filter(x=>x[0]!=='box')),L=w[0],set=new Set([L]);const sim={b:'dpq',d:'bpq',p:'qbd',q:'pdg',m:'nw',n:'mh',f:'tv',v:'fw',c:'kse',k:'cg',g:'jq',j:'gy',s:'zc',z:'sx',r:'lw',l:'ri',i:'ej',e:'ia',a:'eo',o:'au',u:'oa',h:'nk',t:'fd',w:'vm',y:'jv',x:'zs'};
+    [...(sim[L]||'')].forEach(x=>{if(set.size<4)set.add(x)});while(set.size<4)set.add('abcdefghijklmnopqrstuvwxyz'[rnd(26)]);const o=shuffle([...set]);
+    return {k:'abc',p:`${e} ${c}：英文第一個字母？`,o,a:o.indexOf(L)}}
+  if(k==='e3listen'){if(rnd(3)){const it=pick(W3),set=new Set([it]);shuffle(W3.filter(x=>x!==it)).forEach(x=>{if(set.size<4)set.add(x)});const o=shuffle([...set]);
+      return {k,p:'🔊 聽一聽，是哪一個？',say:it[0],o:o.map(x=>`${x[1]} ${x[2]}`),a:o.indexOf(it)}}
+    const it=pick(E3X),set=new Set([it]);shuffle(E3X.filter(x=>x!==it)).forEach(x=>{if(set.size<4)set.add(x)});const o=shuffle([...set]);
+    return {k,p:'🔊 聽一聽，是什麼意思？',say:it[1].replace('...',''),o:o.map(x=>x[0]),a:o.indexOf(it)}}
+  if(k==='e3exp'){const [c,e]=pick(E3X),set=new Set([e]);shuffle(E3X.map(x=>x[1])).forEach(x=>{if(set.size<4)set.add(x)});const o=shuffle([...set]);return {k,p:c,o,a:o.indexOf(e)}}
+  if(k==='spell'){const pool=spellPool(cfg);const it=pool.length?pick(pool):{w:'apple',h:'🍎 蘋果'};const w=it.w.toLowerCase(),xs=[];const AL='abcdefghijklmnopqrstuvwxyz';
+    const extra=w.length<=8?2:1;while(xs.length<extra){const c=AL[rnd(26)];if(!w.includes(c)&&!xs.includes(c))xs.push(c)}
+    return {k,p:it.h,say:w,o:[w],a:0,sp:{n:w.length,tiles:shuffle([...w,...xs])}}}
   if(k==='div'){const tb=cfg.divs&&cfg.divs.length?cfg.divs:[2,3,4,5,6,7,8,9];const ml=cfg.quos&&cfg.quos.length?cfg.quos:[1,2,3,4,5,6,7,8,9];const d=pick(tb),q=pick(ml);
     return {k,p:`${d*q} ÷ ${d}`,...numOpts(q,[q+1,q-1,q+2,d,q+3],1)}}
   if(k==='cmp'){let a,b,pa;if(rnd(2)){a=rnd(100);b=rnd(4)?rnd(100):a;pa=a}else{const x=2+rnd(8),y=1+rnd(9);a=x*y;b=a+(rnd(3)-1)*(rnd(3)+1);pa=`${x}×${y}`}
@@ -608,7 +646,10 @@ function onJoin(cid,send,m){
   if(H.phase==='lobby')SFX.pop();
   renderRoster();
 }
-function pubQ(q){return {t:"q",id:q.id,p:q.p,o:q.o,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap}}
+function pubQ(q){return {t:"q",id:q.id,p:q.p,o:q.sp?[]:q.o,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap,sp:q.sp,say:q.say}}
+// 平板朗讀英文（聽力題、拼字題）
+function sayEn(t){try{const S=window.speechSynthesis;if(!S||!t)return;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;
+  const v=S.getVoices().find(v=>/^en[-_]US/i.test(v.lang))||S.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;S.speak(u)}catch(e){}}
 const CN=['零','一','二','三','四','五','六','七','八','九','十','十一','十二'];
 // 分數圖：n≤8 用圓餅，其他用長條
 function fracSVG(k,n){let s='';if(n<=8){s='<svg viewBox="0 0 200 200" style="height:100%;max-height:100%;width:auto;aspect-ratio:1">';
@@ -623,7 +664,7 @@ function giveQ(p){const q=genQ(H.cfg);q.id=++H.qid;q.t0=Date.now();p.q=q;hostSen
 function onAns(p,m){
   if(H.phase!=='play'||!p.q||m.id!==p.q.id)return;
   const now=Date.now();if(now<p.stun)return;
-  const q=p.q,ok=(m.i|0)===q.a,dt=(now-q.t0)/1000;
+  const q=p.q,ok=q.sp?String(m.s||'').toLowerCase()===q.o[0]:(m.i|0)===q.a,dt=(now-q.t0)/1000;
   p.n++;p.tsum+=Math.min(dt,20);
   if(ok){p.c++;p.combo++;p.best=Math.max(p.best,p.combo);p.bump=now;effect(p)}
   else{p.w++;p.combo=0;const k=q.p+'｜'+q.o[q.a];H.wrongs[k]=(H.wrongs[k]||0)+1;p.wr[k]=(p.wr[k]||0)+1}
@@ -689,7 +730,7 @@ function hostTick(){
     if(now>=H.cdEnd){H.phase='play';SFX.whistle();bgm('play');hostAll({t:'ph',ph:'play'});plist().forEach(p=>{if(p.online||p.bot)giveQ(p)})}}
   if(H.phase==='play'){
     const dt=.05;g.time+=dt;g.pull[0]*=.9;g.pull[1]*=.9;
-    plist().forEach(p=>{if(p.bot&&p.q&&now>=p.botAt){p.botAt=now+99999;const ok=Math.random()<p.skill;onAns(p,{id:p.q.id,i:ok?p.q.a:(p.q.a+1+rnd(p.q.o.length-1))%p.q.o.length})}
+    plist().forEach(p=>{if(p.bot&&p.q&&now>=p.botAt){p.botAt=now+99999;const ok=Math.random()<p.skill;onAns(p,p.q.sp?{id:p.q.id,s:ok?p.q.o[0]:'?'}:{id:p.q.id,i:ok?p.q.a:(p.q.a+1+rnd(p.q.o.length-1))%p.q.o.length})}
       else if(!p.bot&&p.online&&!p.q)giveQ(p)});
     if(g.mode==='boss')bossTick(g,now);
     if(g.mode==='rope')ropeTick(g,now);
@@ -788,6 +829,8 @@ function buildLobby(){
   $('#divRow').innerHTML=useDiv?'<span class="sm" style="align-self:center;width:5.5em">除以幾：</span>'+[2,3,4,5,6,7,8,9].map(n=>`<button class="chip${c.divs.includes(n)?' on':''}" data-dv="${n}">÷${n}</button>`).join(''):'';
   $('#quoRow').innerHTML=useDiv?'<span class="sm" style="align-self:center;width:5.5em">答案（商）：</span>'+[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip${c.quos.includes(n)?' on':''}" data-qo="${n}">${n}</button>`).join(''):'';
   $('#divRow').classList.toggle('hide',!useDiv);$('#quoRow').classList.toggle('hide',!useDiv);
+  const useSp=c.types.includes('spell');c.spellSrc=c.spellSrc||'g3';$('#spRow').classList.toggle('hide',!useSp);
+  $('#spRow').innerHTML=useSp?'<span class="sm" style="align-self:center;width:5.5em">拼字單字：</span>'+[['g3','學扶三年級單字'],...(c.bank?[['bank','貼上題庫']]:[]),...(c.banks||[]).map(b=>['u'+b.id,b.n])].map(([k,v])=>`<button class="chip${c.spellSrc===k?' on':''}" data-sps="${k}">${esc(v)}</button>`).join(''):'';
   const useAbc=c.types.includes('abc');$('#abcRow').classList.toggle('hide',!useAbc);
   $('#abcRow').innerHTML=useAbc?'<span class="sm" style="align-self:center;width:5.5em">大小寫：</span>'+[['u2l','看大寫選小寫'],['l2u','看小寫選大寫'],['mix','兩種混合']].map(([k,v])=>`<button class="chip${c.abc===k?' on':''}" data-abc="${k}">${v}</button>`).join(''):'';
   c.mults=c.mults||[1,2,3,4,5,6,7,8,9];
@@ -819,6 +862,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.dv){const n=+b.dataset.dv;c.divs=c.divs.includes(n)?c.divs.filter(x=>x!==n):[...c.divs,n].sort();if(!c.divs.length)c.divs=[n];saveCfg();buildLobby()}
   else if(b.dataset.qo){const n=+b.dataset.qo;c.quos=c.quos.includes(n)?c.quos.filter(x=>x!==n):[...c.quos,n].sort();if(!c.quos.length)c.quos=[n];saveCfg();buildLobby()}
   else if(b.dataset.abc){c.abc=b.dataset.abc;saveCfg();buildLobby()}
+  else if(b.dataset.sps){c.spellSrc=b.dataset.sps;saveCfg();buildLobby()}
   else if(b.dataset.del){const bk=c.banks.find(x=>String(x.id)===b.dataset.del);if(bk&&b.dataset.sure){c.banks=c.banks.filter(x=>x!==bk);c.types=c.types.filter(t=>t!=='u'+bk.id);if(!c.types.length)c.types=['add10'];saveCfg();buildLobby()}
     else if(bk){b.dataset.sure=1;b.textContent='確定刪除？';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×'}},2500)}}
   else if(b.dataset.d){c.dur=+b.dataset.d;saveCfg();buildLobby()}
@@ -1271,10 +1315,19 @@ function showQ(q){if(P.phase!=='play')return;$('#pWait').classList.add('hide');$
   if(q.clk)Q.innerHTML=clockSVG(q.clk[0],q.clk[1]);else if(q.fr)Q.innerHTML=`<div class="frbox"><div class="frpic">${fracSVG(q.fr[0],q.fr[1])}</div><div class="frcap">${esc(q.cap||'')}</div></div>`;else Q.innerHTML=`<div class="qt">${fracHTML(q.p)}</div>`;
   Q.style.fontSize=q.fr?'':plen>8?`clamp(28px,${Math.max(5,60/plen)}vw,90px)`:'';
   const o=$('#pOpts');o.className=(q.o.length===3?'c3':'')+(q.k==='abc'?' abc':'');o.innerHTML=q.o.map((x,i)=>`<button class="o${i}" data-i="${i}"><span class="ot">${fracHTML(x)}</span></button>`).join('');
+  if(q.say){Q.insertAdjacentHTML('beforeend','<button class="say" aria-label="再聽一次">🔊</button>');setTimeout(()=>sayEn(q.say),250)}
+  if(q.sp){o.className='sp';P.spU=[];o.innerHTML=`<div class="spSlots">${'<span></span>'.repeat(q.sp.n)}</div><div class="spTiles">${q.sp.tiles.map((c,i)=>`<button data-t="${i}">${esc(c)}</button>`).join('')}</div><div class="spCtl"><button data-bk="1">⌫ 退一格</button><button data-clr="1">重來</button></div>`}
   fitQ();
-  [...o.children].forEach(b=>{if(b.textContent.length>6)b.style.fontSize='clamp(20px,4.5vw,40px)'});
+  if(!q.sp)[...o.children].forEach(b=>{if(b.textContent.length>6)b.style.fontSize='clamp(20px,4.5vw,40px)'});
   P.lock=false;$('#pFb').className='';$('#pFb').innerHTML=''}
-$('#pOpts').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||P.lock||!P.q||!P.conn)return;P.lock=true;b.style.outline='6px solid #1d1a2e';
+$('#pQ').addEventListener('click',e=>{if(e.target.closest('.say')&&P.q)sayEn(P.q.say)});
+function spDraw(){const q=P.q,sl=[...document.querySelectorAll('.spSlots span')];sl.forEach((s,i)=>{const u=P.spU[i];s.textContent=u!=null?q.sp.tiles[u]:'';s.classList.toggle('f',u!=null)});
+  document.querySelectorAll('.spTiles button').forEach(b=>b.disabled=P.spU.includes(+b.dataset.t))}
+$('#pOpts').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||P.lock||!P.q||!P.conn)return;
+  if(P.q.sp){if(b.dataset.bk){P.spU.pop();spDraw();return}if(b.dataset.clr){P.spU=[];spDraw();return}
+    if(b.dataset.t==null||b.disabled||P.spU.length>=P.q.sp.n)return;P.spU.push(+b.dataset.t);spDraw();if(P.sndOn)SFX.pop();
+    if(P.spU.length===P.q.sp.n){P.lock=true;const s=P.spU.map(i=>P.q.sp.tiles[i]).join('');P.conn.send({t:'ans',id:P.q.id,s});clearTimeout(P.unl);P.unl=setTimeout(()=>{P.lock=false},3000)}return}
+  P.lock=true;b.style.outline='6px solid #1d1a2e';
   P.conn.send({t:'ans',id:P.q.id,i:+b.dataset.i});clearTimeout(P.unl);P.unl=setTimeout(()=>{P.lock=false},3000)});
 function onFb(m){clearTimeout(P.unl);const fb=$('#pFb');P.fbUntil=Date.now()+m.wait;P.q=m.q;
   if(m.ok){fb.className='ok';fb.innerHTML=`<div><div class="t">答對！</div><div class="s">${m.combo>=3?'連擊 ×'+m.combo+'！':'好棒，繼續！'}</div></div>`;if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){};if(P.sndOn)SFX.ok()}
