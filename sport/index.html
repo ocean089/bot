@@ -269,7 +269,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const params=new URLSearchParams(location.search);
 const show=id=>document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
-const CLASSES=["一甲","一乙","二甲","二乙","三甲","三乙","四甲","四乙","五甲","五乙","六甲","六乙"],SEATS=28;
+const CLASSES=["一甲","一乙","二甲","二乙","三甲","三乙","四甲","四乙","五甲","五乙","六甲","六乙"],SEATS=28,SEAT_EXTRA={"六乙":29},seatsOf=c=>SEAT_EXTRA[c]||SEATS;
 const TEAMS=[['藍隊','#2f7bf6'],['紅隊','#ef4444'],['綠隊','#1fa855'],['黃隊','#e0a800'],['紫隊','#9b5cf6'],['橘隊','#f97316']];
 const PREFIX="kangle-sport-v1-";
 const fmtT=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -527,7 +527,7 @@ function hostRecv(cid,m,send){
 }
 function onJoin(cid,send,m){
   const cls=CLASSES.includes(m.cls)?m.cls:null,seat=m.seat|0;
-  if(!cls||seat<1||seat>SEATS)return send({t:'err',msg:'班級或座號不正確'});
+  if(!cls||seat<1||seat>seatsOf(cls))return send({t:'err',msg:'班級或座號不正確'});
   const key=cls+'-'+seat;let p=H.players[key];
   if(p&&p.cid&&p.cid!==cid&&p.online&&!p.bot)hostSend(p,{t:'kick',msg:'這個座號在別台平板登入了'});
   if(!p){p=H.players[key]=newPlayer(key,{cls,seat});p.team=smallestTeam();if(H.phase!=='lobby')feed(`${cls} ${seat}號 加入比賽！`,'#fff')}
@@ -1113,11 +1113,12 @@ const P={conn:null,phase:'lobby',q:null,lock:false,fbUntil:0,pend:null,team:0,tc
 function buildJoin(){
   $('#jCode').value=params.get('room')||LS.get('ks.room','')||'';
   $('#jCls').innerHTML=CLASSES.map(c=>`<button data-c="${c}" class="${ME.cls===c?'on':''}">${c}</button>`).join('');
-  $('#jSeat').innerHTML=Array.from({length:SEATS},(_,i)=>`<button data-s="${i+1}" class="${ME.seat===i+1?'on':''}">${i+1}</button>`).join('');
+  rSeats();
   $('#jName').value=ME.name||'';
   const box=$('#jAv');box.innerHTML='';AVS.forEach((_,i)=>{const b=document.createElement('button');b.dataset.a=i;b.className=ME.av===i?'on':'';b.appendChild(avCanvas(i,'#2f7bf6',90,112));box.appendChild(b)});
 }
-$('#jCls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ME.cls=b.dataset.c;[...$('#jCls').children].forEach(x=>x.classList.toggle('on',x===b))});
+function rSeats(){const n=seatsOf(ME.cls);if(ME.seat>n)ME.seat=0;$('#jSeat').innerHTML=Array.from({length:n},(_,i)=>`<button data-s="${i+1}" class="${ME.seat===i+1?'on':''}">${i+1}</button>`).join('')}
+$('#jCls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ME.cls=b.dataset.c;[...$('#jCls').children].forEach(x=>x.classList.toggle('on',x===b));rSeats()});
 $('#jSeat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ME.seat=+b.dataset.s;[...$('#jSeat').children].forEach(x=>x.classList.toggle('on',x===b))});
 $('#jAv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ME.av=+b.dataset.a;[...$('#jAv').children].forEach(x=>x.classList.toggle('on',x===b))});
 $('#jGo').onclick=async()=>{
