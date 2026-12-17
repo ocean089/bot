@@ -125,7 +125,7 @@ td.l{text-align:left}
   .jL{grid-column:1;grid-row:1;overflow:auto}
   .jR{grid-column:2;grid-row:1;overflow:auto;display:flex;flex-direction:column;min-height:0}
   .jR .avs{overflow:auto;grid-template-columns:repeat(8,minmax(0,1fr));padding-right:4px}
-  .jB{grid-column:1 / span 2;grid-row:2;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+  .jB{grid-column:1 / span 2;grid-row:2;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:14px}
   .jB #jGo{margin-top:6px;order:2}
   .jB #jMsg{order:3}
   .jB .homeLink{order:1}
@@ -289,7 +289,8 @@ td.l{text-align:left}
     <div class="jB">
       <button id="jGo" class="big">加入！</button>
       <p id="jMsg"></p>
-      <button id="jHome" class="homeLink">← 回首頁</button>
+      <button id="jClear" class="homeLink">🧹 清除資料（換人）</button>
+    <button id="jHome" class="homeLink">← 回首頁</button>
     </div>
   </div>
 </section>
@@ -961,6 +962,7 @@ $('#cPause').onclick=()=>{if(H.phase==='play'){H.phase='pause';hostAll({t:'ph',p
 $('#cEnd').onclick=()=>{if(H.phase==='play'||H.phase==='pause'||H.phase==='count'){if(H.phase==='count'){backToLobby();return}endGame()}};
 const sndUI=()=>{$('#cSnd').classList.toggle('off',!SND.on);$('#cMus').classList.toggle('off',!BGM.on)};sndUI();
 $('#cHome').onclick=()=>{location.href=location.pathname};
+$('#jClear').onclick=()=>{const room=$('#jCode').value;clearMe();buildJoin();$('#jCode').value=room;$('#jMsg').textContent='資料已清除，請選自己的班級和座號'};
 $('#jHome').onclick=()=>{location.href=location.pathname};
 $('#cSnd').onclick=()=>{SND.on=!SND.on;LS.set('ks.snd',SND.on);sndUI()};
 $('#cNext').onclick=()=>{ac();if(!BGM.on){BGM.on=true;LS.set('ks.mus',true);sndUI()}bgm(H.phase==='play'?'play':'lobby')};
@@ -1340,10 +1342,14 @@ function drawHud(c,t,g,now){
   g.feed=g.feed.filter(f=>now-f.t0<4500);g.feed.forEach((f,i)=>{c.save();c.globalAlpha=Math.min(1,(4500-(now-f.t0))/500);c.fillStyle='rgba(29,26,46,.75)';rr(c,fp[0]-200,fp[1]+i*40,400,34,10);c.fill();label(c,f.txt,fp[0],fp[1]+17+i*40,18,f.col);c.restore()})}
 
 /* ================= 學生端 ================= */
-const ME=Object.assign({cls:'',seat:0,name:'',av:rnd(AVS.length)},LS.get('ks.me',{}));
+// 學生資料只存在「這個分頁」：重新整理還記得（可以斷線重連），關掉分頁或瀏覽器就自動清掉，下一班不會看到上一班的資料
+const SS={get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+try{localStorage.removeItem('ks.me');localStorage.removeItem('ks.room')}catch(e){}
+const ME=Object.assign({cls:'',seat:0,name:'',av:rnd(AVS.length)},SS.get('ks.me',{}));
+function clearMe(){SS.del('ks.me');SS.del('ks.room');Object.assign(ME,{cls:'',seat:0,name:'',av:rnd(AVS.length)})}
 const P={conn:null,phase:'lobby',q:null,lock:false,fbUntil:0,pend:null,team:0,tc:'#2f7bf6',mode:'tug',lastMsg:0,kicked:false,retry:null,sndOn:LS.get('ks.ssnd',false)};
 function buildJoin(){
-  $('#jCode').value=params.get('room')||LS.get('ks.room','')||'';
+  $('#jCode').value=params.get('room')||SS.get('ks.room','')||'';
   $('#jCls').innerHTML=CLASSES.map(c=>`<button data-c="${c}" class="${ME.cls===c?'on':''}">${c}</button>`).join('');
   rSeats();
   $('#jName').value=ME.name||'';
@@ -1358,7 +1364,7 @@ $('#jGo').onclick=async()=>{
   if(code.length!==4)return $('#jMsg').textContent='房號是 4 個數字喔';
   if(!ME.cls)return $('#jMsg').textContent='請選班級';
   if(!ME.seat)return $('#jMsg').textContent='請選座號';
-  LS.set('ks.me',ME);LS.set('ks.room',code);P.code=code;
+  SS.set('ks.me',ME);SS.set('ks.room',code);P.code=code;
   $('#jMsg').textContent='連線中…';$('#jGo').disabled=true;ac();
   try{await connectStudent();show('play');setWait('加入成功！','看大螢幕，等老師開始')}
   catch(e){$('#jMsg').textContent=e.message||'連線失敗'}
@@ -1456,7 +1462,9 @@ function onSt(m){
 }
 function onEnd(m){P.phase='end';P.q=null;clearTimeout(P.fbT);$('#pStat').innerHTML='';$('#pStat').className='';
   setWait(m.head,m.good?'太棒了！':'沒關係，下一場再加油！',`<div class="myStats"><div><b>${m.c}</b>答對</div><div><b>${m.w}</b>答錯</div><div><b>${m.acc}%</b>正確率</div><div><b>${m.best}</b>最高連擊</div></div>${m.aw.map(a=>`<div class="badge">得到「${esc(a)}」</div>`).join('')}`);
-  $('#pWait').classList.add('end')}
+  $('#pWait').classList.add('end');
+  $('#pWait').insertAdjacentHTML('beforeend','<button id="pNext" class="big" style="margin-top:14px;font-size:22px;padding:10px 20px">🧹 換下一位同學（清除我的資料）</button>');
+  $('#pNext').onclick=()=>{const room=P.code||SS.get('ks.room','');clearMe();try{P.conn&&P.conn.close&&P.conn.close()}catch(e){}location.href=location.pathname+(room?'?room='+room:'')}}
 
 /* ================= 入口 ================= */
 $('#goHost').onclick=()=>{ac();startHost()};
