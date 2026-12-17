@@ -149,12 +149,24 @@ td.l{text-align:left}
 .alert{animation:blink .5s infinite alternate}
 @keyframes blink{to{background:#ffd6d6}}
 #pMain{flex:1;position:relative;display:flex;flex-direction:column;padding:6px 14px 14px;gap:12px;min-height:0}
-#pQ{flex:1;display:grid;place-items:center;background:#fff;border:4px solid var(--ink);border-radius:24px;font-weight:900;font-size:clamp(40px,11vw,120px);text-align:center;padding:8px;min-height:0;line-height:1.1;word-break:break-word}
+#pQ{flex:1;display:grid;place-items:center;background:#fff;border:4px solid var(--ink);border-radius:24px;font-weight:900;font-size:clamp(40px,11vw,120px);text-align:center;padding:8px;min-height:0;line-height:1.1;word-break:keep-all;overflow:hidden}
+#pQ>.qt{max-width:100%}
+#pOpts button{overflow:hidden;white-space:nowrap}
+#pOpts .ot{display:inline-block}
 #pOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1.3;min-height:0}
 #pOpts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 #pOpts button{border:4px solid var(--ink);border-radius:22px;font-weight:900;font-size:clamp(28px,7vw,72px);box-shadow:0 6px 0 var(--ink);color:var(--ink);word-break:break-word;padding:4px;line-height:1.1}
 #pOpts button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 #pOpts button:disabled{opacity:.55}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .12em;font-size:.8em}
+.fr b{border-bottom:.08em solid currentColor;padding:0 .12em .04em;font-weight:900}
+.fr i{font-style:normal;padding-top:.04em;font-weight:900}
+#pQ{position:relative}
+.frbox{position:absolute;inset:10px;display:flex;flex-direction:column;align-items:center}
+.frpic{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;width:100%}
+.frpic svg{height:100%;max-width:100%}
+.frcap{font-size:clamp(20px,4vw,36px);font-weight:900}
+#pQ.abc,#pOpts.abc button{font-family:Verdana,"Trebuchet MS","Noto Sans TC",sans-serif}
 .o0{background:#ff8787}.o1{background:#74c0fc}.o2{background:#ffd43b}.o3{background:#8ce99a}
 #pFb{position:absolute;inset:0;display:grid;place-items:center;border-radius:24px;pointer-events:none;font-weight:900;text-align:center;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;opacity:0}
 #pFb.ok{background:rgba(64,192,87,.85);opacity:1;animation:pop .35s}
@@ -205,6 +217,9 @@ td.l{text-align:left}
         <div id="typeBtns" class="chips"></div>
         <div id="tabRow" class="chips sub"></div>
         <div id="mulRow" class="chips sub"></div>
+        <div id="divRow" class="chips sub"></div>
+        <div id="quoRow" class="chips sub"></div>
+        <div id="abcRow" class="chips sub"></div>
         <div id="clkRow" class="chips sub"></div>
         <div class="row" style="margin-top:6px"><label class="chip upl" tabindex="0">＋ 上傳題庫檔（CSV / TXT）<input type="file" id="upFile" accept=".csv,.txt,text/csv,text/plain" hidden></label><button class="chip" id="tplBtn">下載題庫範本</button></div>
         <textarea id="bank" spellcheck="false" placeholder="一行一題，例如：&#10;apple=蘋果&#10;3+5=8&#10;題目|正確答案|錯的1|錯的2|錯的3"></textarea>
@@ -422,15 +437,34 @@ const SFX={
 };
 const midi=n=>440*Math.pow(2,(n-69)/12);
 const BGM={on:LS.get('ks.mus',true),timer:null,step:0,name:null};
+// 多首原創小曲，每次進入隨機挑一首（不會連續重複）
+const TRACKS={
+  lobby:[
+    {bpm:104,w:'square',mel:[67,null,72,null,76,null,74,72,69,null,72,null,74,null,null,null,67,null,72,null,76,null,79,76,74,null,72,null,72,null,null,null],bass:[48,null,null,null,55,null,null,null,53,null,null,null,55,null,null,null]},
+    {bpm:92,w:'sine',v:.06,mel:[72,null,null,76,null,null,79,null,77,null,76,null,74,null,null,null,71,null,null,74,null,null,77,null,76,null,74,null,72,null,null,null],bass:[48,null,null,null,55,null,null,null,53,null,null,null,55,null,null,null]},
+    {bpm:120,w:'triangle',v:.07,mel:[67,null,71,74,null,71,69,null,72,76,null,72,67,null,71,74,null,79,78,null,76,74,null,null],bass:[43,null,null,47,null,null,45,null,null,48,null,null,43,null,null,50,null,null,43,null,null,null,null,null]},
+    {bpm:100,w:'square',mel:[64,67,69,null,67,64,62,null,60,62,64,null,67,null,null,null,64,67,69,null,72,69,67,null,64,62,60,null,60,null,null,null],bass:[48,null,52,null,45,null,52,null,41,null,48,null,43,null,50,null],dr:'k...h...k...h...'}
+  ],
+  play:[
+    {bpm:152,w:'square',mel:[72,null,76,79,76,null,72,74,76,76,74,72,74,null,null,null,72,null,76,79,81,null,79,76,74,76,74,72,72,null,null,null],bass:[48,null,55,null,48,null,55,null,53,null,60,null,53,null,60,null,48,null,55,null,45,null,52,null,50,null,55,null,48,null,55,null],dr:'k.h.s.h.k.h.s.h.'},
+    {bpm:132,w:'triangle',v:.08,mel:[60,64,67,72,67,64,67,null,62,65,69,74,69,65,69,null,64,67,72,76,72,67,72,null,74,72,71,72,74,null,72,null],bass:[48,null,55,null,48,null,55,null,50,null,57,null,50,null,57,null,52,null,55,null,52,null,55,null,55,null,55,null,48,null,null,null],dr:'k...s...k.k.s...'},
+    {bpm:168,w:'sawtooth',v:.022,mel:[69,72,76,72,69,72,76,79,77,76,74,72,74,null,null,null,69,72,76,72,69,72,76,81,79,77,76,74,76,null,null,null],bass:[45,null,52,null,45,null,52,null,50,null,57,null,52,null,59,null],dr:'k.hhs.hhk.hhs.hh'},
+    {bpm:144,w:'square',mel:[65,null,69,72,null,69,74,72,69,null,67,65,67,null,null,null,65,null,69,72,null,74,77,74,72,null,69,67,65,null,null,null],bass:[41,null,48,null,46,null,53,null,41,null,48,null,43,null,48,null],dr:'k.h.s.h.k.hks.h.'},
+    {bpm:160,w:'square',v:.025,mel:[67,71,74,79,74,71,74,79,76,72,76,79,76,72,76,79,74,71,74,78,74,71,74,78,79,null,78,null,76,null,74,null],bass:[43,null,43,null,48,null,48,null,50,null,50,null,43,null,null,null],dr:'k.s.k.s.k.s.kks.'},
+    {bpm:138,w:'triangle',v:.08,mel:[74,null,72,74,77,null,74,null,72,null,69,72,74,null,null,null,74,null,72,74,77,null,79,null,81,null,79,77,74,null,null,null],bass:[50,null,57,null,48,null,55,null,46,null,53,null,45,null,52,null],dr:'k..hs..hk.k.s..h'}
+  ]};
 const PATS={
   lobby:{bpm:104,mel:[67,null,72,null,76,null,74,72,69,null,72,null,74,null,null,null,67,null,72,null,76,null,79,76,74,null,72,null,72,null,null,null],bass:[48,null,null,null,55,null,null,null,53,null,null,null,55,null,null,null]},
   play:{bpm:152,mel:[72,null,76,79,76,null,72,74,76,76,74,72,74,null,null,null,72,null,76,79,81,null,79,76,74,76,74,72,72,null,null,null],bass:[48,null,55,null,48,null,55,null,53,null,60,null,53,null,60,null,48,null,55,null,45,null,52,null,50,null,55,null,48,null,55,null]}
 };
-function bgm(name){BGM.name=name;clearInterval(BGM.timer);BGM.timer=null;BGM.step=0;const p=PATS[name];if(!p||!BGM.on||!AC)return;
-  BGM.timer=setInterval(()=>{if(!SND.on)return;const s=BGM.step++;const n=p.mel[s%p.mel.length];if(n!=null)tone(midi(n),.13,'square',.03);const b=p.bass[s%p.bass.length];if(b!=null)tone(midi(b),.2,'triangle',.07)},60000/p.bpm/2)}
+function bgm(name){BGM.name=name;clearInterval(BGM.timer);BGM.timer=null;BGM.step=0;if(!name||!BGM.on||!AC)return;
+  const list=TRACKS[name]||[PATS[name]];if(!list[0])return;BGM.last=BGM.last||{};let i=Math.floor(Math.random()*list.length);if(list.length>1&&i===BGM.last[name])i=(i+1+Math.floor(Math.random()*(list.length-1)))%list.length;BGM.last[name]=i;
+  const p=list[i],shift=[0,0,2,-2,5][Math.floor(Math.random()*5)],bpm=p.bpm*(.95+Math.random()*.1);
+  BGM.timer=setInterval(()=>{if(!SND.on)return;const s=BGM.step++;const n=p.mel[s%p.mel.length];if(n!=null)tone(midi(n+shift),.13,p.w||'square',p.v||.03);const b=p.bass[s%p.bass.length];if(b!=null)tone(midi(b+shift),.2,'triangle',.07);
+    if(p.dr){const d=p.dr[s%p.dr.length];if(d==='k')tone(110,.12,'sine',.16,0,45);else if(d==='s')noise(.09,.08,1800,.8);else if(d==='h')noise(.03,.035,7000,1)}},60000/bpm/2)}
 
 /* ================= 題目 ================= */
-const QTYPES=[['mul','九九乘法'],['add10','10 以內加減'],['add18','18 以內加減'],['clock','幾點鐘'],['add100','100 以內加減'],['div','除法'],['cmp','比大小'],['bank','貼上題庫']];
+const QTYPES=[['mul','九九乘法'],['add10','10 以內加減'],['add18','18 以內加減'],['clock','幾點鐘'],['add100','100 以內加減'],['div','除法'],['cmp','比大小'],['frac','幾分之幾'],['fadd','單位分數累加'],['abc','英文大小寫'],['bank','貼上題庫']];
 function numOpts(ans,near,min=0){const set=new Set([ans]);shuffle(near.filter(v=>v>=min&&v!==ans)).forEach(v=>{if(set.size<4)set.add(v)});let g=0;while(set.size<4&&g++<80){const d=ans+(rnd(2)?1:-1)*(1+rnd(6));if(d>=min)set.add(d)}
   const o=shuffle([...set]);return {o:o.map(String),a:o.indexOf(ans)}}
 function csvSplit(l){const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out}
@@ -462,7 +496,21 @@ function genQ(cfg){
     const o=shuffle([...set]);return {k,p:'時鐘',clk:[h,m],o,a:o.indexOf(key)}}
   if(k==='mul'){const tb=cfg.tables.length?cfg.tables:[2,3,4,5,6,7,8,9];const ml=cfg.mults&&cfg.mults.length?cfg.mults:[1,2,3,4,5,6,7,8,9];const a=pick(tb),b=pick(ml),ans=a*b;
     return {k,p:`${a} × ${b}`,...numOpts(ans,[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,ans+1,ans-1,ans+10],1)}}
-  if(k==='div'){const tb=cfg.tables.length?cfg.tables:[2,3,4,5,6,7,8,9];const ml=cfg.mults&&cfg.mults.length?cfg.mults:[1,2,3,4,5,6,7,8,9];const d=pick(tb),q=pick(ml);
+  if(k==='frac'){const n=2+rnd(9),kk=1+rnd(n-1),fr=`${kk}/${n}`,cands=[`${n-kk}/${n}`,`${n}/${kk}`,`${kk}/${n+1}`,`${kk+1}/${n}`,`${Math.max(1,kk-1)}/${n}`,`${kk}/${Math.max(2,n-1)}`].filter(x=>x!==fr&&!/^0\//.test(x));
+    const set=new Set([fr]);shuffle(cands).forEach(x=>{if(set.size<4)set.add(x)});const o=shuffle([...set]);
+    if(rnd(2))return {k,p:`分數圖 ${fr}`,cap:'塗色的部分是幾分之幾？',fr:[kk,n],o,a:o.indexOf(fr)};
+    return {k,p:`${CN[n]}分之${CN[kk]}`,o,a:o.indexOf(fr)}}
+  if(k==='fadd'){const n=2+rnd(9),cnt=2+rnd(n-1),fr=cnt===n?'1':`${cnt}/${n}`,v=rnd(3);
+    if(v===2){const o0=numOpts(cnt,[cnt+1,cnt-1,n,cnt+2],1);return {k,p:`${cnt}/${n} 是幾個 1/${n}？`,o:o0.o.map(x=>x+' 個'),a:o0.a}}
+    const p=v===0?Array(cnt).fill(`1/${n}`).join(' + '):`${cnt} 個 1/${n} 是多少？`;
+    const cands=[`${cnt}/${n*cnt}`,`${cnt+1}/${n}`,`${Math.max(1,cnt-1)}/${n}`,`1/${n}`,`${n}/${cnt}`,`${cnt}/${n+cnt}`].filter(x=>x!==fr&&x!==`${n}/${n}`);
+    const set=new Set([fr]);shuffle(cands).forEach(x=>{if(set.size<4)set.add(x)});const o=shuffle([...set]);return {k,p,o,a:o.indexOf(fr)}}
+  if(k==='abc'){const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ';const L=pick([...AB]);const toLow=cfg.abc==='l2u'?false:cfg.abc==='u2l'?true:!!rnd(2);
+    const sim={B:'DPRE',D:'BPOQ',P:'QBDR',Q:'PDOG',M:'NWH',N:'MHU',U:'NVW',W:'MVN',I:'JLT',J:'IGL',L:'IJT',H:'NKM',G:'QCJ',A:'EHR',E:'FAB',F:'ETP',C:'OGE',O:'QCD',V:'UWY',Y:'VTX',T:'FIL',K:'HXR',R:'PBK',S:'ZCX',Z:'SNX',X:'KYZ'};
+    const cs=[...new Set([...(sim[L]||''),...shuffle([...AB])])].filter(x=>x!==L).slice(0,3);
+    const conv=x=>toLow?x.toLowerCase():x,shown=toLow?L:L.toLowerCase(),o=shuffle([L,...cs]).map(conv);
+    return {k,p:`${shown} 的${toLow?'小寫':'大寫'}`,o,a:o.indexOf(conv(L))}}
+  if(k==='div'){const tb=cfg.divs&&cfg.divs.length?cfg.divs:[2,3,4,5,6,7,8,9];const ml=cfg.quos&&cfg.quos.length?cfg.quos:[1,2,3,4,5,6,7,8,9];const d=pick(tb),q=pick(ml);
     return {k,p:`${d*q} ÷ ${d}`,...numOpts(q,[q+1,q-1,q+2,d,q+3],1)}}
   if(k==='cmp'){let a,b,pa;if(rnd(2)){a=rnd(100);b=rnd(4)?rnd(100):a;pa=a}else{const x=2+rnd(8),y=1+rnd(9);a=x*y;b=a+(rnd(3)-1)*(rnd(3)+1);pa=`${x}×${y}`}
     const o=['＞','＜','＝'];return {k,p:`${pa} ○ ${b}`,o,a:a>b?0:a<b?1:2}}
@@ -560,7 +608,17 @@ function onJoin(cid,send,m){
   if(H.phase==='lobby')SFX.pop();
   renderRoster();
 }
-function pubQ(q){return {t:"q",id:q.id,p:q.p,o:q.o,k:q.k,clk:q.clk}}
+function pubQ(q){return {t:"q",id:q.id,p:q.p,o:q.o,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap}}
+const CN=['零','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+// 分數圖：n≤8 用圓餅，其他用長條
+function fracSVG(k,n){let s='';if(n<=8){s='<svg viewBox="0 0 200 200" style="height:100%;max-height:100%;width:auto;aspect-ratio:1">';
+    for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n,x0=100+90*Math.cos(a0),y0=100+90*Math.sin(a0),x1=100+90*Math.cos(a1),y1=100+90*Math.sin(a1);
+      s+=`<path d="M100 100 L${x0.toFixed(1)} ${y0.toFixed(1)} A90 90 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${i<k?'#ffb703':'#fff'}" stroke="#1d1a2e" stroke-width="4" stroke-linejoin="round"/>`}
+    return s+'</svg>'}
+  const w=360/n;s='<svg viewBox="0 0 380 110" style="height:100%;max-height:100%;width:auto;max-width:100%">';
+  for(let i=0;i<n;i++)s+=`<rect x="${(10+i*w).toFixed(1)}" y="15" width="${w.toFixed(1)}" height="80" fill="${i<k?'#ffb703':'#fff'}" stroke="#1d1a2e" stroke-width="4"/>`;
+  return s+'</svg>'}
+const fracHTML=s=>esc(s).replace(/(\d+)\/(\d+)/g,'<span class="fr"><b>$1</b><i>$2</i></span>');
 function giveQ(p){const q=genQ(H.cfg);q.id=++H.qid;q.t0=Date.now();p.q=q;hostSend(p,pubQ(q));if(p.bot)p.botAt=Date.now()+1300+Math.random()*2600;return q}
 function onAns(p,m){
   if(H.phase!=='play'||!p.q||m.id!==p.q.id)return;
@@ -726,7 +784,12 @@ function buildLobby(){
   $('#modeBtns').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="mode${c.mode===k?' on':''}" data-m="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('');
   $('#modeDesc').textContent='玩法：'+MODES[c.mode][1];
   $('#typeBtns').innerHTML=QTYPES.map(([k,v])=>`<button class="chip${c.types.includes(k)?' on':''}" data-t="${k}">${v}</button>`).join('')+(c.banks||[]).map(b=>`<button class="chip${c.types.includes("u"+b.id)?" on":""}" data-t="u${b.id}">${esc(b.n)}（${parseBank(b.t).length} 題）</button><button class="chip x" data-del="${b.id}" title="刪除這個題庫">×</button>`).join("");
-  const useTab=c.types.includes('mul')||c.types.includes('div');
+  const useTab=c.types.includes('mul'),useDiv=c.types.includes('div');c.divs=c.divs||[2,3,4,5,6,7,8,9];c.quos=c.quos||[1,2,3,4,5,6,7,8,9];c.abc=c.abc||'mix';
+  $('#divRow').innerHTML=useDiv?'<span class="sm" style="align-self:center;width:5.5em">除以幾：</span>'+[2,3,4,5,6,7,8,9].map(n=>`<button class="chip${c.divs.includes(n)?' on':''}" data-dv="${n}">÷${n}</button>`).join(''):'';
+  $('#quoRow').innerHTML=useDiv?'<span class="sm" style="align-self:center;width:5.5em">答案（商）：</span>'+[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip${c.quos.includes(n)?' on':''}" data-qo="${n}">${n}</button>`).join(''):'';
+  $('#divRow').classList.toggle('hide',!useDiv);$('#quoRow').classList.toggle('hide',!useDiv);
+  const useAbc=c.types.includes('abc');$('#abcRow').classList.toggle('hide',!useAbc);
+  $('#abcRow').innerHTML=useAbc?'<span class="sm" style="align-self:center;width:5.5em">大小寫：</span>'+[['u2l','看大寫選小寫'],['l2u','看小寫選大寫'],['mix','兩種混合']].map(([k,v])=>`<button class="chip${c.abc===k?' on':''}" data-abc="${k}">${v}</button>`).join(''):'';
   c.mults=c.mults||[1,2,3,4,5,6,7,8,9];
   $('#tabRow').innerHTML=useTab?'<span class="sm" style="align-self:center;width:5.5em">幾的乘法：</span>'+[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip${c.tables.includes(n)?' on':''}" data-n="${n}">${n}</button>`).join(''):'';
   $('#mulRow').innerHTML=useTab?'<span class="sm" style="align-self:center;width:5.5em">乘以幾：</span>'+[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip${c.mults.includes(n)?' on':''}" data-x="${n}">×${n}</button>`).join(''):'';
@@ -753,6 +816,9 @@ document.addEventListener('click',e=>{
   else if(b.dataset.n){const n=+b.dataset.n;c.tables=c.tables.includes(n)?c.tables.filter(x=>x!==n):[...c.tables,n].sort();if(!c.tables.length)c.tables=[n];saveCfg();buildLobby()}
   else if(b.dataset.x){const n=+b.dataset.x;c.mults=c.mults.includes(n)?c.mults.filter(x=>x!==n):[...c.mults,n].sort();if(!c.mults.length)c.mults=[n];saveCfg();buildLobby()}
   else if(b.dataset.clk){c.clk=b.dataset.clk;saveCfg();buildLobby()}
+  else if(b.dataset.dv){const n=+b.dataset.dv;c.divs=c.divs.includes(n)?c.divs.filter(x=>x!==n):[...c.divs,n].sort();if(!c.divs.length)c.divs=[n];saveCfg();buildLobby()}
+  else if(b.dataset.qo){const n=+b.dataset.qo;c.quos=c.quos.includes(n)?c.quos.filter(x=>x!==n):[...c.quos,n].sort();if(!c.quos.length)c.quos=[n];saveCfg();buildLobby()}
+  else if(b.dataset.abc){c.abc=b.dataset.abc;saveCfg();buildLobby()}
   else if(b.dataset.del){const bk=c.banks.find(x=>String(x.id)===b.dataset.del);if(bk&&b.dataset.sure){c.banks=c.banks.filter(x=>x!==bk);c.types=c.types.filter(t=>t!=='u'+bk.id);if(!c.types.length)c.types=['add10'];saveCfg();buildLobby()}
     else if(bk){b.dataset.sure=1;b.textContent='確定刪除？';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×'}},2500)}}
   else if(b.dataset.d){c.dur=+b.dataset.d;saveCfg();buildLobby()}
@@ -1193,9 +1259,19 @@ function stuMsg(m){P.lastMsg=Date.now();
   else if(m.t==='kick'){P.kicked=true;try{P.conn.close()}catch(e){}setWait('已經離線',m.msg)}
   else if(m.t==='err'){setWait('加入失敗',m.msg)}
 }
+// 題目、選項字太大放不下時自動縮小，避免蓋到答案按鈕
+function fitQ(){const Q=$('#pQ'),t=Q.querySelector('.qt');
+  if(t){let fs=parseFloat(getComputedStyle(Q).fontSize),g=0;while(g++<40&&fs>18&&(t.scrollHeight>Q.clientHeight-16||t.scrollWidth>Q.clientWidth-16)){fs*=.9;Q.style.fontSize=fs+'px'}}
+  const bs=[...document.querySelectorAll('#pOpts button')];if(!bs.length)return;bs.forEach(b=>b.style.fontSize='');let fs=parseFloat(getComputedStyle(bs[0]).fontSize),g=0;
+  const over=()=>bs.some(b=>{const s=b.querySelector('.ot');return s&&(s.offsetWidth>b.clientWidth-16||s.offsetHeight>b.clientHeight-8)});
+  while(g++<40&&fs>16&&over()){fs*=.9;bs.forEach(b=>b.style.fontSize=fs+'px')}}
+addEventListener('resize',()=>{if(P&&P.q)fitQ()});
 function showQ(q){if(P.phase!=='play')return;$('#pWait').classList.add('hide');$('#pMain').classList.remove('hide');
-  const Q=$("#pQ");if(q.clk)Q.innerHTML=clockSVG(q.clk[0],q.clk[1]);else Q.textContent=q.p;Q.style.fontSize=q.p.length>8?`clamp(28px,${Math.max(5,60/q.p.length)}vw,90px)`:'';
-  const o=$('#pOpts');o.className=q.o.length===3?'c3':'';o.innerHTML=q.o.map((x,i)=>`<button class="o${i}" data-i="${i}">${esc(x)}</button>`).join('');
+  const Q=$("#pQ"),plen=q.p.replace(/\d+\/\d+/g,'F').length;Q.classList.toggle('abc',q.k==='abc');
+  if(q.clk)Q.innerHTML=clockSVG(q.clk[0],q.clk[1]);else if(q.fr)Q.innerHTML=`<div class="frbox"><div class="frpic">${fracSVG(q.fr[0],q.fr[1])}</div><div class="frcap">${esc(q.cap||'')}</div></div>`;else Q.innerHTML=`<div class="qt">${fracHTML(q.p)}</div>`;
+  Q.style.fontSize=q.fr?'':plen>8?`clamp(28px,${Math.max(5,60/plen)}vw,90px)`:'';
+  const o=$('#pOpts');o.className=(q.o.length===3?'c3':'')+(q.k==='abc'?' abc':'');o.innerHTML=q.o.map((x,i)=>`<button class="o${i}" data-i="${i}"><span class="ot">${fracHTML(x)}</span></button>`).join('');
+  fitQ();
   [...o.children].forEach(b=>{if(b.textContent.length>6)b.style.fontSize='clamp(20px,4.5vw,40px)'});
   P.lock=false;$('#pFb').className='';$('#pFb').innerHTML=''}
 $('#pOpts').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||P.lock||!P.q||!P.conn)return;P.lock=true;b.style.outline='6px solid #1d1a2e';
