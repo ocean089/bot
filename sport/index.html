@@ -508,7 +508,7 @@ async function startHost(){
   $('#code').textContent=code;
   const url=location.origin+location.pathname+'?room='+code;
   $('#url').textContent=location.protocol==='file:'?'（目前是本機檔案，要放到網站上平板才能掃）':url;
-  try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qr').innerHTML=q.createImgTag(5,0);H.qrBig=q.createDataURL(12,2);H.qrUrl=url}catch(e){$('#qr').textContent='QR 載入失敗，請輸入房號'}
+  try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qr').innerHTML=q.createImgTag(5,0);H.qrBig=q.createDataURL(12,2);H.qrUrl=url;window.KS_QR=H.qrBig}catch(e){$('#qr').textContent='QR 載入失敗，請輸入房號'}
   addEventListener('beforeunload',e=>{if(plist().some(p=>!p.bot)){e.preventDefault();e.returnValue=''}});
   setInterval(hostTick,50);requestAnimationFrame(draw);
 }
@@ -1212,7 +1212,7 @@ if(params.get('room')){homeOn=false;buildJoin();show('join')}
 <div id="qrBig"><button class="x" aria-label="關閉">✕</button><img alt="QR code"><div class="bc">房號 <b></b></div></div>
 <script>
 (function(){const B=document.getElementById("qrBig");
-  document.getElementById("qr").addEventListener("click",()=>{if(!H.qrBig)return;B.querySelector("img").src=H.qrBig;B.querySelector("b").textContent=document.getElementById("code").textContent;B.classList.add("on")});
+  document.getElementById("qr").addEventListener("click",()=>{if(!window.KS_QR)return;B.querySelector("img").src=window.KS_QR;B.querySelector("b").textContent=document.getElementById("code").textContent;B.classList.add("on")});
   B.addEventListener("click",()=>B.classList.remove("on"));
   addEventListener("keydown",e=>{if(e.key==="Escape")B.classList.remove("on")});})();
 </script>
