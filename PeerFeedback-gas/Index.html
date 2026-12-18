@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>學生發表互評系統</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'blue-100': '#dbeafe',
+                        'green-100': '#dcfce7',
+                        'yellow-100': '#fef9c3',
+                        'red-100': '#fee2e2',
+                        'indigo-100': '#e0e7ff',
+                        'purple-100': '#f3e8ff',
+                        'pink-100': '#fce7f3',
+                        'gray-100': '#f3f4f6',
+                        'orange-500': '#f97316', // Added orange for score 2
+                        'orange-100': '#ffedd5', // Added light orange for hover
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Use Inter font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Default background color */
+            color: #1f2937;
+            transition: background-color 0.5s ease-in-out;
+        }
+        /* Custom styles for the seat buttons */
+        #presenter-seat-grid button {
+            background-color: white;
+            color: #4b5563; /* text-gray-700 */
+        }
+        #presenter-seat-grid button.active {
+            background-color: #2563eb; /* bg-blue-600 */
+            color: white;
+            border-color: #2563eb;
+        }
+        #presenter-seat-grid button:hover:not(.active) {
+             background-color: #eff6ff; /* hover:bg-blue-100 */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 flex flex-col items-center min-h-screen">
+    <div class="max-w-6xl w-full">
+        <h1 class="text-3xl sm:text-4xl font-bold text-center mb-6 text-gray-800">學生發表互評系統</h1>
+
+        <!-- Course Selection Dropdown -->
+        <div class="mb-6 text-center">
+            <label for="course-select" class="block text-gray-700 font-medium mb-2">請選擇課程</label>
+            <select id="course-select" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+                <option value="">請選擇一個課程...</option>
+            </select>
+            <div id="course-select-message" class="mt-2 text-sm text-red-500 hidden"></div>
+        </div>
+
+        <!-- Course Confirmation Section -->
+        <div id="course-confirmation" class="mb-6 p-4 rounded-xl shadow-md border-2 border-gray-300 text-center hidden">
+            <p class="text-lg font-bold text-gray-700">您已選擇課程:</p>
+            <p id="selected-course-name" class="text-2xl font-extrabold mt-1 text-gray-800"></p>
+        </div>
+
+        <div id="auth-status" class="text-center text-sm mb-4 text-gray-500">
+            <!-- NEW: Show loading message initially -->
+            正在連線到系統...
+        </div>
+
+        <!-- Main content area with two columns for desktop, single column for mobile -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Review Submission Form -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200">
+                <h2 class="text-2xl font-semibold mb-6 text-gray-700">提交評論</h2>
+                <form id="review-form" class="space-y-6">
+                    <div>
+                        <label for="reviewer-name" class="block text-gray-700 font-medium mb-2">您的姓名 (評分者)</label>
+                        <input type="text" id="reviewer-name" placeholder="請輸入您的姓名" required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+                    </div>
+                    
+                    <!-- UPDATED: Presenter Name changed to clickable grid for seat number (1-30) -->
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">發表者座號 (1-30號)</label>
+                        <!-- Button Grid (3 rows x 10 columns) -->
+                        <div id="presenter-seat-grid" class="grid grid-cols-10 gap-2 p-2 border border-gray-300 rounded-lg bg-gray-50">
+                            <!-- Buttons will be populated by JavaScript -->
+                        </div>
+                        <!-- Hidden field to hold the selected value for form submission -->
+                        <input type="hidden" id="presenter-name-value" name="presenter-name" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">評分 (1-4分)</label>
+                        <div class="flex flex-wrap gap-4 justify-between">
+                            <!-- Score 1: Red -->
+                            <div class="flex-1 min-w-0">
+                                <input type="radio" id="score-1" name="score" value="1" class="hidden peer" required>
+                                <label for="score-1" class="block w-full py-4 text-xl text-center border-2 border-gray-300 rounded-lg cursor-pointer peer-checked:bg-red-500 peer-checked:text-white peer-checked:border-red-500 transition duration-200 hover:bg-red-100 hover:border-red-500">1</label>
+                            </div>
+                            <!-- Score 2: Orange -->
+                            <div class="flex-1 min-w-0">
+                                <input type="radio" id="score-2" name="score" value="2" class="hidden peer">
+                                <label for="score-2" class="block w-full py-4 text-xl text-center border-2 border-gray-300 rounded-lg cursor-pointer peer-checked:bg-orange-500 peer-checked:text-white peer-checked:border-orange-500 transition duration-200 hover:bg-orange-100 hover:border-orange-500">2</label>
+                            </div>
+                            <!-- Score 3: Blue -->
+                            <div class="flex-1 min-w-0">
+                                <input type="radio" id="score-3" name="score" value="3" class="hidden peer">
+                                <label for="score-3" class="block w-full py-4 text-xl text-center border-2 border-gray-300 rounded-lg cursor-pointer peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500 transition duration-200 hover:bg-blue-100 hover:border-blue-500">3</label>
+                            </div>
+                            <!-- Score 4: Green -->
+                            <div class="flex-1 min-w-0">
+                                <input type="radio" id="score-4" name="score" value="4" class="hidden peer">
+                                <label for="score-4" class="block w-full py-4 text-xl text-center border-2 border-gray-300 rounded-lg cursor-pointer peer-checked:bg-green-500 peer-checked:text-white peer-checked:border-green-500 transition duration-200 hover:bg-green-100 hover:border-green-500">4</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="review-text" class="block text-gray-700 font-medium mb-2">文字建議 (可選)</label>
+                        <textarea id="review-text" rows="3" placeholder="請在此輸入您的建議和心得..."
+                                  class="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition duration-300 transform hover:scale-105">
+                        提交評分
+                    </button>
+                    <div id="message-box" class="mt-4 p-4 rounded-lg text-center hidden" role="alert"></div>
+                </form>
+            </div>
+
+            <!-- Leaderboard Section -->
+            <div id="leaderboard-container" class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200 hidden">
+                <h2 class="text-2xl font-semibold mb-6 text-gray-700">排行榜 (前20名)</h2>
+                <div id="leaderboard-list" class="space-y-4">
+                    <!-- Leaderboard items will be inserted here dynamically -->
+                    <div class="text-center text-gray-500">
+                        正在載入排行榜...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Reviews and Export Section -->
+        <div class="mt-8 w-full bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200">
+            <h2 class="text-2xl font-semibold mb-6 text-gray-700">老師功能</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Management Controls -->
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2">課程管理</h3>
+                        <div class="flex">
+                            <input type="password" id="admin-password-input" placeholder="請輸入密碼"
+                                   class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+                            <button id="show-admin-panel-btn" class="ml-2 bg-blue-600 text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">
+                                驗證
+                            </button>
+                        </div>
+                        <div id="admin-password-message" class="mt-2 p-2 text-center rounded-lg hidden" role="alert"></div>
+                    </div>
+                    
+                    <div id="admin-panel" class="hidden space-y-4">
+                        <div class="space-y-2">
+                            <label for="new-course-name-input" class="block text-gray-700 font-medium">新增課程</label>
+                            <div class="flex">
+                                <input type="text" id="new-course-name-input" placeholder="例如：科學報告"
+                                       class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+                                <button id="add-course-btn" class="ml-2 bg-green-600 text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-green-700 transition duration-300">
+                                    新增
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <h4 class="font-semibold text-gray-700">管理排行榜</h4>
+                            <div class="flex">
+                                <button id="show-leaderboard-btn" class="flex-1 bg-blue-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">
+                                    顯示排行榜
+                                </button>
+                                <button id="export-reviews" class="flex-1 ml-2 bg-green-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-green-700 transition duration-300">
+                                    匯出成績 (.csv)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="export-status" class="mt-4 p-4 rounded-lg text-center hidden" role="alert"></div>
+                </div>
+
+                <!-- Personal Reviews Section -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4 text-gray-700">查詢個人評分紀錄</h3>
+                    <div class="mb-4">
+                        <label for="my-name-input" class="block text-gray-700 font-medium mb-2">輸入學生姓名以查詢</label>
+                        <div class="flex">
+                            <input type="text" id="my-name-input" placeholder="請輸入學生的姓名"
+                                   class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+                            <button id="search-my-reviews" class="ml-2 bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition duration-300">
+                                查詢
+                            </button>
+                        </div>
+                    </div>
+                    <div id="my-reviews-list" class="space-y-2">
+                        <!-- Personal review items will be inserted here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+const $ = id => document.getElementById(id);
+const course = $('course-select'), form = $('review-form'), grid = $('presenter-seat-grid');
+let activeCourse = '', teacherPassword = '', pendingReview = null, loadingCourses = false, loadingRanks = false;
+const colors = ['bg-blue-100','bg-green-100','bg-yellow-100','bg-red-100','bg-indigo-100','bg-purple-100','bg-pink-100','bg-gray-100'];
+function rpc(name, ...args) {
+  return new Promise((resolve, reject) => {
+    if (!window.google?.script?.run) return reject(new Error('請從 GAS 網頁開啟系統。'));
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args);
+  });
+}
+function message(id, text, error = false) {
+  const el = $(id);
+  el.textContent = text;
+  el.classList.remove('hidden','text-red-500','text-green-700','text-gray-500','bg-red-100','bg-green-100');
+  el.classList.add(error ? 'text-red-500' : 'text-green-700');
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function errorMessage(error) { return error?.message || '連線失敗，請稍後再試。'; }
+async function refreshCourses() {
+  if (loadingCourses) return;
+  loadingCourses = true;
+  try {
+    const list = await rpc('getCourses');
+    const selected = course.value;
+    course.replaceChildren(new Option('請選擇一個課程...', ''));
+    list.forEach(c => {
+      const option = new Option(c.courseName, c.courseId);
+      option.dataset.color = c.color;
+      course.add(option);
+    });
+    course.value = selected;
+    if (course.value !== activeCourse) course.dispatchEvent(new Event('change'));
+    $('auth-status').textContent = list.length ? '系統已連線' : '系統已連線，請老師先新增課程。';
+  } catch (error) { $('auth-status').textContent = errorMessage(error); }
+  finally { loadingCourses = false; }
+}
+function selectSeat(seat) {
+  $('presenter-name-value').value = seat;
+  [...grid.children].forEach(button => button.classList.toggle('active', button.dataset.seat === String(seat)));
+}
+for (let i = 1; i <= 30; i++) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.seat = i;
+  button.textContent = i;
+  button.className = 'w-full py-2 text-sm font-semibold border border-gray-300 rounded-md transition duration-150';
+  button.addEventListener('click', () => selectSeat(i));
+  grid.append(button);
+}
+course.addEventListener('change', () => {
+  activeCourse = course.value;
+  $('selected-course-name').textContent = course.selectedOptions[0]?.textContent || '';
+  $('course-confirmation').classList.toggle('hidden', !activeCourse);
+  $('course-select-message').classList.add('hidden');
+  document.body.classList.remove(...colors);
+  document.body.classList.add(colors.includes(course.selectedOptions[0]?.dataset.color) ? course.selectedOptions[0].dataset.color : 'bg-gray-100');
+  $('leaderboard-container').classList.add('hidden');
+  $('leaderboard-list').replaceChildren();
+  $('my-reviews-list').replaceChildren();
+  $('message-box').classList.add('hidden');
+  pendingReview = null;
+});
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const selected = activeCourse;
+  const review = {
+    reviewerName: $('reviewer-name').value.trim(),
+    presenterName: $('presenter-name-value').value,
+    score: Number(form.querySelector('input[name="score"]:checked')?.value),
+    reviewText: $('review-text').value.trim()
+  };
+  if (!selected) return message('course-select-message','請先選擇課程！',true);
+  if (!review.reviewerName || !review.presenterName || !review.score) return message('message-box','請填寫姓名、座號與分數。',true);
+  const fingerprint = JSON.stringify([selected, review]);
+  if (!pendingReview || pendingReview.fingerprint !== fingerprint) pendingReview = {fingerprint, id: crypto.randomUUID()};
+  review.reviewId = pendingReview.id;
+  const submit = form.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  course.disabled = true;
+  try {
+    await rpc('submitReview', selected, review);
+    pendingReview = null;
+    form.reset();
+    $('reviewer-name').value = review.reviewerName;
+    selectSeat('');
+    message('message-box','評分已成功提交！');
+    refreshRanks();
+  } catch (error) { message('message-box',errorMessage(error),true); }
+  finally { submit.disabled = false; course.disabled = false; }
+});
+$('show-admin-panel-btn').addEventListener('click', async () => {
+  const password = $('admin-password-input').value;
+  try {
+    await rpc('verifyTeacher', password);
+    teacherPassword = password;
+    $('admin-panel').classList.remove('hidden');
+    $('admin-password-input').value = '';
+    message('admin-password-message','教師驗證成功。');
+  } catch (error) {
+    teacherPassword = '';
+    $('admin-panel').classList.add('hidden');
+    $('leaderboard-container').classList.add('hidden');
+    $('my-reviews-list').replaceChildren();
+    message('admin-password-message',errorMessage(error),true);
+  }
+});
+$('add-course-btn').addEventListener('click', async () => {
+  const name = $('new-course-name-input').value.trim();
+  if (!name) return message('admin-password-message','請輸入課程名稱！',true);
+  $('add-course-btn').disabled = true;
+  try {
+    await rpc('addCourse',name,teacherPassword);
+    $('new-course-name-input').value = '';
+    message('admin-password-message','課程已成功新增！');
+    await refreshCourses();
+  } catch (error) { message('admin-password-message',errorMessage(error),true); }
+  finally { $('add-course-btn').disabled = false; }
+});
+async function refreshRanks() {
+  if (!activeCourse || !teacherPassword || loadingRanks || $('leaderboard-container').classList.contains('hidden')) return;
+  loadingRanks = true;
+  const selected = activeCourse, password = teacherPassword;
+  try {
+    const rows = await rpc('getLeaderboard',selected,password);
+    if (activeCourse !== selected || teacherPassword !== password) return;
+    $('leaderboard-list').innerHTML = rows.length ? rows.map((r,i) => {
+      const color = ['bg-amber-400','bg-zinc-400','bg-amber-600'][i] || 'bg-white';
+      return '<div class="flex items-center space-x-4 p-4 rounded-xl shadow-md border '+color+'"><div class="text-xl font-bold w-8">'+(i+1)+'.</div><div class="flex-1"><h3 class="font-bold text-lg">'+escapeHtml(r.name)+' '+(['🥇','🥈','🥉'][i]||'')+'</h3><p class="text-sm text-gray-600">總分: '+r.totalScore+' | 評論數: '+r.reviewCount+'</p></div><strong class="text-2xl">'+r.averageScore+' 分</strong></div>';
+    }).join('') : '<p class="text-center text-gray-500">目前沒有任何評論。</p>';
+  } catch (error) {
+    if (activeCourse === selected) $('leaderboard-list').textContent = errorMessage(error);
+  } finally { loadingRanks = false; }
+}
+$('show-leaderboard-btn').addEventListener('click', () => {
+  if (!activeCourse) return message('admin-password-message','請先選擇一個課程！',true);
+  $('leaderboard-container').classList.remove('hidden');
+  refreshRanks();
+});
+$('search-my-reviews').addEventListener('click', async () => {
+  const name = $('my-name-input').value.trim(), selected = activeCourse, password = teacherPassword;
+  if (!selected || !name || !password) {
+    $('my-reviews-list').textContent = '請先選擇課程、驗證教師密碼並輸入姓名。';
+    return;
+  }
+  $('my-reviews-list').textContent = '正在查詢評分記錄...';
+  try {
+    const rows = await rpc('getPersonalReviews',selected,name,password);
+    if (activeCourse !== selected || teacherPassword !== password) return;
+    $('my-reviews-list').innerHTML = rows.length ? rows.map(r => '<div class="p-3 bg-gray-100 rounded-lg"><p class="font-semibold">發表者: '+escapeHtml(r.presenterName)+' <span class="text-lg text-blue-600">'+r.score+' 分</span></p><p class="mt-2 text-sm text-gray-600 whitespace-pre-wrap">'+escapeHtml(r.reviewText)+'</p></div>').join('') : '<p class="text-gray-500">找不到該學生的評分記錄。</p>';
+  } catch (error) { if (activeCourse === selected) $('my-reviews-list').textContent = errorMessage(error); }
+});
+function csvCell(value) {
+  let text = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g,'""') + '"';
+}
+$('export-reviews').addEventListener('click', async () => {
+  const selected = activeCourse;
+  if (!selected) return message('export-status','請先選擇課程！',true);
+  try {
+    const rows = await rpc('exportReviews',selected,teacherPassword);
+    const csv = ['評分者,發表者座號,分數,建議,時間', ...rows.map(r => [r.reviewerName,r.presenterName,r.score,r.reviewText,new Date(r.timestamp).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})].map(csvCell).join(','))].join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '學生互評成績_'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    message('export-status','匯出成功！');
+  } catch (error) { message('export-status',errorMessage(error),true); }
+});
+refreshCourses();
+setInterval(() => { if (!document.hidden) refreshCourses(); },30000);
+setInterval(() => { if (!document.hidden) refreshRanks(); },8000);
+</script>
+</body>
+</html>
