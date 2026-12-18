@@ -520,6 +520,8 @@ body[data-theme=dino] .plot[data-step="4"] .soil{background:#b6d99a;opacity:.8}
 .mg-combo i{display:block;height:10px;border-radius:9px;background:#ffffff33;overflow:hidden}
 .mg-combo i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fdcff,#d4b8ff);transition:width .2s}
 .mg-mic{background:#ffe1f0!important}
+#mg-speed .btn[aria-pressed=true]{opacity:1;background:#ffe27a;border-color:#ffb02e}
+#mg-speed .btn[aria-pressed=false]{opacity:.75}
 .mg-mic[aria-pressed=true]{background:#ff8fbd!important;color:#fff!important;opacity:1}
 .mg-heard{min-height:1.3em;font-weight:800;color:#ffe9a8;font-size:.95rem}
 .mg-banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(1.8rem,6vmin,3.6rem);font-weight:900;text-shadow:0 4px 0 #0006;pointer-events:none;white-space:nowrap}
@@ -739,6 +741,7 @@ body.kb .sun,body.kb .cloud,body.kb .fence,body.kb .hill,body.kb .decor-layer,bo
     <div class="mg-card" id="mg-select">
       <h3>☄️ 魔法隕石要撞城堡了！打出隕石上的字，用魔法打碎它！</h3>
       <div class="mg-row"><label for="mg-bank"><b>題庫</b></label><select class="bank" id="mg-bank"></select><button class="btn mg-mic" id="mg-mic" type="button" aria-pressed="false">🎤 語音魔法：關</button></div>
+      <div class="mg-row"><b>隕石速度</b><span class="mg-row" id="mg-speed" style="margin:0"></span></div>
       <p class="hint" id="mg-mic-hint">打字或唸出來都可以！連續打對 5 個會放出「❄️ 冰凍魔法」。最後會有金色大隕石喔！</p>
       <div class="mg-levels" id="mg-levels"></div>
     </div>
@@ -3348,11 +3351,22 @@ function mgMap() {
     b.addEventListener('click', () => { sfx.tick(); mgStart(i); });
     return b;
   }));
+  mgSpeedRow();
   mgShow('select');
 }
+const MG_SPEEDS = [['slow','🐢 慢慢來',1.5],['normal','🐰 普通',1],['fast','🚀 挑戰',.72]];
 function mgParams(lv) {
   const zh = !mgEn();
-  return {count: 8 + lv * 2, fall: Math.max(6000, 15500 - lv * 1250) * (zh ? 1.2 : 1), maxOn: Math.min(5, 2 + Math.floor(lv / 2)), gap: Math.max(1100, 3300 - lv * 280) * (zh ? 1.15 : 1)};
+  const k = (MG_SPEEDS.find(x => x[0] === (S.magic.speed || 'normal')) || MG_SPEEDS[1])[2];
+  return {count: 6 + lv * 2, fall: Math.max(12000, 24000 - lv * 1600) * (zh ? 1.4 : 1) * k, maxOn: Math.min(4, 1 + Math.floor((lv + 1) / 2)), gap: Math.max(2200, 5200 - lv * 400) * (zh ? 1.3 : 1) * k};
+}
+function mgSpeedRow() {
+  $('mg-speed').replaceChildren(...MG_SPEEDS.map(([id, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label;
+    b.setAttribute('aria-pressed', String((S.magic.speed || 'normal') === id));
+    b.addEventListener('click', () => { S.magic.speed = id; save(); sfx.tick(); mgSpeedRow(); });
+    return b;
+  }));
 }
 function mgStart(lv) {
   mgStop();
