@@ -11,14 +11,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#3a2a4d;--L:#e2502f;--Ld:#a83518;--R:#2475d0;--Rd:#174f93;--B:#8a4fd6;--go:#24875a;--god:#15583a;--sh:#d8a413}
+:root{color-scheme:light;--ink:#3a2a4d;--L:#e2502f;--Ld:#a83518;--R:#2475d0;--Rd:#174f93;--B:#8a4fd6;--go:#24875a;--god:#15583a;--sh:#0000004d;--a:#6a2bc9;--b:#8a3fe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:#ffcf3f;color:var(--ink);font:26px/1.4 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{background:var(--a);color:var(--ink);font:26px/1.4 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 h1,h2,p{margin:0;font-weight:400}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
-#rays{position:fixed;inset:0;background:repeating-conic-gradient(from 0deg at 50% 112%,#ffcf3f 0 7deg,#ffd95f 7deg 14deg)}
+/* 背景：每首歌換顏色，光束慢慢轉，圖案往上飄 */
+#bg{position:fixed;inset:0;overflow:hidden;background:var(--a);pointer-events:none}
+#rays{position:absolute;left:50%;top:100%;width:140vmax;height:140vmax;margin:-70vmax;background:repeating-conic-gradient(var(--a) 0 8.7deg,var(--b) 9.3deg 17.7deg,var(--a) 18deg);transform:scale(2);animation:turn 90s linear infinite}
+#glow,#pulse{position:absolute;inset:0;background:radial-gradient(circle at 50% 105%,#ffe27acc,#ffb03d55 28%,transparent 60%)}
+#pulse{opacity:0}
+.beam{position:absolute;top:-12vh;width:26vw;height:130vh;margin-left:-13vw;transform-origin:50% 0;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);opacity:.42;animation:sway 7s ease-in-out infinite alternate}
+.fly{position:absolute;top:0;font-size:44px;opacity:.85;animation:rise 14s linear infinite}
+@keyframes turn{from{transform:scale(2) rotate(0)}to{transform:scale(2) rotate(360deg)}}
+@keyframes sway{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes rise{from{transform:translateY(108vh) rotate(-30deg)}to{transform:translateY(-14vh) rotate(60deg)}}
 #stage{position:absolute;left:0;top:0;height:720px;transform-origin:0 0;overflow:hidden}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 /* 注音：國字右邊 */
@@ -35,17 +44,16 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
 .pg.on{display:flex}
 .bar{flex:none;height:70px;display:flex;align-items:center;gap:16px}
 .bar h1{flex:1;font-size:38px;text-align:center}
+#home h1,.bar h1,.opts h2,#end h1,footer{color:#fff;text-shadow:0 3px 0 #0006,0 0 10px #0005}
 .row{display:flex;gap:20px;align-items:center;justify-content:center}
 .hand{display:block;width:100%;height:100%;overflow:visible}
 /* 首頁 */
 #home{align-items:center;justify-content:space-between;padding-bottom:14px}
 #home h1{font-size:84px;line-height:1.1;margin-top:14px}
 #home footer{font-size:17px}
-.trio{display:flex;gap:26px}
-.trio div{width:236px;height:290px;border-radius:40px;padding:18px 18px 8px;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:48px}
-.trio .hand{flex:1;min-height:0;animation:bop 1.2s ease-in-out infinite}
-.trio div:nth-child(1){background:var(--L)}.trio div:nth-child(2){background:var(--B)}.trio div:nth-child(3){background:var(--R)}
-.trio div:nth-child(2) .hand{animation-delay:.2s}.trio div:nth-child(3) .hand{animation-delay:.4s}
+.crew{display:grid;grid-template-columns:repeat(4,206px);gap:16px}
+.crew div{height:158px;border-radius:34px;border:5px solid #fff;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:46px}
+.crew .hand{width:100px;height:124px;flex:none;animation:bop 1.2s ease-in-out infinite}
 @keyframes bop{50%{transform:translateY(-12px) rotate(4deg)}}
 /* 鏡子 */
 .mirror{position:relative;background:var(--ink);border:10px solid #fff;border-radius:36px;overflow:hidden;box-shadow:0 8px 0 var(--sh)}
@@ -62,20 +70,28 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
 /* 選歌 */
 .opts{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
 .opts>div{display:flex;align-items:center;gap:18px}.opts h2{width:130px;font-size:32px;flex:none}
-.opts .btn{flex:1;min-height:104px;font-size:30px;flex-direction:column;gap:0;line-height:1.3;padding:4px 8px}.opts .btn small{font-size:23px}
+.opts .list{flex:1;display:grid;gap:14px}
+.opts .btn{min-height:74px;font-size:27px;flex-direction:column;gap:0;line-height:1.3;padding:4px 6px}.opts .btn small{font-size:23px}
+.opts .btn[data-k=tune]{font-size:24px;padding:4px 0}
+.opts .btn.on{background:#ffe04a;color:var(--ink);box-shadow:0 6px 0 #b98500,0 0 0 5px #fff}
 /* 遊戲 */
 #play{padding:14px 22px 20px}
 .game{flex:1;display:flex;gap:24px;min-height:0;padding-top:10px}
-#lanes{position:relative;flex:none;width:620px;border-radius:36px;background:var(--ink);overflow:hidden}
+#lanes{position:relative;flex:none;width:620px;border-radius:36px;background:#1c0f33c4;border:6px solid #fff;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+#lanes.fever{border-color:#ffe04a;box-shadow:0 0 0 8px #ff6b4a,0 0 0 14px #ffe04a}
 #notes{position:absolute;inset:0 0 104px;overflow:hidden}.follow #notes{bottom:0}
-.lane{position:absolute;top:0;bottom:0;width:290px;background:#4b3862}
+.lane{position:absolute;top:0;bottom:0;width:284px;background:linear-gradient(transparent,#ff6b4a66 80%)}
+.lane.r{background:linear-gradient(transparent,#2f86e877 80%)}
+.lane::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#ffffffb0);opacity:0}
+.lane.zap::after{animation:zap .45s}
+@keyframes zap{from{opacity:1}to{opacity:0}}
 .lane.l{left:14px}.lane.r{right:14px}
-#line{position:absolute;left:0;right:0;top:440px;height:8px;background:#fff}
+#line{position:absolute;left:0;right:0;top:436px;height:10px;border-radius:5px;background:#fff;box-shadow:0 0 18px 6px #ffe27a}
 .note{position:absolute;top:0;left:0;height:96px;width:276px;border-radius:26px;border:5px solid #fff;display:none;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:44px;will-change:transform}
 .note .hand,.seen .hand{width:74px;height:82px;flex:none}
-.note.L{background:var(--L)}.note.R{background:var(--R)}.note.B{background:var(--B);width:578px;gap:40px}
+.note span{white-space:nowrap}.note.L{background:var(--L)}.note.R{background:var(--R)}.note.B{background:var(--B);width:566px;gap:34px}
 .note.hit{background:#fff;color:var(--go);border-color:#ffcf3f}.note.miss{opacity:.35}
-.seen{position:absolute;bottom:0;height:104px;width:290px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:34px;color:#fff;background:var(--Ld)}
+.seen{position:absolute;bottom:0;height:104px;width:284px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:34px;color:#fff;background:var(--Ld)}
 .seen.l{left:14px}.seen.r{right:14px;background:var(--Rd)}.seen.good{background:var(--go)}
 #say{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:76px;color:#fff;pointer-events:none;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;opacity:0}
 #say i{-webkit-text-stroke:6px var(--ink)}
@@ -87,25 +103,25 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
 .score{flex:none;height:112px;background:#fff;border-radius:30px;box-shadow:0 8px 0 var(--sh);display:flex;align-items:center;justify-content:space-around;font-size:28px;margin-bottom:8px}.score span{display:flex;align-items:center;gap:8px}.score b{font-weight:400;font-size:50px}
 #prog{flex:1;height:26px;border-radius:13px;background:#fff;overflow:hidden}#prog i{display:block;height:100%;background:var(--L);transform-origin:0 0;transform:scaleX(0)}
 #guide{flex:1;display:none;background:#fff;border-radius:36px;box-shadow:0 8px 0 var(--sh);margin-bottom:8px;flex-direction:column;align-items:center;justify-content:space-evenly;font-size:32px;text-align:center;padding:10px}
-.gh{display:flex;gap:12px}.gh div{width:118px;font-size:40px}.gh .hand{height:132px}
+.gh{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.gh div{width:84px;font-size:32px}.gh .hand{height:96px}
 .follow #playCam,.follow .score,.follow .seen{display:none}.follow #guide{display:flex}
 /* 結果、提示 */
 #end{align-items:center;justify-content:space-evenly}
 #end .btn.big{font-size:32px;padding:6px 28px}#end h1{font-size:66px}.stars{font-size:150px;line-height:1.1;display:flex;gap:20px;color:#fff}.stars span{-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}.stars .on{color:#ff6b4a}.stars div{width:190px;height:210px}
-.tally{display:flex;gap:20px}.tally div{background:#fff;border-radius:30px;padding:12px 28px;display:flex;align-items:center;gap:14px;font-size:34px}.tally .hand{width:70px;height:78px}
+.tally{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.tally div{background:#fff;border-radius:24px;padding:6px 18px;display:flex;align-items:center;gap:10px;font-size:29px}.tally .hand{width:54px;height:62px}
 #ask{position:absolute;inset:0;background:#3a2a4de0;display:none;align-items:center;justify-content:center}
 #ask.on{display:flex}#ask>div{background:#fff;border-radius:44px;padding:40px 46px;text-align:center;max-width:1040px;display:flex;flex-direction:column;gap:34px;font-size:38px}#ask .btn.big{font-size:32px;padding:6px 28px}#ask .btn:not(.go){background:#ffe48f}
-#turn{position:fixed;inset:0;background:#ffcf3f;display:none;align-items:center;justify-content:center;font-size:34px;z-index:30}
+#turn{position:fixed;inset:0;background:#ffe04a;display:none;align-items:center;justify-content:center;font-size:34px;z-index:30}
 @media (orientation:portrait){#turn{display:flex}}
-@media (prefers-reduced-motion:reduce){.trio .hand{animation:none}}
+@media (prefers-reduced-motion:reduce){.crew .hand,#rays,.beam,.fly{animation:none}}
 </style>
 </head>
 <body>
-<div id="rays"></div>
+<div id="bg" aria-hidden="true"><div id="rays"></div><div id="beams"></div><div id="glow"></div><div id="pulse"></div><div id="flies"></div></div>
 <div id="stage">
   <section class="pg" id="home">
     <h1>手手節奏派對</h1>
-    <div class="trio"></div>
+    <div class="crew"></div>
     <div class="row">
       <button class="btn go big" id="goCam">📷 用鏡頭玩</button>
       <button class="btn big" id="goFollow">📺 全班跟著做</button>
@@ -113,7 +129,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
     <footer class="nz">波波魚工作室 | pOpoYu Studio</footer>
   </section>
   <section class="pg" id="warmup">
-    <div class="bar"><button class="btn home">🏠 回首頁</button><h1>先來暖身</h1><button class="btn" id="skip">跳過 ➡</button></div>
+    <div class="bar"><button class="btn home">🏠 回首頁</button><h1 id="warmT">先來暖身</h1><button class="btn" id="skip">跳過 ➡</button></div>
     <div class="warm">
       <div class="mirror" id="warmCam"></div>
       <div class="task"><div class="steps"></div><div id="warmHand"></div><p id="warmSay"></p><div class="fill"><i id="warmBar"></i></div></div>
@@ -168,16 +184,17 @@ function addZhuyin(root){
   while ((n = w.nextNode())) if (/[\u4e00-\u9fff]/.test(n.data) && !n.parentElement.closest('svg,.nz,.z')) list.push(n);
   list.forEach(n => { const z = zhuyin(n.data), t = document.createElement('template'); t.innerHTML = [...n.data].map((c, i) => z[i] ? zi(c, z[i]) : esc(c)).join(''); n.replaceWith(t.content); });
 }
-'切ㄑㄧㄝ 拳ㄑㄩㄢˊ 掌ㄓㄤˇ 握ㄨㄛˋ 鏡ㄐㄧㄥˋ 派ㄆㄞˋ 緊ㄐㄧㄣˇ 側ㄘㄜˋ 刀ㄉㄠ 雙ㄕㄨㄤ 森ㄙㄣ 林ㄌㄧㄣˊ 鐘ㄓㄨㄥ 暫ㄓㄢˋ 允ㄩㄣˇ 許ㄒㄩˇ 身ㄕㄣ 暖ㄋㄨㄢˇ 立ㄌㄧˋ 速ㄙㄨˋ 般ㄅㄢ 網ㄨㄤˇ 碰ㄆㄥˋ 白ㄅㄞˊ 很ㄏㄣˇ'.split(' ').forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
+'切ㄑㄧㄝ 拳ㄑㄩㄢˊ 掌ㄓㄤˇ 握ㄨㄛˋ 鏡ㄐㄧㄥˋ 派ㄆㄞˋ 緊ㄐㄧㄣˇ 側ㄘㄜˋ 刀ㄉㄠ 雙ㄕㄨㄤ 森ㄙㄣ 林ㄌㄧㄣˊ 鐘ㄓㄨㄥ 暫ㄓㄢˋ 允ㄩㄣˇ 許ㄒㄩˇ 身ㄕㄣ 暖ㄋㄨㄢˇ 立ㄌㄧˋ 速ㄙㄨˋ 般ㄅㄢ 網ㄨㄤˇ 碰ㄆㄥˋ 白ㄅㄞˊ 很ㄏㄣˇ 耶ㄧㄝ 根ㄍㄣ 伸ㄕㄣ 圍ㄨㄟˊ 拇ㄇㄨˇ 角ㄐㄧㄠˇ 滾ㄍㄨㄣˇ 海ㄏㄞˇ 典ㄉㄧㄢˇ 頌ㄙㄨㄥˋ 今ㄐㄧㄣ 搖ㄧㄠˊ'.split(' ').forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
 </script>
 <script>
 // 音樂：全部用程式即時合成，沒有使用任何歌曲檔案
-let ac, out, nbuf;
+let ac, out, master, nbuf;
+/** 換一條新的聲音通道：前一首還沒響完的聲音會馬上停 */
+function newBus(){ if (!ac) return; if (out) out.disconnect(); out = ac.createGain(); out.gain.value = .8; out.connect(master); }
 function audio(){
   if (!ac){
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    out = ac.createGain(); out.gain.value = .8;
-    const k = ac.createDynamicsCompressor(); out.connect(k); k.connect(ac.destination);
+    master = ac.createDynamicsCompressor(); master.connect(ac.destination); newBus();
   }
   if (ac.state !== 'running') ac.resume();
   return ac;
@@ -203,7 +220,21 @@ const drum = (t, m, v) => tone(t, hz(m) * 1.5, hz(m), .3, v);
 
 const CH = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]];   // 每 4 拍換一個和弦
 const TUNE = [2, 0, 1, 2, 1, 0, 2, 1, 0, 1, 2, 1, 2, 2, 1, 0];
-/** b：第幾拍；t：時間；d：一拍幾秒 */
+const C = { C: [60, 64, 67], G: [55, 59, 62], A: [57, 60, 64], F: [53, 57, 60], D: [62, 65, 69], E: [52, 55, 59] };
+const hold = (t, m, len, v, type) => tone(t, hz(m), hz(m), len, v, type);
+const snare = t => { noise(t, .16, .35, 1800); tone(t, 220, 140, .1, .25); };
+/** 旋律：每格一拍；0 是休息；[a, b] 是兩個半拍 */
+function sing(tune, b, t, d, play){ if (b < 8) return; const n = tune[(b - 8) % tune.length]; (Array.isArray(n) ? n : [n]).forEach((m, i) => m && play(t + i * d / 2, m)); }
+// 傳統旋律（公共領域）
+const S1 = [60, 60, 67, 67, 69, 69, 67, 0, 65, 65, 64, 64, 62, 62, 60, 0], S2 = [67, 67, 65, 65, 64, 64, 62, 0];
+const STAR = [...S1, ...S2, ...S2, ...S1], STARC = [...'CFCGCFCG'].map(c => C[c]);
+const J1 = [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64], J2 = [...J1, 62, [0, 60], 60, 0];
+const JOY = [...J1, 64, [0, 62], 62, 0, ...J2, 62, 62, 64, 60, 62, [64, 65], 64, 60, 62, [64, 65], 64, 62, 60, 62, 55, 0, ...J2];
+// 原創旋律
+const BEACH = [67, [69, 67], 64, 0, 65, [67, 65], 62, 0, 64, [65, 64], 60, [62, 64], 62, 0, 67, 0];
+const FEST = [69, [69, 72], 74, 72, 69, [67, 69], 67, 0, 64, [64, 67], 69, 67, [64, 62], 64, 69, 0];
+const ROCK = [[69, 69], 72, [74, 72], 69, [67, 67], 69, 67, 64, [69, 69], 72, [74, 76], 74, [72, 69], 67, 69, 0];
+/** b：第幾拍；t：時間；d：一拍幾秒。順序要和下面的 TUNES 一樣 */
 const SONGS = [
   (b, t, d) => {            // 鐘琴
     const c = CH[(b >> 2) % 4], i = b % 16;
@@ -221,6 +252,37 @@ const SONGS = [
     kick(t); tick(t + d / 2, .2);
     for (let k = 0; k < 4; k++){ const f = hz(c[(k + b) % 3] + (k % 2 ? 12 : 0)); tone(t + k * d / 4, f, f, d / 4, .07, 'square'); }
     tone(t + d / 2, hz(c[0] - 24), hz(c[0] - 24), d * .45, .28, 'sawtooth');
+  },
+  (b, t, d) => {            // 小星星
+    const c = b < 8 ? C.C : STARC[((b - 8) >> 1) % 8];
+    sing(STAR, b, t, d, (u, m) => ding(u, m + 12, .28));
+    if (b % 2 === 0) hold(t, c[0] - 12, d * 1.6, .28, 'triangle'); wood(t + d / 2, c[1 + b % 2], .14); tick(t + d / 2, .06);
+  },
+  (b, t, d) => {            // 歡樂頌
+    sing(JOY, b, t, d, (u, m) => { hold(u, m + 12, d * .9, .13, 'square'); hold(u, m, d * .9, .2, 'triangle'); });
+    hold(t, b % 2 ? 55 : 48, d * .5, .3, 'triangle'); if (b % 2) snare(t); else kick(t); tick(t + d / 2, .1);
+  },
+  (b, t, d) => {            // 搖滾
+    const r = [45, 45, 41, 43][(b >> 2) % 4];
+    for (const k of [0, .5]){ hold(t + k * d, r, d * .42, .16, 'sawtooth'); hold(t + k * d, r + 7, d * .42, .12, 'sawtooth'); }
+    if (b % 2) snare(t); else { kick(t); kick(t + d / 2); } tick(t, .14); tick(t + d / 2, .14);
+    sing(ROCK, b, t, d, (u, m) => hold(u, m, d * .5, .12, 'square'));
+  },
+  (b, t, d) => {            // 海邊
+    const c = [C.C, C.F, C.C, C.G][(b >> 2) % 4];
+    if (b % 2 === 0) hold(t, c[0] - 12, d * .9, .34, 'triangle');
+    c.forEach((m, i) => hold(t + d / 2 + i * .018, m + 12, .28, .11, 'triangle')); noise(t + d / 2, .07, .07, 5000); if (b % 8 === 0) noise(t, d * 3.5, .05, 900);
+    sing(BEACH, b, t, d, (u, m) => wood(u, m + 12, .34));
+  },
+  (b, t, d) => {            // 太空
+    const c = [C.A, C.F, C.C, C.G][(b >> 2) % 4], up = [0, 1, 2, 1];
+    if (b % 4 === 0) c.forEach(m => hold(t, m, d * 4, .1, 'triangle'));
+    ding(t, c[up[b % 4]] + 24, .13); ding(t + d / 2, c[up[(b + 2) % 4]] + 12, .12); if (b % 4 === 2) tone(t, 1400, 300, d, .06);
+    drum(t, 36, .4);
+  },
+  (b, t, d) => {            // 祭典
+    drum(t, b % 4 === 3 ? 43 : 36, .65); if (b % 2) { drum(t + d / 2, 43, .4); drum(t + d * .75, 43, .3); } noise(t + d / 2, .04, .25, 3000);
+    sing(FEST, b, t, d, (u, m) => { hold(u, m + 12, d * .6, .18, 'triangle'); hold(u, m + 12, d * .5, .04, 'square'); });
   },
   (b, t) => tick(t, .15)    // 只有鼓聲
 ];
@@ -260,12 +322,23 @@ async function openCam(){
 function closeCam(){ camOn = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
 
 const d2 = (a, b, k) => Math.hypot((a.x - b.x) * k, a.y - b.y), d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-/** 從 21 個關節點算出：幾根手指伸直、手掌看起來多寬 */
+/** 從 21 個關節點算出：哪幾根手指伸直、手掌多寬、大拇指多高、大拇指和食指多近 */
 function measure(p, w, aspect){
-  const up = [[8, 5], [12, 9], [16, 13], [20, 17]].filter(([tip, base]) => d3(w[tip], w[0]) > 1.35 * d3(w[base], w[0])).length;
-  return { up, wide: d2(p[5], p[17], aspect) / (d2(p[0], p[9], aspect) || 1) };
+  const mask = [[8, 5], [12, 9], [16, 13], [20, 17]].map(([tip, base]) => d3(w[tip], w[0]) > 1.35 * d3(w[base], w[0]) ? 1 : 0), len = d2(p[0], p[9], aspect) || 1;
+  return { mask, up: mask.reduce((a, b) => a + b), wide: d2(p[5], p[17], aspect) / len,
+    thumb: (Math.min(...[5, 6, 9, 10, 13, 14, 17, 18].map(i => p[i].y)) - p[4].y) / len, pinch: d3(w[4], w[8]) / (d3(w[0], w[9]) || 1) };
 }
-const gesture = m => m.up <= 1 ? 'fi' : m.up >= 3 ? (m.wide < edge ? 'ch' : 'pa') : null;
+// 每種手勢伸直的手指：食指、中指、無名指、小指
+const SHAPE = { pa: [1, 1, 1, 1], fi: [0, 0, 0, 0], ya: [1, 1, 0, 0], on: [1, 0, 0, 0], ro: [1, 0, 0, 1] };
+let active = ['pa', 'fi', 'ch'];     // 這一關會出現的手勢；只在這幾種裡面選，比較不會認錯
+function gesture(m, set = active){
+  if (set.includes('ok') && m.pinch < .4 && m.mask[1] && m.mask[2] && m.mask[3]) return 'ok';
+  let best = null, min = 2;
+  for (const k in SHAPE) if (set.includes(k)){ const d = SHAPE[k].reduce((a, v, i) => a + (v !== m.mask[i]), 0); if (d < min){ min = d; best = k; } else if (d === min) best = null; }
+  if (best === 'pa') return m.wide < edge ? 'ch' : 'pa';
+  if (best === 'fi' && set.includes('th') && m.thumb > .3) return 'th';
+  return best;
+}
 
 /** 畫面像鏡子：左邊的手算左手，右邊的手算右手 */
 function sides(hands){
@@ -314,28 +387,54 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const set = (el, html) => { el.innerHTML = html; addZhuyin(el); };
 
 // ---------- 可以自己改的設定 ----------
-const NAME = { pa: '拍', fi: '拳', ch: '切' };
-const HOW = { pa: '手掌打開，對著鏡頭', fi: '手握緊，像小石頭', ch: '手側著立起來，像一把刀' };
-const LEVELS = [['🌱 簡單', '一次一隻手', 20], ['🌿 進階', '加入雙手', 26], ['🌳 挑戰', '兩手不一樣', 32]];   // 最後是動作數
-const TUNES = [['🔔 鐘琴'], ['🥁 森林鼓'], ['🚀 電音'], ['👏 鼓聲']];
-const SPEEDS = [['🐢 慢', '', 68], ['🐰 一般', '', 88], ['🐆 快', '', 108]];   // 每分鐘幾拍；每兩拍做一個動作
+const NAME = { pa: '拍', fi: '拳', ch: '切', ya: '耶', th: '讚', on: '指', ro: '角', ok: '圈' };
+const HOW = { pa: '手掌打開，對著鏡頭', fi: '手握緊，像小石頭', ch: '手側著立起來，像一把刀', ya: '伸出兩根手指', th: '大拇指向上', on: '只伸出食指', ro: '伸出食指和小指，像牛角', ok: '大拇指和食指圍成圈' };
+const KINDS = ['pa', 'fi', 'ch', 'ya', 'th', 'on', 'ro', 'ok'], BASIC = KINDS.slice(0, 3);
+// n 動作數；kinds 會出現幾種手勢；each 每幾個換手勢；two 雙手：0 沒有、1 一樣、2 有時不一樣
+const LEVELS = [
+  { name: '🌱 簡單', info: '3 種動作', n: 20, kinds: 3, each: 4, two: 0 },
+  { name: '🌿 進階', info: '5 種動作', n: 26, kinds: 5, each: 2, two: 1 },
+  { name: '🌳 挑戰', info: '8 種動作', n: 32, kinds: 8, each: 2, two: 1 },
+  { name: '🔥 高手', info: '兩手不一樣', n: 36, kinds: 8, each: 1, two: 2 }
+];
+// 歌名、背景兩個顏色、飄起來的圖案
+const TUNES = [
+  ['🔔 鐘琴', '#b3175a', '#d63a7c', '🔔⭐🎵'], ['🥁 森林鼓', '#176b40', '#22915a', '🍃🌼🦋'], ['🚀 電音', '#3a1fb0', '#6236e0', '⚡💜🎧'], ['⭐ 小星星', '#14306e', '#2450a8', '⭐🌙✨'], ['🌻 歡樂頌', '#b8420f', '#dc6a1e', '🌻🎵🎈'],
+  ['🎸 搖滾', '#7d0f2b', '#b01f42', '🔥🎸⚡'], ['🏝️ 海邊', '#07688c', '#0d8fb5', '🐚🫧🐠'], ['🪐 太空', '#24104f', '#4a2490', '🪐✨🛸'], ['🏮 祭典', '#98201a', '#c9402a', '🏮🎆🎏'], ['👏 鼓聲', '#4a3b8f', '#6452b8', '👏🥁🎉']
+];
+const PARTY = ['', '#6a2bc9', '#8a3fe6', '🎉🎈⭐🎵'];
+const SPEEDS = [['🐢 慢', 68], ['🐰 一般', 88], ['🐆 快', 108]];   // 每分鐘幾拍；每兩拍做一個動作
 const LATE = .09;                                // 鏡頭和辨識的延遲（秒）
 const EARLY = .4, AFTER = .45, SHARP = .16;      // 提早、太晚、完美的範圍（秒）
-const KINDS = ['pa', 'fi', 'ch'];
 
-// ---------- 三個手套角色（原創圖） ----------
+// ---------- 手套角色（原創圖） ----------
 const face = (x, y) => `<circle cx="${x - 9}" cy="${y}" r="3.6" fill="#3a2a4d"/><circle cx="${x + 9}" cy="${y}" r="3.6" fill="#3a2a4d"/><path d="M${x - 5} ${y + 5}q5 6 10 0" fill="none" stroke="#3a2a4d" stroke-width="3" stroke-linecap="round"/><circle cx="${x - 16}" cy="${y + 7}" r="3.6" fill="#ff9db0"/><circle cx="${x + 16}" cy="${y + 7}" r="3.6" fill="#ff9db0"/>`;
 const cuff = x => `<rect x="${x}" y="95" width="36" height="13" rx="6" fill="#ffcf3f"/>`;
+const FX4 = [[67, 20], [53, 10], [39, 12], [25, 22]];      // 食指、中指、無名指、小指的位置
+/** 伸直的手指畫長的，彎起來的畫短短的 */
+const glove = (m, thumb) => thumb + FX4.map(([x, y], i) => m[i] ? `<rect x="${x - 7.5}" y="${y}" width="15" height="52" rx="7.5" fill="#fff"/>` : '').join('') + '<path d="M17 60v20q0 18 20 18h18q20 0 20-18V60" fill="#fff"/><path d="M19 60h54" stroke="#fff" stroke-width="5"/>' + FX4.map(([x], i) => m[i] ? '' : `<rect x="${x - 7.5}" y="42" width="15" height="22" rx="7.5" fill="#fff"/>`).join('') + cuff(28);
+const TUCK = '<path d="M70 78l10-12" stroke-width="20"/><path d="M70 78l10-12" stroke="#fff" stroke-width="12"/>';
+const tilt = (i, deg) => { const [x, y] = FX4[i]; return `<rect x="${x - 7.5}" y="${y - 6}" width="15" height="62" rx="7.5" fill="#fff" transform="rotate(${deg} ${x} 66)"/>`; };
 const ART = {
+  ya: glove([1, 1, 0, 0], TUCK + tilt(0, 14) + tilt(1, -12)).replace(/<rect x="(59.5|45.5)" y="(20|10)"[^>]*>/g, ''), on: glove([1, 0, 0, 0], TUCK), ro: glove([1, 0, 0, 1], TUCK),
+  ok: glove([0, 1, 1, 1], '').replace(/<rect x="59.5" y="42"[^>]*>/, '') + '<circle cx="77" cy="50" r="13" fill="none" stroke-width="18"/><circle cx="77" cy="50" r="13" fill="none" stroke="#fff" stroke-width="10"/>',
+  th: `<rect x="34" y="6" width="22" height="56" rx="11" fill="#fff"/><rect x="14" y="44" width="70" height="52" rx="22" fill="#fff"/><path d="M36 46h18" stroke="#fff" stroke-width="7"/><path d="M83 58H70M84 70H70M82 82H70" fill="none"/>${cuff(30)}`,
   pa: `<path d="M68 74l17-20" stroke-width="22"/><path d="M68 74l17-20" stroke="#fff" stroke-width="14"/>` + [[25, 22], [39, 12], [53, 10], [67, 20]].map(([x, y]) => `<rect x="${x - 7.5}" y="${y}" width="15" height="52" rx="7.5" fill="#fff"/>`).join('') + `<path d="M17 56v24q0 18 20 18h18q20 0 20-18V56" fill="#fff"/>${cuff(28)}`,
   fi: `<path d="M16 48q0-18 15-18 6-8 16-5 8-6 17 0 14-2 18 12 4 8 2 30-2 31-24 31H40q-24 0-24-28z" fill="#fff"/><path d="M33 32v13M48 28v16M64 29v15" fill="none"/><path d="M84 52q-4-9-16-6l-20 4q-8 3-5 9 3 4 12 2" fill="#fff"/>${cuff(30)}`,
   ch: `<path d="M58 62l16-18" stroke-width="20"/><path d="M58 62l16-18" stroke="#fff" stroke-width="12"/><path d="M34 22q0-15 13-15t13 15l4 46q0 30-17 30T31 68z" fill="#fff"/><path d="M14 30v34M22 22v20" stroke="#fff" stroke-width="5"/>${cuff(29)}`
 };
-const FACE = { pa: [46, 74], fi: [49, 74], ch: [47, 66] };
+const FACE = { pa: [46, 74], fi: [49, 74], ch: [47, 66], ya: [46, 76], on: [46, 76], ro: [46, 76], ok: [44, 78], th: [43, 70] };
 const hand = (g, side) => `<svg class="hand" viewBox="0 0 100 112" aria-hidden="true"><g ${side === 'R' ? 'transform="matrix(-1 0 0 1 100 0)"' : ''}><g stroke="#3a2a4d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${ART[g]}</g>${face(...FACE[g])}</g></svg>`;
 
 // ---------- 畫面 ----------
 let page = '', follow = false;
+/** 換背景：顏色和飄起來的圖案 */
+function theme([, a, b, icons]){
+  const s = document.documentElement.style; s.setProperty('--a', a); s.setProperty('--b', b);
+  const list = [...icons].filter(c => c !== '\uFE0F'); $$('.fly').forEach((e, i) => e.textContent = list[i % list.length]);
+}
+$('#beams').innerHTML = ['#ff5da2', '#4fd8ff', '#ffe04a', '#7dff9a'].map((c, i) => `<div class="beam" style="left:${14 + i * 24}%;background:linear-gradient(${c},transparent 85%);animation-delay:${-i * 2.6}s;animation-duration:${6 + i}s"></div>`).join('');
+$('#flies').innerHTML = Array.from({ length: 16 }, (_, i) => `<span class="fly" style="left:${(i * 37 + 3) % 97}%;font-size:${30 + i * 13 % 34}px;animation-duration:${11 + i * 5 % 9}s;animation-delay:${-i * 1.7}s"></span>`).join('');
 function fit(){
   const w = innerWidth, h = innerHeight, W = Math.max(1080, Math.min(1400, 720 * w / h)), k = Math.min(w / W, h / 720), s = $('#stage').style;
   s.width = W + 'px'; s.transform = `translate(${(w - W * k) / 2}px,${(h - 720 * k) / 2}px) scale(${k})`;
@@ -348,17 +447,17 @@ function ask(text, btns){
   btns.forEach(([t, f, main]) => { const e = document.createElement('button'); e.className = 'btn big' + (main ? ' go' : ''); set(e, t); e.onclick = () => { $('#ask').classList.remove('on'); f(); }; b.append(e); });
   $('#ask').classList.add('on');
 }
-function goHome(){ stopGame(); closeCam(); go('home'); }
+function goHome(){ stopGame(); newBus(); closeCam(); theme(PARTY); go('home'); }
 
 // ---------- 彩花 ----------
-const FX = [], COL = ['#ff6b4a', '#2f86e8', '#9b5de5', '#24945a', '#ffffff']; let fxOn = false;
+const FX = [], COL = ['#ff6b4a', '#4fd8ff', '#ffe04a', '#7dff9a', '#ff5da2', '#ffffff']; let fxOn = false;
 function burst(x, y, n = 18, v = 8){
-  for (let i = 0; i < n && FX.length < 300; i++){ const a = Math.random() * 6.283, s = v * (.4 + Math.random()); FX.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, t: 0, c: COL[i % 5], z: 6 + Math.random() * 9 }); }
+  for (let i = 0; i < n && FX.length < 300; i++){ const a = Math.random() * 6.283, s = v * (.4 + Math.random()); FX.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, t: 0, c: COL[i % 6], z: 8 + Math.random() * 12, star: i % 2 }); }
   if (!fxOn){ fxOn = true; requestAnimationFrame(fxLoop); }
 }
 function fxLoop(){
   const c = $('#fx'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
-  for (let i = FX.length; i--;){ const p = FX[i]; if (++p.t > 45){ FX.splice(i, 1); continue; } p.x += p.vx; p.y += p.vy += .25; g.globalAlpha = Math.min(1, (45 - p.t) / 15); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.z / 2, 0, 7); g.fill(); }
+  for (let i = FX.length; i--;){ const p = FX[i]; if (++p.t > 45){ FX.splice(i, 1); continue; } p.x += p.vx; p.y += p.vy += .25; g.globalAlpha = Math.min(1, (45 - p.t) / 15); g.fillStyle = p.c; g.beginPath(); if (p.star) for (let j = 0; j < 10; j++){ const r = j % 2 ? p.z * .45 : p.z, a = j * Math.PI / 5 + p.t * .12; g.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } else g.arc(p.x, p.y, p.z / 2, 0, 7); g.fill(); }
   g.globalAlpha = 1; if (FX.length) requestAnimationFrame(fxLoop); else fxOn = false;
 }
 const center = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
@@ -372,7 +471,7 @@ async function startCam(){
     await openCam(); if (id !== opening) return closeCam();
     set($('#askT'), '準備中… <span id="pc">0</span>%');
     await loadFinder(p => { const e = $('#pc'); if (e) e.textContent = Math.round(p * 100); });
-    if (id === opening) warm();
+    if (id === opening) warm(BASIC, options);
   } catch (e){
     console.error(e); if (id !== opening) return; closeCam();
     const why = { NotAllowedError: '鏡頭沒有打開。請老師幫忙，按「允許」。', NotFoundError: '找不到鏡頭。請老師幫忙。', NotReadableError: '鏡頭正在忙。先關掉別的程式。' }[e.name] || '還沒準備好。請老師看看網路。';
@@ -382,24 +481,29 @@ async function startCam(){
 function startFollow(){ audio(); follow = true; options(); }
 
 // ---------- 暖身：順便量每個人的手 ----------
-let step = 0, held = [], wides = {}, resting = false;
-function warm(){ step = 0; wides = {}; resting = false; edge = .4; go('warmup'); showCam('warmCam'); onHands = warmHands; warmDraw(); }
+let step = 0, held = [], wides = {}, resting = false, lesson = BASIC, after = null; const learned = new Set();
+/** list：要練的手勢；then：練完要做什麼 */
+function warm(list, then){
+  lesson = list; after = then; step = 0; resting = false; if (list === BASIC){ wides = {}; edge = .4; }
+  set($('#warmT'), list === BASIC ? '先來暖身' : '學新動作'); go('warmup'); showCam('warmCam'); onHands = warmHands; warmDraw();
+}
+function warmEnd(){ resting = false; onHands = () => {}; lesson.forEach(k => learned.add(k)); after(); }
 function warmDraw(){
-  const g = KINDS[step]; held = []; $('#warmBar').style.width = 0;
-  $('.steps').innerHTML = KINDS.map((k, i) => `<span class="${i < step ? 'ok' : i === step ? 'now' : ''}">${hand(k)}</span>`).join('');
+  const g = lesson[step]; held = []; $('#warmBar').style.width = 0;
+  $('.steps').innerHTML = lesson.map((k, i) => `<span class="${i < step ? 'ok' : i === step ? 'now' : ''}">${hand(k)}</span>`).join('');
   $('#warmHand').innerHTML = hand(g); set($('#warmSay'), `<b>${NAME[g]}</b>${HOW[g]}`);
 }
 function warmHands(s){
   if (resting || page !== 'warmup') return;
-  const g = KINDS[step];
-  const ok = Object.values(s).find(h => g === 'fi' ? h.m.up <= 1 : h.m.up >= 3 && (g === 'pa' ? h.m.wide > .45 : h.m.wide < Math.min(.5, (wides.pa || .7) * .75)));
+  const g = lesson[step];
+  const ok = Object.values(s).find(h => !BASIC.includes(g) ? gesture(h.m, KINDS) === g : g === 'fi' ? h.m.up <= 1 : h.m.up >= 3 && (g === 'pa' ? h.m.wide > .45 : h.m.wide < Math.min(.5, (wides.pa || .7) * .75)));
   if (ok) held.push(ok.m.wide); else held.pop();
   $('#warmBar').style.width = Math.min(100, held.length / 14 * 100) + '%';
   if (held.length < 14) return;
   wides[g] = held.sort((a, b) => a - b)[7]; good(); burst(...center($('#warmHand')), 30, 10); resting = true;
-  if (++step === 3) edge = Math.max(.28, Math.min(.55, (wides.pa + wides.ch) / 2));
+  if (++step === lesson.length && lesson === BASIC) edge = Math.max(.28, Math.min(.55, (wides.pa + wides.ch) / 2));
   set($('#warmSay'), '<b>做得好！</b>');
-  setTimeout(() => { if (page !== 'warmup' || !resting) return; resting = false; step < 3 ? warmDraw() : options(); }, 900);
+  setTimeout(() => { if (page !== 'warmup' || !resting) return; resting = false; step < lesson.length ? warmDraw() : warmEnd(); }, 900);
 }
 
 // ---------- 選歌 ----------
@@ -407,24 +511,30 @@ let pickd = { lv: 0, tune: 0, sp: 0 };
 try { pickd = { ...pickd, ...JSON.parse(localStorage.handParty || '{}') }; } catch (e){}
 function options(){
   onHands = () => {}; $('#rewarm').style.visibility = follow ? 'hidden' : '';
-  set($('.opts'), [['難度', LEVELS, 'lv'], ['音樂', TUNES, 'tune'], ['速度', SPEEDS, 'sp']].map(([t, list, k]) => `<div><h2>${t}</h2>${list.map((o, i) => `<button class="btn ${pickd[k] === i ? 'on' : ''}" aria-pressed="${pickd[k] === i}" data-k="${k}" data-i="${i}"><span>${o[0]}</span>${o[1] ? `<small>${o[1]}</small>` : ''}</button>`).join('')}</div>`).join(''));
+  const row = (t, k, cols, list) => `<div><h2>${t}</h2><div class="list" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(([a, b], i) => `<button class="btn ${pickd[k] === i ? 'on' : ''}" aria-pressed="${pickd[k] === i}" data-k="${k}" data-i="${i}"><span>${a}</span>${b ? `<small>${b}</small>` : ''}</button>`).join('')}</div></div>`;
+  set($('.opts'), row('難度', 'lv', 4, LEVELS.map(l => [l.name, l.info])) + row('音樂', 'tune', 5, TUNES.map(t => [t[0]])) + row('速度', 'sp', 3, SPEEDS.map(s => [s[0]])));
+  theme(TUNES[pickd.tune]);
   go('setup');
 }
 $('.opts').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   pickd[b.dataset.k] = +b.dataset.i; try { localStorage.handParty = JSON.stringify(pickd); } catch (x){}
-  if (b.dataset.k === 'tune'){ audio(); for (let i = 0; i < 4; i++) SONGS[pickd.tune](i, ac.currentTime + .05 + i * .5, .5); }   // 試聽
+  if (b.dataset.k === 'tune'){ audio(); newBus(); for (let i = 0; i < 8; i++) SONGS[pickd.tune](8 + i, ac.currentTime + .05 + i * .5, .5); }   // 試聽
   options();
 };
 
 // ---------- 出題 ----------
 const any = a => a[Math.floor(Math.random() * a.length)];
 function compose(lv){
-  const list = []; let g = any(KINDS);
-  for (let i = 0; i < LEVELS[lv][2]; i++){
-    if (i % [4, 2, 1][lv] === 0) g = any(KINDS.filter(k => k !== g));
-    if (lv === 2 && i % 8 === 7) list.push({ L: g, R: any(KINDS.filter(k => k !== g)) });
-    else if (lv && i % 4 === 3) list.push({ L: g, R: g });
+  const { n, kinds, each, two } = LEVELS[lv], set = KINDS.slice(0, kinds), list = []; let g = null, bag = [];
+  const draw = () => {                        // 像抽籤：每種都抽過一次才重來
+    if (!bag.length) bag = [...set];
+    const can = bag.filter(k => k !== g), k = any(can.length ? can : set.filter(k => k !== g)); bag = bag.filter(x => x !== k); return k;
+  };
+  for (let i = 0; i < n; i++){
+    if (i % each === 0) g = draw();
+    if (two === 2 && i % 4 === 1) list.push({ L: g, R: any(set.filter(k => k !== g)) });
+    else if (two && i % 4 === 3) list.push({ L: g, R: g });
     else list.push({ [i % 2 ? 'R' : 'L']: g });
   }
   return list;
@@ -433,17 +543,20 @@ function compose(lv){
 // ---------- 遊戲 ----------
 const ROW = 116, HIT = 396;
 let G = null;
+/** 這個難度有沒學過的動作，就先學再玩 */
+function play(){ const list = KINDS.slice(0, LEVELS[pickd.lv].kinds).filter(k => !learned.has(k)); audio(); newBus(); if (follow || !list.length) startGame(); else warm(list, startGame); }
 function startGame(){
-  audio(); stopGame();
-  const beat = 60 / SPEEDS[pickd.sp][2], t0 = ac.currentTime + .4, first = t0 + beat * 8;
-  G = { beat, t0, next: 0, pts: 0, combo: 0, best: 0, paused: false, tally: { pa: [0, 0], fi: [0, 0], ch: [0, 0] }, count: -1 };
+  audio(); stopGame(); newBus(); theme(TUNES[pickd.tune]); $('#lanes').classList.remove('fever');
+  active = KINDS.slice(0, LEVELS[pickd.lv].kinds); $('.gh').innerHTML = active.map(k => `<div>${hand(k)}<span>${NAME[k]}</span></div>`).join(''); addZhuyin($('.gh'));
+  const beat = 60 / SPEEDS[pickd.sp][1], t0 = ac.currentTime + .4, first = t0 + beat * 8;
+  G = { beat, t0, next: 0, pts: 0, combo: 0, best: 0, paused: false, tally: Object.fromEntries(KINDS.map(k => [k, [0, 0]])), count: -1 };
   G.notes = compose(pickd.lv).map((n, i) => ({ ...n, t: first + i * beat * 2, need: ['L', 'R'].filter(k => n[k]), near: {}, els: [] }));
   G.beats = 8 + G.notes.length * 2 + 2;
   $('#notes').innerHTML = '';
   for (const n of G.notes){
     const same = n.L && n.L === n.R;
     for (const k of same ? ['B'] : n.need){
-      const e = document.createElement('div'), g = n[k] || n.L; e.className = 'note ' + k; e.x = k === 'R' ? 323 : 21;
+      const e = document.createElement('div'), g = n[k] || n.L; e.className = 'note ' + k; e.x = k === 'R' ? 312 : 20;
       set(e, same ? `${hand(g, 'L')}<span>雙手${NAME[g]}</span>${hand(g, 'R')}` : `${hand(g, k)}<span>${NAME[g]}</span>`);
       $('#notes').append(e); n.els.push(e);
     }
@@ -458,6 +571,7 @@ function drawSeen(hit = ''){
   const key = `${seen.L} ${seen.R} ${hit}`; if (drawSeen.last === key) return; drawSeen.last = key;
   for (const k of ['L', 'R']){ const e = $('.seen.' + k.toLowerCase()); set(e, seen[k] ? `${hand(seen[k], k)}<span>${NAME[seen[k]]}</span>` : `<span>${k === 'L' ? '左手' : '右手'}</span>`); e.classList.toggle('good', hit.includes(k)); }
 }
+function zap(n){ for (const k of n.need){ const e = $('.lane.' + k.toLowerCase()); e.classList.remove('zap'); void e.offsetWidth; e.classList.add('zap'); } }
 /** 每次辨識完就比對：在判定範圍內，手勢對了就記下最接近的時間 */
 function judge(){
   if (!G || G.paused) return;
@@ -470,16 +584,16 @@ function judge(){
   drawSeen(hit);
 }
 function settle(n, now){
-  if (follow){ n.done = 1; n.els.forEach(e => { e.classList.add('hit'); burst(...center(e), 12); }); return; }
+  if (follow){ n.done = 1; zap(n); n.els.forEach(e => { e.classList.add('hit'); burst(...center(e), 12); }); return; }
   if (n.need.every(k => k in n.near) && now >= n.t + .05){
     const sharp = Math.max(...n.need.map(k => n.near[k])) <= SHARP;
     G.combo++; G.best = Math.max(G.best, G.combo); G.pts += sharp ? 3 : 2; n.hit = 1;
-    n.els.forEach(e => { e.classList.add('hit'); burst(...center(e), sharp ? 24 : 12); });
-    good(); say(G.combo % 5 === 0 ? `連續 ${G.combo}！` : sharp ? '完美！' : '很棒！');
+    n.els.forEach(e => { e.classList.add('hit'); burst(...center(e), G.combo >= 8 ? 36 : sharp ? 24 : 12, G.combo >= 8 ? 11 : 8); });
+    zap(n); good(); say(G.combo % 5 === 0 ? `連續 ${G.combo}！` : sharp ? '完美！' : '很棒！');
   } else if (now > n.t + AFTER + LATE + .05){ G.combo = 0; n.els.forEach(e => e.classList.add('miss')); say('再試試'); }
   else return;
   n.done = 1; n.need.forEach(k => { G.tally[n[k]][1]++; if (k in n.near) G.tally[n[k]][0]++; });
-  $('#pts').textContent = G.pts; $('#combo').textContent = G.combo;
+  $('#pts').textContent = G.pts; $('#combo').textContent = G.combo; $('#lanes').classList.toggle('fever', G.combo >= 8);
 }
 function frame(){
   if (!G) return; G.raf = requestAnimationFrame(frame); if (G.paused) return;
@@ -491,7 +605,7 @@ function frame(){
     if (b >= 8 && b % 2 === 0 && b < last) cue(t);
   }
   const c = Math.floor((now - t0) / beat);
-  if (c !== G.count){ G.count = c; if (c >= 5 && c < 8) say(String(8 - c), 'count'); }
+  if (c !== G.count){ G.count = c; $('#pulse').animate([{ opacity: .55 }, { opacity: 0 }], beat * 900); if (c >= 5 && c < 8) say(String(8 - c), 'count'); }
   for (const n of G.notes){
     const y = HIT - (n.t - now) * ROW / (beat * 2), show = y > -110 && y < 640;
     n.els.forEach(e => { if (show !== !!e.on){ e.on = show; e.style.display = show ? 'flex' : 'none'; } if (show) e.style.transform = `translate(${e.x}px,${y}px)`; });
@@ -508,20 +622,21 @@ function finish(){
   const g = G, r = g.notes.filter(n => n.hit).length / g.notes.length, stars = r >= .85 ? 3 : r >= .55 ? 2 : 1;
   stopGame(); go('end'); fanfare();
   set($('#endT'), follow ? '大家做得好！' : ['再玩一次，會更好！', '做得很棒！', '太厲害了！'][stars - 1]);
-  $('.stars').innerHTML = follow ? KINDS.map(k => `<div>${hand(k)}</div>`).join('') : [1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('');
+  $('.stars').innerHTML = follow ? BASIC.map(k => `<div>${hand(k)}</div>`).join('') : [1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('');
   set($('.tally'), follow ? '' : KINDS.filter(k => g.tally[k][1]).map(k => `<div>${hand(k)}<span>${g.tally[k][0]} / ${g.tally[k][1]}</span></div>`).join('') + `<div><span>最多連續 ${g.best}</span></div>`);
   for (let i = 0; i < 6; i++) setTimeout(() => page === 'end' && burst(innerWidth * Math.random(), innerHeight * .45 * Math.random() + 60, 30, 11), i * 260);
 }
 
 // ---------- 按鈕 ----------
-$('.trio').innerHTML = $('.gh').innerHTML = KINDS.map(k => `<div>${hand(k)}<span>${NAME[k]}</span></div>`).join('');
+$('.crew').innerHTML = KINDS.map((k, i) => `<div style="background:${['#e2502f', '#8a4fd6', '#2475d0', '#24875a', '#c2317c', '#0d7f94', '#a3541a', '#4b56c9'][i]}">${hand(k)}<span>${NAME[k]}</span></div>`).join('');
+$$('.crew .hand').forEach((e, i) => e.style.animationDelay = i * .13 + 's');
 $$('.home').forEach(b => b.onclick = goHome);
 $('#goCam').onclick = startCam; $('#goFollow').onclick = startFollow;
-$('#skip').onclick = $('#other').onclick = options; $('#rewarm').onclick = warm;
-$('#start').onclick = $('#again').onclick = startGame;
+$('#skip').onclick = warmEnd; $('#other').onclick = options; $('#rewarm').onclick = () => warm(BASIC, options);
+$('#start').onclick = $('#again').onclick = play;
 $('#quit').onclick = $('#pause').onclick = pause;
 document.addEventListener('visibilitychange', () => document.hidden && pause());
-addZhuyin(document.body); fit(); go('home');
+theme(PARTY); addZhuyin(document.body); fit(); go('home');
 </script>
 </body>
 </html>
