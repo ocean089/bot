@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>手手節奏派對</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="拍、拳、切，跟著音樂動動手的課堂節奏遊戲">
+<!-- 網頁只能連到辨識程式的下載來源，鏡頭畫面不會送出去 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob: https://cdn.jsdelivr.net https://storage.googleapis.com">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='82' font-size='84'>✋</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3a2a4d;--L:#e2502f;--Ld:#a83518;--R:#2475d0;--Rd:#174f93;--B:#8a4fd6;--go:#24875a;--god:#15583a;--sh:#d8a413}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#ffcf3f;color:var(--ink);font:26px/1.4 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h1,h2,p{margin:0;font-weight:400}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
+#rays{position:fixed;inset:0;background:repeating-conic-gradient(from 0deg at 50% 112%,#ffcf3f 0 7deg,#ffd95f 7deg 14deg)}
+#stage{position:absolute;left:0;top:0;height:720px;transform-origin:0 0;overflow:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+/* 注音：國字右邊 */
+.z{display:inline-flex;align-items:center;white-space:nowrap;margin-right:.2em;vertical-align:middle}
+.z i{position:relative;display:block;width:1em;font-style:normal;font-size:.37em;line-height:1;white-space:normal;word-break:break-all;margin-left:.06em;text-align:center}
+.z i[data-t]::after{content:attr(data-t);position:absolute;left:.95em;bottom:.55em;line-height:1}
+/* 共用 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:4px 24px;border-radius:24px;background:#fff;box-shadow:0 6px 0 var(--sh);white-space:nowrap;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--sh)}
+.btn.go{background:var(--go);color:#fff;box-shadow:0 7px 0 var(--god)}
+.btn.big{min-height:104px;font-size:38px;padding:6px 38px;border-radius:34px}
+.btn.on{background:var(--ink);color:#fff;box-shadow:0 6px 0 #1b1026}
+.pg{position:absolute;inset:0;display:none;flex-direction:column;padding:18px 26px 26px}
+.pg.on{display:flex}
+.bar{flex:none;height:70px;display:flex;align-items:center;gap:16px}
+.bar h1{flex:1;font-size:38px;text-align:center}
+.row{display:flex;gap:20px;align-items:center;justify-content:center}
+.hand{display:block;width:100%;height:100%;overflow:visible}
+/* 首頁 */
+#home{align-items:center;justify-content:space-between;padding-bottom:14px}
+#home h1{font-size:84px;line-height:1.1;margin-top:14px}
+#home footer{font-size:17px}
+.trio{display:flex;gap:26px}
+.trio div{width:236px;height:290px;border-radius:40px;padding:18px 18px 8px;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:48px}
+.trio .hand{flex:1;min-height:0;animation:bop 1.2s ease-in-out infinite}
+.trio div:nth-child(1){background:var(--L)}.trio div:nth-child(2){background:var(--B)}.trio div:nth-child(3){background:var(--R)}
+.trio div:nth-child(2) .hand{animation-delay:.2s}.trio div:nth-child(3) .hand{animation-delay:.4s}
+@keyframes bop{50%{transform:translateY(-12px) rotate(4deg)}}
+/* 鏡子 */
+.mirror{position:relative;background:var(--ink);border:10px solid #fff;border-radius:36px;overflow:hidden;box-shadow:0 8px 0 var(--sh)}
+.mirror video,.mirror canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror video{transform:scaleX(-1)}
+/* 暖身 */
+.warm{flex:1;display:flex;gap:26px;padding-top:12px;min-height:0}
+#warmCam{flex:1.35}
+.task{flex:1;background:#fff;border-radius:36px;box-shadow:0 8px 0 var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px;text-align:center}
+#warmHand{width:210px;height:232px}
+#warmSay{font-size:30px;min-height:150px}#warmSay b{font-weight:400;font-size:50px;display:block}
+.steps{display:flex;gap:14px}.steps span{width:60px;height:60px;border-radius:50%;background:#eee4f4;padding:9px}.steps .ok{background:#8ee0ae}.steps .now{background:#ffcf3f}
+.fill{width:80%;height:24px;border-radius:12px;background:#eee4f4;overflow:hidden}.fill i{display:block;height:100%;width:0;background:var(--go);border-radius:12px}
+/* 選歌 */
+.opts{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.opts>div{display:flex;align-items:center;gap:18px}.opts h2{width:130px;font-size:32px;flex:none}
+.opts .btn{flex:1;min-height:104px;font-size:30px;flex-direction:column;gap:0;line-height:1.3;padding:4px 8px}.opts .btn small{font-size:23px}
+/* 遊戲 */
+#play{padding:14px 22px 20px}
+.game{flex:1;display:flex;gap:24px;min-height:0;padding-top:10px}
+#lanes{position:relative;flex:none;width:620px;border-radius:36px;background:var(--ink);overflow:hidden}
+#notes{position:absolute;inset:0 0 104px;overflow:hidden}.follow #notes{bottom:0}
+.lane{position:absolute;top:0;bottom:0;width:290px;background:#4b3862}
+.lane.l{left:14px}.lane.r{right:14px}
+#line{position:absolute;left:0;right:0;top:440px;height:8px;background:#fff}
+.note{position:absolute;top:0;left:0;height:96px;width:276px;border-radius:26px;border:5px solid #fff;display:none;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:44px;will-change:transform}
+.note .hand,.seen .hand{width:74px;height:82px;flex:none}
+.note.L{background:var(--L)}.note.R{background:var(--R)}.note.B{background:var(--B);width:578px;gap:40px}
+.note.hit{background:#fff;color:var(--go);border-color:#ffcf3f}.note.miss{opacity:.35}
+.seen{position:absolute;bottom:0;height:104px;width:290px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:34px;color:#fff;background:var(--Ld)}
+.seen.l{left:14px}.seen.r{right:14px;background:var(--Rd)}.seen.good{background:var(--go)}
+#say{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:76px;color:#fff;pointer-events:none;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;opacity:0}
+#say i{-webkit-text-stroke:6px var(--ink)}
+#say.pop{animation:pop .8s}
+#say.count{font-size:190px;top:60px}
+@keyframes pop{0%{transform:scale(.5);opacity:0}25%{transform:scale(1.12);opacity:1}70%{transform:scale(1);opacity:1}100%{opacity:0}}
+.side{flex:1;display:flex;flex-direction:column;gap:22px}
+#playCam{flex:1}
+.score{flex:none;height:112px;background:#fff;border-radius:30px;box-shadow:0 8px 0 var(--sh);display:flex;align-items:center;justify-content:space-around;font-size:28px;margin-bottom:8px}.score span{display:flex;align-items:center;gap:8px}.score b{font-weight:400;font-size:50px}
+#prog{flex:1;height:26px;border-radius:13px;background:#fff;overflow:hidden}#prog i{display:block;height:100%;background:var(--L);transform-origin:0 0;transform:scaleX(0)}
+#guide{flex:1;display:none;background:#fff;border-radius:36px;box-shadow:0 8px 0 var(--sh);margin-bottom:8px;flex-direction:column;align-items:center;justify-content:space-evenly;font-size:32px;text-align:center;padding:10px}
+.gh{display:flex;gap:12px}.gh div{width:118px;font-size:40px}.gh .hand{height:132px}
+.follow #playCam,.follow .score,.follow .seen{display:none}.follow #guide{display:flex}
+/* 結果、提示 */
+#end{align-items:center;justify-content:space-evenly}
+#end .btn.big{font-size:32px;padding:6px 28px}#end h1{font-size:66px}.stars{font-size:150px;line-height:1.1;display:flex;gap:20px;color:#fff}.stars span{-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}.stars .on{color:#ff6b4a}.stars div{width:190px;height:210px}
+.tally{display:flex;gap:20px}.tally div{background:#fff;border-radius:30px;padding:12px 28px;display:flex;align-items:center;gap:14px;font-size:34px}.tally .hand{width:70px;height:78px}
+#ask{position:absolute;inset:0;background:#3a2a4de0;display:none;align-items:center;justify-content:center}
+#ask.on{display:flex}#ask>div{background:#fff;border-radius:44px;padding:40px 46px;text-align:center;max-width:1040px;display:flex;flex-direction:column;gap:34px;font-size:38px}#ask .btn.big{font-size:32px;padding:6px 28px}#ask .btn:not(.go){background:#ffe48f}
+#turn{position:fixed;inset:0;background:#ffcf3f;display:none;align-items:center;justify-content:center;font-size:34px;z-index:30}
+@media (orientation:portrait){#turn{display:flex}}
+@media (prefers-reduced-motion:reduce){.trio .hand{animation:none}}
+</style>
+</head>
+<body>
+<div id="rays"></div>
+<div id="stage">
+  <section class="pg" id="home">
+    <h1>手手節奏派對</h1>
+    <div class="trio"></div>
+    <div class="row">
+      <button class="btn go big" id="goCam">📷 用鏡頭玩</button>
+      <button class="btn big" id="goFollow">📺 全班跟著做</button>
+    </div>
+    <footer class="nz">波波魚工作室 | pOpoYu Studio</footer>
+  </section>
+  <section class="pg" id="warmup">
+    <div class="bar"><button class="btn home">🏠 回首頁</button><h1>先來暖身</h1><button class="btn" id="skip">跳過 ➡</button></div>
+    <div class="warm">
+      <div class="mirror" id="warmCam"></div>
+      <div class="task"><div class="steps"></div><div id="warmHand"></div><p id="warmSay"></p><div class="fill"><i id="warmBar"></i></div></div>
+    </div>
+  </section>
+  <section class="pg" id="setup">
+    <div class="bar"><button class="btn home">🏠 回首頁</button><h1>選一首歌</h1><button class="btn" id="rewarm">✋ 再暖身</button></div>
+    <div class="opts"></div>
+    <div class="row"><button class="btn go big" id="start">▶ 開始</button></div>
+  </section>
+  <section class="pg" id="play">
+    <div class="bar"><button class="btn" id="quit">🏠 回首頁</button><div id="prog"><i></i></div><button class="btn" id="pause">⏸ 暫停</button></div>
+    <div class="game">
+      <div id="lanes"><div class="lane l"></div><div class="lane r"></div><div id="line"></div><div id="notes"></div>
+        <div class="seen l"></div><div class="seen r"></div><div id="say"></div></div>
+      <div class="side"><div class="mirror" id="playCam"></div>
+        <div class="score"><span>⭐ <b id="pts">0</b></span><span>連續 <b id="combo">0</b></span></div>
+        <div id="guide"><div class="gh"></div><p>碰到白線，就做動作！</p></div></div>
+    </div>
+  </section>
+  <section class="pg" id="end">
+    <h1 id="endT"></h1><div class="stars"></div><div class="tally"></div>
+    <div class="row"><button class="btn big home">🏠 回首頁</button><button class="btn big" id="other">🎵 換一首</button><button class="btn go big" id="again">🔁 再玩一次</button></div>
+  </section>
+  <div id="ask"><div><p id="askT"></p><div class="row" id="askB"></div></div></div>
+</div>
+<div id="turn">🔄 請把平板橫放</div>
+<canvas id="fx"></canvas>
+<script>
+// 注音：字典沿用「大腦實驗室」，最下面是這個遊戲補的字。改了畫面文字，記得補上新的字。
+const ZY = {}, ZP = {};
+(`一ㄧ 七ㄑㄧ 三ㄙㄢ 上ㄕㄤˋ 下ㄒㄧㄚˋ 不ㄅㄨˋ 丟ㄉㄧㄡ 中ㄓㄨㄥ 乙ㄧˇ 九ㄐㄧㄡˇ 也ㄧㄝˇ 乾ㄍㄢ 了ㄌㄜ˙ 事ㄕˋ 二ㄦˋ 五ㄨˇ 交ㄐㄧㄠ 亮ㄌㄧㄤˋ 人ㄖㄣˊ 什ㄕㄣˊ 今ㄐㄧㄣ 仔ㄗˇ 他ㄊㄚ 令ㄌㄧㄥˋ 以ㄧˇ 位ㄨㄟˋ 住ㄓㄨˋ 作ㄗㄨㄛˋ 你ㄋㄧˇ 來ㄌㄞˊ 信ㄒㄧㄣˋ 修ㄒㄧㄡ 個ㄍㄜˋ 們ㄇㄣ˙ 倒ㄉㄠˋ 做ㄗㄨㄛˋ 停ㄊㄧㄥˊ 傘ㄙㄢˇ 備ㄅㄟˋ 傳ㄔㄨㄢˊ 像ㄒㄧㄤˋ 先ㄒㄧㄢ 兔ㄊㄨˋ 入ㄖㄨˋ 內ㄋㄟˋ 全ㄑㄩㄢˊ 兩ㄌㄧㄤˇ 八ㄅㄚ 六ㄌㄧㄡˋ 再ㄗㄞˋ 冠ㄍㄨㄢ 冰ㄅㄧㄥ 出ㄔㄨ 分ㄈㄣ 別ㄅㄧㄝˊ 到ㄉㄠˋ 刷ㄕㄨㄚ 前ㄑㄧㄢˊ 剛ㄍㄤ 功ㄍㄨㄥ 加ㄐㄧㄚ 動ㄉㄨㄥˋ 包ㄅㄠ 區ㄑㄩ 十ㄕˊ 半ㄅㄢˋ 卡ㄎㄚˇ 原ㄩㄢˊ 厲ㄌㄧˋ 去ㄑㄩˋ 友ㄧㄡˇ 反ㄈㄢˇ 取ㄑㄩˇ 口ㄎㄡˇ 句ㄐㄩˋ 叫ㄐㄧㄠˋ 可ㄎㄜˇ 台ㄊㄞˊ 右ㄧㄡˋ 司ㄙ 吃ㄔ 合ㄏㄜˊ 同ㄊㄨㄥˊ 名ㄇㄧㄥˊ 向ㄒㄧㄤˋ 吧ㄅㄚ˙ 吹ㄔㄨㄟ 呢ㄋㄜ˙ 和ㄏㄢˋ 咪ㄇㄧ 哪ㄋㄚˇ 唱ㄔㄤˋ 喔ㄛ 喜ㄒㄧˇ 嗎ㄇㄚ˙ 器ㄑㄧˋ 囉ㄌㄨㄛ˙ 四ㄙˋ 回ㄏㄨㄟˊ 圈ㄑㄩㄢ 園ㄩㄢˊ 圓ㄩㄢˊ 圖ㄊㄨˊ 在ㄗㄞˋ 地ㄉㄧˋ 城ㄔㄥˊ 執ㄓˊ 堡ㄅㄠˇ 塗ㄊㄨˊ 壞ㄏㄨㄞˋ 多ㄉㄨㄛ 夠ㄍㄡˋ 大ㄉㄚˋ 天ㄊㄧㄢ 太ㄊㄞˋ 奏ㄗㄡˋ 奶ㄋㄞˇ 好ㄏㄠˇ 始ㄕˇ 子ㄗ˙ 字ㄗˋ 存ㄘㄨㄣˊ 學ㄒㄩㄝˊ 它ㄊㄚ 完ㄨㄢˊ 害ㄏㄞˋ 家ㄐㄧㄚ 容ㄖㄨㄥˊ 寄ㄐㄧˋ 密ㄇㄧˋ 寫ㄒㄧㄝˇ 寶ㄅㄠˇ 封ㄈㄥ 專ㄓㄨㄢ 尋ㄒㄩㄣˊ 對ㄉㄨㄟˋ 小ㄒㄧㄠˇ 少ㄕㄠˇ 尖ㄐㄧㄢ 就ㄐㄧㄡˋ 尾ㄨㄟˇ 屋ㄨ 山ㄕㄢ 左ㄗㄨㄛˇ 差ㄔㄚ 己ㄐㄧˇ 已ㄧˇ 帆ㄈㄢˊ 師ㄕ 帶ㄉㄞˋ 常ㄔㄤˊ 幕ㄇㄨˋ 幫ㄅㄤ 平ㄆㄧㄥˊ 年ㄋㄧㄢˊ 幾ㄐㄧˇ 床ㄔㄨㄤˊ 序ㄒㄩˋ 度ㄉㄨˋ 座ㄗㄨㄛˋ 式ㄕˋ 張ㄓㄤ 彈ㄊㄢˊ 彎ㄨㄢ 形ㄒㄧㄥˊ 彩ㄘㄞˇ 往ㄨㄤˇ 律ㄌㄩˋ 後ㄏㄡˋ 得ㄉㄜ˙ 從ㄘㄨㄥˊ 復ㄈㄨˋ 心ㄒㄧㄣ 忙ㄇㄤˊ 快ㄎㄨㄞˋ 念ㄋㄧㄢˋ 怎ㄗㄣˇ 怪ㄍㄨㄞˋ 息ㄒㄧˊ 想ㄒㄧㄤˇ 愛ㄞˋ 慢ㄇㄢˋ 憶ㄧˋ 應ㄧㄥ 成ㄔㄥˊ 我ㄨㄛˇ 或ㄏㄨㄛˋ 戲ㄒㄧˋ 房ㄈㄤˊ 手ㄕㄡˇ 才ㄘㄞˊ 打ㄉㄚˇ 找ㄓㄠˇ 把ㄅㄚˇ 抓ㄓㄨㄚ 披ㄆㄧ 抹ㄇㄛˇ 拍ㄆㄞ 拔ㄅㄚˊ 拔ㄅㄚˊ 拿ㄋㄚˊ 指ㄓˇ 按ㄢˋ 挖ㄨㄚ 掉ㄉㄧㄠˋ 排ㄆㄞˊ 換ㄏㄨㄢˋ 搖ㄧㄠˊ 撐ㄔㄥ 撞ㄓㄨㄤˋ 播ㄅㄛˋ 擊ㄐㄧˊ 擠ㄐㄧˇ 擦ㄘㄚ 支ㄓ 收ㄕㄡ 放ㄈㄤˋ 故ㄍㄨˋ 敲ㄑㄧㄠ 數ㄕㄨˋ 文ㄨㄣˊ 料ㄌㄧㄠˋ 新ㄒㄧㄣ 方ㄈㄤ 於ㄩˊ 日ㄖˋ 早ㄗㄠˇ 明ㄇㄧㄥˊ 星ㄒㄧㄥ 是ㄕˋ 時ㄕˊ 更ㄍㄥ 書ㄕㄨ 最ㄗㄨㄟˋ 會ㄏㄨㄟˋ 有ㄧㄡˇ 朋ㄆㄥˊ 服ㄈㄨˊ 朝ㄔㄠˊ 木ㄇㄨˋ 朵ㄉㄨㄛˇ 東ㄉㄨㄥ 板ㄅㄢˇ 果ㄍㄨㄛˇ 枝ㄓ 查ㄔㄚˊ 校ㄒㄧㄠˋ 格ㄍㄜˊ 案ㄢˋ 桌ㄓㄨㄛ 梯ㄊㄧ 棒ㄅㄤˋ 楚ㄔㄨˇ 樂ㄌㄜˋ 樓ㄌㄡˊ 標ㄅㄧㄠ 模ㄇㄛˊ 樣ㄧㄤˋ 樹ㄕㄨˋ 橘ㄐㄩˊ 檢ㄐㄧㄢˇ 次ㄘˋ 歌ㄍㄜ 歡ㄏㄨㄢ 正ㄓㄥˋ 步ㄅㄨˋ 段ㄉㄨㄢˋ 殼ㄎㄜˊ 每ㄇㄟˇ 比ㄅㄧˇ 水ㄕㄨㄟˇ 沒ㄇㄟˊ 沖ㄔㄨㄥ 沙ㄕㄚ 法ㄈㄚˇ 洗ㄒㄧˇ 洞ㄉㄨㄥˋ 流ㄌㄧㄡˊ 消ㄒㄧㄠ 淇ㄑㄧˊ 淋ㄌㄧㄣˊ 淨ㄐㄧㄥˋ 清ㄑㄧㄥ 準ㄓㄨㄣˇ 滿ㄇㄢˇ 漂ㄆㄧㄠˋ 演ㄧㄢˇ 漱ㄕㄨˋ 澆ㄐㄧㄠ 澡ㄗㄠˇ 火ㄏㄨㄛˇ 烏ㄨ 無ㄨˊ 照ㄓㄠˋ 熊ㄒㄩㄥˊ 爺ㄧㄝˊ 牆ㄑㄧㄤˊ 片ㄆㄧㄢˋ 牙ㄧㄚˊ 牛ㄋㄧㄡˊ 物ㄨˋ 狐ㄏㄨˊ 狗ㄍㄡˇ 狸ㄌㄧˊ 狼ㄌㄤˊ 猜ㄘㄞ 獅ㄕ 玩ㄨㄢˊ 班ㄅㄢ 現ㄒㄧㄢˋ 理ㄌㄧˇ 琴ㄑㄧㄣˊ 瓣ㄅㄢˋ 生ㄕㄥ 用ㄩㄥˋ 甲ㄐㄧㄚˇ 留ㄌㄧㄡˊ 畫ㄏㄨㄚˋ 當ㄉㄤ 疊ㄉㄧㄝˊ 登ㄉㄥ 發ㄈㄚ 皂ㄗㄠˋ 的ㄉㄜ˙ 皇ㄏㄨㄤˊ 盒ㄏㄜˊ 目ㄇㄨˋ 直ㄓˊ 相ㄒㄧㄤ 看ㄎㄢˋ 真ㄓㄣ 睡ㄕㄨㄟˋ 短ㄉㄨㄢˇ 石ㄕˊ 破ㄆㄛˋ 確ㄑㄩㄝˋ 碼ㄇㄚˇ 磚ㄓㄨㄢ 祭ㄐㄧˋ 秘ㄇㄧˋ 程ㄔㄥˊ 種ㄓㄨㄥˇ 積ㄐㄧ 空ㄎㄨㄥ 穿ㄔㄨㄢ 笑ㄒㄧㄠˋ 符ㄈㄨˊ 第ㄉㄧˋ 筆ㄅㄧˇ 等ㄉㄥˇ 筒ㄊㄨㄥˇ 答ㄉㄚˊ 算ㄙㄨㄢˋ 箭ㄐㄧㄢˋ 節ㄐㄧㄝˊ 粉ㄈㄣˇ 糕ㄍㄠ 糟ㄗㄠ 紅ㄏㄨㄥˊ 級ㄐㄧˊ 素ㄙㄨˋ 紫ㄗˇ 細ㄒㄧˋ 組ㄗㄨˇ 結ㄐㄧㄝˊ 給ㄍㄟˇ 綠ㄌㄩˋ 線ㄒㄧㄢˋ 編ㄅㄧㄢ 置ㄓˋ 美ㄇㄟˇ 老ㄌㄠˇ 耳ㄦˇ 聰ㄘㄨㄥ 聲ㄕㄥ 聽ㄊㄧㄥ 肥ㄈㄟˊ 能ㄋㄥˊ 脫ㄊㄨㄛ 腦ㄋㄠˇ 膏ㄍㄠ 臉ㄌㄧㄢˇ 自ㄗˋ 舊ㄐㄧㄡˋ 舞ㄨˇ 船ㄔㄨㄢˊ 色ㄙㄜˋ 花ㄏㄨㄚ 芽ㄧㄚˊ 草ㄘㄠˇ 著ㄓㄜ˙ 蓋ㄍㄞˋ 蔔ㄅㄛ˙ 薩ㄙㄚˋ 藍ㄌㄢˊ 蘋ㄆㄧㄥˊ 蘿ㄌㄨㄛˊ 虎ㄏㄨˇ 號ㄏㄠˋ 虹ㄏㄨㄥˊ 蛋ㄉㄢˋ 蛙ㄨㄚ 蝴ㄏㄨˊ 蝶ㄉㄧㄝˊ 蝸ㄍㄨㄚ 螢ㄧㄥˊ 蠟ㄌㄚˋ 行ㄒㄧㄥˊ 衣ㄧ 表ㄅㄧㄠˇ 被ㄅㄟˋ 裡ㄌㄧˇ 複ㄈㄨˋ 西ㄒㄧ 要ㄧㄠˋ 見ㄐㄧㄢˋ 規ㄍㄨㄟ 解ㄐㄧㄝˇ 計ㄐㄧˋ 訊ㄒㄩㄣˋ 記ㄐㄧˋ 設ㄕㄜˋ 試ㄕˋ 話ㄏㄨㄚˋ 該ㄍㄞ 認ㄖㄣˋ 誤ㄨˋ 說ㄕㄨㄛ 誰ㄕㄟˊ 課ㄎㄜˋ 請ㄑㄧㄥˇ 讀ㄉㄨˊ 變ㄅㄧㄢˋ 讓ㄖㄤˋ 讚ㄗㄢˋ 豬ㄓㄨ 貓ㄇㄠ 貼ㄊㄧㄝ 資ㄗ 賽ㄙㄞˋ 贏ㄧㄥˊ 走ㄗㄡˇ 起ㄑㄧˇ 跑ㄆㄠˇ 跟ㄍㄣ 跳ㄊㄧㄠˋ 蹈ㄉㄠˋ 蹲ㄉㄨㄣ 躲ㄉㄨㄛˇ 較ㄐㄧㄠˋ 輪ㄌㄨㄣˊ 轉ㄓㄨㄢˇ 辦ㄅㄢˋ 送ㄙㄨㄥˋ 這ㄓㄜˋ 連ㄌㄧㄢˊ 進ㄐㄧㄣˋ 遊ㄧㄡˊ 過ㄍㄨㄛˋ 選ㄒㄩㄢˇ 還ㄏㄞˊ 邊ㄅㄧㄢ 那ㄋㄚˋ 部ㄅㄨˋ 郵ㄧㄡˊ 都ㄉㄡ 配ㄆㄟˋ 重ㄔㄨㄥˊ 野ㄧㄝˇ 量ㄌㄧㄤˋ 鈴ㄌㄧㄥˊ 錯ㄘㄨㄛˋ 鐺ㄉㄤ 鑽ㄗㄨㄢˋ 長ㄔㄤˊ 門ㄇㄣˊ 閉ㄅㄧˋ 開ㄎㄞ 間ㄐㄧㄢ 闖ㄔㄨㄤˇ 關ㄍㄨㄢ 除ㄔㄨˊ 隊ㄉㄨㄟˋ 隔ㄍㄜˊ 隻ㄓ 雞ㄐㄧ 難ㄋㄢˊ 雨ㄩˇ 雲ㄩㄣˊ 零ㄌㄧㄥˊ 電ㄉㄧㄢˋ 青ㄑㄧㄥ 面ㄇㄧㄢˋ 鞋ㄒㄧㄝˊ 音ㄧㄣ 頁ㄧㄝˋ 順ㄕㄨㄣˋ 頭ㄊㄡˊ 顆ㄎㄜ 題ㄊㄧˊ 顏ㄧㄢˊ 食ㄕˊ 飯ㄈㄢˋ 餐ㄘㄢ 首ㄕㄡˇ 骰ㄊㄡˊ 高ㄍㄠ 魚ㄩˊ 麵ㄇㄧㄢˋ 麼ㄇㄜ˙ 黃ㄏㄨㄤˊ 點ㄉㄧㄢˇ 鼓ㄍㄨˇ 鼠ㄕㄨˇ 龜ㄍㄨㄟ 樹ㄕㄨˋ 女ㄋㄩˇ 男ㄋㄢˊ 橫ㄏㄥˊ 迷ㄇㄧˊ 路ㄌㄨˋ 裝ㄓㄨㄤ 午ㄨˇ 菜ㄘㄞˋ 盤ㄆㄢˊ 只ㄓˇ 繼ㄐㄧˋ 續ㄒㄩˋ 鎖ㄙㄨㄛˇ 限ㄒㄧㄢˋ 其ㄑㄧˊ 宮ㄍㄨㄥ 鼴ㄧㄢˇ 瓜ㄍㄨㄚ 簡ㄐㄧㄢˇ 單ㄉㄢ 階ㄐㄧㄝ 挑ㄊㄧㄠˇ 戰ㄓㄢˋ 腳ㄐㄧㄠˇ 藏ㄘㄤˊ 偷ㄊㄡ 退ㄊㄨㄟˋ 遠ㄩㄢˇ 道ㄉㄠˋ 旁ㄆㄤˊ 喊ㄏㄢˇ 眼ㄧㄢˇ 睛ㄐㄧㄥ 袋ㄉㄞˋ 拿ㄋㄚˊ 實ㄕˊ 驗ㄧㄢˋ 室ㄕˋ`).split(/\s+/).forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
+(`長大:ㄓㄤˇ ㄉㄚˋ 長成:ㄓㄤˇ ㄔㄥˊ 睡著:ㄕㄨㄟˋ ㄓㄠˊ 音樂:ㄧㄣ ㄩㄝˋ 種子:ㄓㄨㄥˇ ㄗˇ 種花:ㄓㄨㄥˋ ㄏㄨㄚ 種進:ㄓㄨㄥˋ ㄐㄧㄣˋ 種滿:ㄓㄨㄥˋ ㄇㄢˇ 種第:ㄓㄨㄥˋ ㄉㄧˋ 空格:ㄎㄨㄥˋ ㄍㄜˊ 轉一圈:ㄓㄨㄢˋ ㄧˋ ㄑㄩㄢ 數數看:ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ 倒數:ㄉㄠˋ ㄕㄨˇ 石頭:ㄕˊ ㄊㄡ˙ 磚頭:ㄓㄨㄢ ㄊㄡ˙ 爺爺:ㄧㄝˊ ㄧㄝ˙ 奶奶:ㄋㄞˇ ㄋㄞ˙ 耳朵:ㄦˇ ㄉㄨㄛ˙ 仔細:ㄗˇ ㄒㄧˋ 樂器:ㄩㄝˋ ㄑㄧˋ 鈴鐺:ㄌㄧㄥˊ ㄉㄤ 十一:ㄕˊ ㄧ 地瓜:ㄉㄧˋ ㄍㄨㄚ 眼睛:ㄧㄢˇ ㄐㄧㄥ 那格:ㄋㄚˋ ㄍㄜˊ`).replace(/(\S+?):/g, '\n$1:').trim().split('\n').forEach(l => { const [w, z] = l.trim().split(':'); (ZP[w[0]] = ZP[w[0]] || []).push([w, z.trim().split(/\s+/)]); });
+function zhuyin(t){
+  const cs = [...t], out = [];
+  for (let i = 0; i < cs.length;){
+    let hit = null;
+    for (const w of (ZP[cs[i]] || [])) if (cs.slice(i, i + w[0].length).join('') === w[0]){ hit = w; break; }
+    if (hit){ hit[1].forEach(z => out.push(z)); i += hit[0].length; } else { out.push(ZY[cs[i]] || ''); i++; }
+  }
+  cs.forEach((c, i) => {
+    const n = out[i + 1] || '', t4 = n.endsWith('ˋ');
+    if (c === '不' && out[i] === 'ㄅㄨˋ' && t4) out[i] = 'ㄅㄨˊ';
+    if (c === '一' && out[i] === 'ㄧ' && n && cs[i - 1] !== '第' && !'二三四五六七八九十甲乙年號、'.includes(cs[i + 1])) out[i] = t4 ? 'ㄧˊ' : 'ㄧˋ';
+  });
+  return out;
+}
+const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const zi = (c, z) => { const m = z.match(/^([^ˊˇˋ˙]+)([ˊˇˋ˙]?)$/); return '<span class="z">' + c + '<i aria-hidden="true"' + (m[2] && m[2] !== '˙' ? ' data-t="' + m[2] + '"' : '') + '>' + (m[2] === '˙' ? '˙' : '') + m[1] + '</i></span>'; };
+function addZhuyin(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = []; let n;
+  while ((n = w.nextNode())) if (/[\u4e00-\u9fff]/.test(n.data) && !n.parentElement.closest('svg,.nz,.z')) list.push(n);
+  list.forEach(n => { const z = zhuyin(n.data), t = document.createElement('template'); t.innerHTML = [...n.data].map((c, i) => z[i] ? zi(c, z[i]) : esc(c)).join(''); n.replaceWith(t.content); });
+}
+'切ㄑㄧㄝ 拳ㄑㄩㄢˊ 掌ㄓㄤˇ 握ㄨㄛˋ 鏡ㄐㄧㄥˋ 派ㄆㄞˋ 緊ㄐㄧㄣˇ 側ㄘㄜˋ 刀ㄉㄠ 雙ㄕㄨㄤ 森ㄙㄣ 林ㄌㄧㄣˊ 鐘ㄓㄨㄥ 暫ㄓㄢˋ 允ㄩㄣˇ 許ㄒㄩˇ 身ㄕㄣ 暖ㄋㄨㄢˇ 立ㄌㄧˋ 速ㄙㄨˋ 般ㄅㄢ 網ㄨㄤˇ 碰ㄆㄥˋ 白ㄅㄞˊ 很ㄏㄣˇ'.split(' ').forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
+</script>
+<script>
+// 音樂：全部用程式即時合成，沒有使用任何歌曲檔案
+let ac, out, nbuf;
+function audio(){
+  if (!ac){
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    out = ac.createGain(); out.gain.value = .8;
+    const k = ac.createDynamicsCompressor(); out.connect(k); k.connect(ac.destination);
+  }
+  if (ac.state !== 'running') ac.resume();
+  return ac;
+}
+function tone(t, f, f2, len, vol, type = 'sine'){
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(out); o.start(t); o.stop(t + len);
+}
+function noise(t, len, vol, hp){
+  if (!nbuf){ nbuf = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = nbuf; f.type = 'highpass'; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + len);
+}
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+const kick = t => tone(t, 150, 45, .28, .8), clap = t => noise(t, .14, .5, 1200), tick = (t, v = .12) => noise(t, .05, v, 7000);
+const ding = (t, m, v = .22) => { tone(t, hz(m), hz(m), .9, v); tone(t, hz(m) * 4, hz(m) * 4, .25, v * .25); };
+const wood = (t, m, v = .35) => { tone(t, hz(m), hz(m), .22, v); tone(t, hz(m) * 3.9, hz(m) * 3.9, .06, v * .4); };
+const drum = (t, m, v) => tone(t, hz(m) * 1.5, hz(m), .3, v);
+
+const CH = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]];   // 每 4 拍換一個和弦
+const TUNE = [2, 0, 1, 2, 1, 0, 2, 1, 0, 1, 2, 1, 2, 2, 1, 0];
+/** b：第幾拍；t：時間；d：一拍幾秒 */
+const SONGS = [
+  (b, t, d) => {            // 鐘琴
+    const c = CH[(b >> 2) % 4], i = b % 16;
+    ding(t, c[TUNE[i]] + 12); if (i % 4 !== 3) ding(t + d / 2, c[(TUNE[i] + 1) % 3] + 12, .1);
+    if (i % 4 === 0) tone(t, hz(c[0] - 12), hz(c[0] - 12), d * 3, .25, 'triangle');
+    tick(t); tick(t + d / 2, .07);
+  },
+  (b, t, d) => {            // 森林鼓
+    const c = CH[[2, 3, 1, 2][(b >> 2) % 4]], i = b % 16;
+    drum(t, i % 2 ? 48 : 41, .5); drum(t + d / 2, 53, .2); if (i % 4 === 3) drum(t + d * .75, 55, .25);
+    wood(t, c[TUNE[15 - i]] + 12); wood(t + d / 2, c[TUNE[i]] + 12, .2);
+  },
+  (b, t, d) => {            // 電音
+    const c = CH[[2, 3, 0, 1][(b >> 2) % 4]];
+    kick(t); tick(t + d / 2, .2);
+    for (let k = 0; k < 4; k++){ const f = hz(c[(k + b) % 3] + (k % 2 ? 12 : 0)); tone(t + k * d / 4, f, f, d / 4, .07, 'square'); }
+    tone(t + d / 2, hz(c[0] - 24), hz(c[0] - 24), d * .45, .28, 'sawtooth');
+  },
+  (b, t) => tick(t, .15)    // 只有鼓聲
+];
+const cue = t => { kick(t); clap(t); };      // 每個動作都有一聲鼓，幫忙對準
+const good = () => { const t = ac.currentTime; ding(t, 84, .15); ding(t + .07, 88, .15); };
+const fanfare = () => [60, 64, 67, 72].forEach((m, i) => ding(ac.currentTime + i * .13, m + 12, .3));
+</script>
+<script>
+// 鏡頭與手勢辨識。影像只在這台裝置上計算，不錄影、不上傳。
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+let finder, stream, camOn = false, lastFrame = -1, lastRun = 0;
+const video = document.createElement('video'); video.playsInline = true; video.muted = true;
+const over = document.createElement('canvas');
+let edge = .4;                       // 手掌看起來多窄就算「切」，暖身時會依每個人調整
+const seen = { L: null, R: null };   // 現在看到的手勢：'pa' 拍、'fi' 拳、'ch' 切
+const raw = { L: null, R: null }, lost = { L: 0, R: 0 };
+let onHands = () => {};
+
+async function loadFinder(progress){
+  if (finder) return;
+  const { FilesetResolver, HandLandmarker } = await import(MP + '/vision_bundle.mjs');
+  const r = await fetch(MODEL); if (!r.ok) throw new Error('model ' + r.status);
+  const total = +r.headers.get('content-length') || 7819105, rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;){ const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; progress(Math.min(1, n / total)); }
+  const buf = new Uint8Array(n); let o = 0; for (const p of parts){ buf.set(p, o); o += p.length; }
+  const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
+  const make = delegate => HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: buf.slice(), delegate }, runningMode: 'VIDEO', numHands: 2 });
+  try { finder = await make('GPU'); } catch (e){ console.warn('GPU 不能用，改用 CPU', e); finder = await make('CPU'); }
+}
+async function openCam(){
+  if (stream && stream.getVideoTracks()[0].readyState === 'live') return;
+  if (!navigator.mediaDevices) throw Object.assign(new Error('no camera api'), { name: 'NotFoundError' });
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+  video.srcObject = stream; await video.play();
+}
+function closeCam(){ camOn = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
+
+const d2 = (a, b, k) => Math.hypot((a.x - b.x) * k, a.y - b.y), d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+/** 從 21 個關節點算出：幾根手指伸直、手掌看起來多寬 */
+function measure(p, w, aspect){
+  const up = [[8, 5], [12, 9], [16, 13], [20, 17]].filter(([tip, base]) => d3(w[tip], w[0]) > 1.35 * d3(w[base], w[0])).length;
+  return { up, wide: d2(p[5], p[17], aspect) / (d2(p[0], p[9], aspect) || 1) };
+}
+const gesture = m => m.up <= 1 ? 'fi' : m.up >= 3 ? (m.wide < edge ? 'ch' : 'pa') : null;
+
+/** 畫面像鏡子：左邊的手算左手，右邊的手算右手 */
+function sides(hands){
+  const a = hands.map(h => ({ ...h, x: 1 - (h.p[0].x + h.p[9].x) / 2 })).sort((m, n) => m.x - n.x);
+  if (a.length >= 2) return { L: a[0], R: a[1] };
+  return a.length ? (a[0].x < .5 ? { L: a[0] } : { R: a[0] }) : {};
+}
+function takeHands(hands){
+  const s = sides(hands);
+  for (const k of ['L', 'R']){
+    const g = s[k] ? gesture(s[k].m) : null;
+    if (g){ lost[k] = 0; if (raw[k] === g) seen[k] = g; raw[k] = g; }       // 連續兩次一樣才算，避免閃動
+    else if (++lost[k] > 3) seen[k] = raw[k] = null;
+  }
+  onHands(s);
+}
+const BONES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 13, 17, 0], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+function drawHands(hands){
+  const W = over.width = video.videoWidth || 640, H = over.height = video.videoHeight || 480, g = over.getContext('2d');
+  g.setLineDash([14, 12]); g.strokeStyle = '#ffffffcc'; g.lineWidth = 4; g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke(); g.setLineDash([]);
+  const s = sides(hands);
+  for (const k in s){
+    const P = s[k].p, at = i => [(1 - P[i].x) * W, P[i].y * H];
+    g.strokeStyle = k === 'L' ? '#ff6b4a' : '#2f86e8'; g.lineWidth = 9; g.lineCap = g.lineJoin = 'round';
+    for (const b of BONES){ g.beginPath(); b.forEach((i, n) => g[n ? 'lineTo' : 'moveTo'](...at(i))); g.stroke(); }
+    g.fillStyle = '#fff'; for (let i = 0; i < 21; i++){ g.beginPath(); g.arc(...at(i), 5, 0, 7); g.fill(); }
+  }
+}
+function look(){
+  if (!camOn) return;
+  requestAnimationFrame(look);
+  const now = performance.now();
+  if (video.readyState < 2 || video.currentTime === lastFrame || now - lastRun < 40) return;
+  lastFrame = video.currentTime; lastRun = now;
+  const r = finder.detectForVideo(video, now), k = video.videoWidth / video.videoHeight;
+  const hands = r.landmarks.map((p, i) => ({ p, m: measure(p, r.worldLandmarks[i], k) }));
+  drawHands(hands); takeHands(hands);
+}
+function showCam(box){
+  document.getElementById(box).append(video, over); video.play().catch(() => {});
+  if (!camOn){ camOn = true; requestAnimationFrame(look); }
+}
+</script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const set = (el, html) => { el.innerHTML = html; addZhuyin(el); };
+
+// ---------- 可以自己改的設定 ----------
+const NAME = { pa: '拍', fi: '拳', ch: '切' };
+const HOW = { pa: '手掌打開，對著鏡頭', fi: '手握緊，像小石頭', ch: '手側著立起來，像一把刀' };
+const LEVELS = [['🌱 簡單', '一次一隻手', 20], ['🌿 進階', '加入雙手', 26], ['🌳 挑戰', '兩手不一樣', 32]];   // 最後是動作數
+const TUNES = [['🔔 鐘琴'], ['🥁 森林鼓'], ['🚀 電音'], ['👏 鼓聲']];
+const SPEEDS = [['🐢 慢', '', 68], ['🐰 一般', '', 88], ['🐆 快', '', 108]];   // 每分鐘幾拍；每兩拍做一個動作
+const LATE = .09;                                // 鏡頭和辨識的延遲（秒）
+const EARLY = .4, AFTER = .45, SHARP = .16;      // 提早、太晚、完美的範圍（秒）
+const KINDS = ['pa', 'fi', 'ch'];
+
+// ---------- 三個手套角色（原創圖） ----------
+const face = (x, y) => `<circle cx="${x - 9}" cy="${y}" r="3.6" fill="#3a2a4d"/><circle cx="${x + 9}" cy="${y}" r="3.6" fill="#3a2a4d"/><path d="M${x - 5} ${y + 5}q5 6 10 0" fill="none" stroke="#3a2a4d" stroke-width="3" stroke-linecap="round"/><circle cx="${x - 16}" cy="${y + 7}" r="3.6" fill="#ff9db0"/><circle cx="${x + 16}" cy="${y + 7}" r="3.6" fill="#ff9db0"/>`;
+const cuff = x => `<rect x="${x}" y="95" width="36" height="13" rx="6" fill="#ffcf3f"/>`;
+const ART = {
+  pa: `<path d="M68 74l17-20" stroke-width="22"/><path d="M68 74l17-20" stroke="#fff" stroke-width="14"/>` + [[25, 22], [39, 12], [53, 10], [67, 20]].map(([x, y]) => `<rect x="${x - 7.5}" y="${y}" width="15" height="52" rx="7.5" fill="#fff"/>`).join('') + `<path d="M17 56v24q0 18 20 18h18q20 0 20-18V56" fill="#fff"/>${cuff(28)}`,
+  fi: `<path d="M16 48q0-18 15-18 6-8 16-5 8-6 17 0 14-2 18 12 4 8 2 30-2 31-24 31H40q-24 0-24-28z" fill="#fff"/><path d="M33 32v13M48 28v16M64 29v15" fill="none"/><path d="M84 52q-4-9-16-6l-20 4q-8 3-5 9 3 4 12 2" fill="#fff"/>${cuff(30)}`,
+  ch: `<path d="M58 62l16-18" stroke-width="20"/><path d="M58 62l16-18" stroke="#fff" stroke-width="12"/><path d="M34 22q0-15 13-15t13 15l4 46q0 30-17 30T31 68z" fill="#fff"/><path d="M14 30v34M22 22v20" stroke="#fff" stroke-width="5"/>${cuff(29)}`
+};
+const FACE = { pa: [46, 74], fi: [49, 74], ch: [47, 66] };
+const hand = (g, side) => `<svg class="hand" viewBox="0 0 100 112" aria-hidden="true"><g ${side === 'R' ? 'transform="matrix(-1 0 0 1 100 0)"' : ''}><g stroke="#3a2a4d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${ART[g]}</g>${face(...FACE[g])}</g></svg>`;
+
+// ---------- 畫面 ----------
+let page = '', follow = false;
+function fit(){
+  const w = innerWidth, h = innerHeight, W = Math.max(1080, Math.min(1400, 720 * w / h)), k = Math.min(w / W, h / 720), s = $('#stage').style;
+  s.width = W + 'px'; s.transform = `translate(${(w - W * k) / 2}px,${(h - 720 * k) / 2}px) scale(${k})`;
+  $('#fx').width = w; $('#fx').height = h;
+}
+addEventListener('resize', fit);
+function go(p){ page = p; $$('.pg').forEach(e => e.classList.toggle('on', e.id === p)); $('#ask').classList.remove('on'); }
+function ask(text, btns){
+  set($('#askT'), text); const b = $('#askB'); b.innerHTML = '';
+  btns.forEach(([t, f, main]) => { const e = document.createElement('button'); e.className = 'btn big' + (main ? ' go' : ''); set(e, t); e.onclick = () => { $('#ask').classList.remove('on'); f(); }; b.append(e); });
+  $('#ask').classList.add('on');
+}
+function goHome(){ stopGame(); closeCam(); go('home'); }
+
+// ---------- 彩花 ----------
+const FX = [], COL = ['#ff6b4a', '#2f86e8', '#9b5de5', '#24945a', '#ffffff']; let fxOn = false;
+function burst(x, y, n = 18, v = 8){
+  for (let i = 0; i < n && FX.length < 300; i++){ const a = Math.random() * 6.283, s = v * (.4 + Math.random()); FX.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, t: 0, c: COL[i % 5], z: 6 + Math.random() * 9 }); }
+  if (!fxOn){ fxOn = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop(){
+  const c = $('#fx'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  for (let i = FX.length; i--;){ const p = FX[i]; if (++p.t > 45){ FX.splice(i, 1); continue; } p.x += p.vx; p.y += p.vy += .25; g.globalAlpha = Math.min(1, (45 - p.t) / 15); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.z / 2, 0, 7); g.fill(); }
+  g.globalAlpha = 1; if (FX.length) requestAnimationFrame(fxLoop); else fxOn = false;
+}
+const center = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+
+// ---------- 開鏡頭 ----------
+let opening = 0;
+async function startCam(){
+  audio(); follow = false; const id = ++opening;
+  ask('📷 請按「允許」，讓我看到你的手', [['🏠 回首頁', () => { opening++; goHome(); }]]);
+  try {
+    await openCam(); if (id !== opening) return closeCam();
+    set($('#askT'), '準備中… <span id="pc">0</span>%');
+    await loadFinder(p => { const e = $('#pc'); if (e) e.textContent = Math.round(p * 100); });
+    if (id === opening) warm();
+  } catch (e){
+    console.error(e); if (id !== opening) return; closeCam();
+    const why = { NotAllowedError: '鏡頭沒有打開。請老師幫忙，按「允許」。', NotFoundError: '找不到鏡頭。請老師幫忙。', NotReadableError: '鏡頭正在忙。先關掉別的程式。' }[e.name] || '還沒準備好。請老師看看網路。';
+    ask(why, [['🏠 回首頁', goHome], ['📺 全班跟著做', startFollow], ['🔁 再試一次', startCam, 1]]);
+  }
+}
+function startFollow(){ audio(); follow = true; options(); }
+
+// ---------- 暖身：順便量每個人的手 ----------
+let step = 0, held = [], wides = {}, resting = false;
+function warm(){ step = 0; wides = {}; resting = false; edge = .4; go('warmup'); showCam('warmCam'); onHands = warmHands; warmDraw(); }
+function warmDraw(){
+  const g = KINDS[step]; held = []; $('#warmBar').style.width = 0;
+  $('.steps').innerHTML = KINDS.map((k, i) => `<span class="${i < step ? 'ok' : i === step ? 'now' : ''}">${hand(k)}</span>`).join('');
+  $('#warmHand').innerHTML = hand(g); set($('#warmSay'), `<b>${NAME[g]}</b>${HOW[g]}`);
+}
+function warmHands(s){
+  if (resting || page !== 'warmup') return;
+  const g = KINDS[step];
+  const ok = Object.values(s).find(h => g === 'fi' ? h.m.up <= 1 : h.m.up >= 3 && (g === 'pa' ? h.m.wide > .45 : h.m.wide < Math.min(.5, (wides.pa || .7) * .75)));
+  if (ok) held.push(ok.m.wide); else held.pop();
+  $('#warmBar').style.width = Math.min(100, held.length / 14 * 100) + '%';
+  if (held.length < 14) return;
+  wides[g] = held.sort((a, b) => a - b)[7]; good(); burst(...center($('#warmHand')), 30, 10); resting = true;
+  if (++step === 3) edge = Math.max(.28, Math.min(.55, (wides.pa + wides.ch) / 2));
+  set($('#warmSay'), '<b>做得好！</b>');
+  setTimeout(() => { if (page !== 'warmup' || !resting) return; resting = false; step < 3 ? warmDraw() : options(); }, 900);
+}
+
+// ---------- 選歌 ----------
+let pickd = { lv: 0, tune: 0, sp: 0 };
+try { pickd = { ...pickd, ...JSON.parse(localStorage.handParty || '{}') }; } catch (e){}
+function options(){
+  onHands = () => {}; $('#rewarm').style.visibility = follow ? 'hidden' : '';
+  set($('.opts'), [['難度', LEVELS, 'lv'], ['音樂', TUNES, 'tune'], ['速度', SPEEDS, 'sp']].map(([t, list, k]) => `<div><h2>${t}</h2>${list.map((o, i) => `<button class="btn ${pickd[k] === i ? 'on' : ''}" aria-pressed="${pickd[k] === i}" data-k="${k}" data-i="${i}"><span>${o[0]}</span>${o[1] ? `<small>${o[1]}</small>` : ''}</button>`).join('')}</div>`).join(''));
+  go('setup');
+}
+$('.opts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  pickd[b.dataset.k] = +b.dataset.i; try { localStorage.handParty = JSON.stringify(pickd); } catch (x){}
+  if (b.dataset.k === 'tune'){ audio(); for (let i = 0; i < 4; i++) SONGS[pickd.tune](i, ac.currentTime + .05 + i * .5, .5); }   // 試聽
+  options();
+};
+
+// ---------- 出題 ----------
+const any = a => a[Math.floor(Math.random() * a.length)];
+function compose(lv){
+  const list = []; let g = any(KINDS);
+  for (let i = 0; i < LEVELS[lv][2]; i++){
+    if (i % [4, 2, 1][lv] === 0) g = any(KINDS.filter(k => k !== g));
+    if (lv === 2 && i % 8 === 7) list.push({ L: g, R: any(KINDS.filter(k => k !== g)) });
+    else if (lv && i % 4 === 3) list.push({ L: g, R: g });
+    else list.push({ [i % 2 ? 'R' : 'L']: g });
+  }
+  return list;
+}
+
+// ---------- 遊戲 ----------
+const ROW = 116, HIT = 396;
+let G = null;
+function startGame(){
+  audio(); stopGame();
+  const beat = 60 / SPEEDS[pickd.sp][2], t0 = ac.currentTime + .4, first = t0 + beat * 8;
+  G = { beat, t0, next: 0, pts: 0, combo: 0, best: 0, paused: false, tally: { pa: [0, 0], fi: [0, 0], ch: [0, 0] }, count: -1 };
+  G.notes = compose(pickd.lv).map((n, i) => ({ ...n, t: first + i * beat * 2, need: ['L', 'R'].filter(k => n[k]), near: {}, els: [] }));
+  G.beats = 8 + G.notes.length * 2 + 2;
+  $('#notes').innerHTML = '';
+  for (const n of G.notes){
+    const same = n.L && n.L === n.R;
+    for (const k of same ? ['B'] : n.need){
+      const e = document.createElement('div'), g = n[k] || n.L; e.className = 'note ' + k; e.x = k === 'R' ? 323 : 21;
+      set(e, same ? `${hand(g, 'L')}<span>雙手${NAME[g]}</span>${hand(g, 'R')}` : `${hand(g, k)}<span>${NAME[g]}</span>`);
+      $('#notes').append(e); n.els.push(e);
+    }
+  }
+  $('#play').classList.toggle('follow', follow); $('#pts').textContent = $('#combo').textContent = 0; $('#say').className = ''; drawSeen.last = '';
+  go('play'); if (!follow){ showCam('playCam'); onHands = judge; drawSeen(); }
+  G.raf = requestAnimationFrame(frame);
+}
+function stopGame(){ if (G){ cancelAnimationFrame(G.raf); ac.resume(); } G = null; onHands = () => {}; }
+function say(html, cls = ''){ const e = $('#say'); e.className = cls; set(e, html); void e.offsetWidth; e.classList.add('pop'); }
+function drawSeen(hit = ''){
+  const key = `${seen.L} ${seen.R} ${hit}`; if (drawSeen.last === key) return; drawSeen.last = key;
+  for (const k of ['L', 'R']){ const e = $('.seen.' + k.toLowerCase()); set(e, seen[k] ? `${hand(seen[k], k)}<span>${NAME[seen[k]]}</span>` : `<span>${k === 'L' ? '左手' : '右手'}</span>`); e.classList.toggle('good', hit.includes(k)); }
+}
+/** 每次辨識完就比對：在判定範圍內，手勢對了就記下最接近的時間 */
+function judge(){
+  if (!G || G.paused) return;
+  const t = ac.currentTime - LATE; let hit = '';
+  for (const n of G.notes){
+    if (t < n.t - EARLY) break;
+    if (t > n.t + AFTER) continue;
+    for (const k of n.need) if (seen[k] === n[k]){ n.near[k] = Math.min(n.near[k] ?? 9, Math.abs(t - n.t)); hit += k; }
+  }
+  drawSeen(hit);
+}
+function settle(n, now){
+  if (follow){ n.done = 1; n.els.forEach(e => { e.classList.add('hit'); burst(...center(e), 12); }); return; }
+  if (n.need.every(k => k in n.near) && now >= n.t + .05){
+    const sharp = Math.max(...n.need.map(k => n.near[k])) <= SHARP;
+    G.combo++; G.best = Math.max(G.best, G.combo); G.pts += sharp ? 3 : 2; n.hit = 1;
+    n.els.forEach(e => { e.classList.add('hit'); burst(...center(e), sharp ? 24 : 12); });
+    good(); say(G.combo % 5 === 0 ? `連續 ${G.combo}！` : sharp ? '完美！' : '很棒！');
+  } else if (now > n.t + AFTER + LATE + .05){ G.combo = 0; n.els.forEach(e => e.classList.add('miss')); say('再試試'); }
+  else return;
+  n.done = 1; n.need.forEach(k => { G.tally[n[k]][1]++; if (k in n.near) G.tally[n[k]][0]++; });
+  $('#pts').textContent = G.pts; $('#combo').textContent = G.combo;
+}
+function frame(){
+  if (!G) return; G.raf = requestAnimationFrame(frame); if (G.paused) return;
+  const now = ac.currentTime, { beat, t0 } = G, last = 8 + G.notes.length * 2;
+  while (G.next < G.beats && t0 + G.next * beat < now + .25){
+    const b = G.next++, t = Math.max(now, t0 + b * beat);
+    if (b < 4) tick(t, .3); else if (b < 8) tone(t, b === 7 ? 1200 : 800, b === 7 ? 1200 : 800, .12, .3);
+    if (b >= 4) SONGS[pickd.tune](b, t, beat);
+    if (b >= 8 && b % 2 === 0 && b < last) cue(t);
+  }
+  const c = Math.floor((now - t0) / beat);
+  if (c !== G.count){ G.count = c; if (c >= 5 && c < 8) say(String(8 - c), 'count'); }
+  for (const n of G.notes){
+    const y = HIT - (n.t - now) * ROW / (beat * 2), show = y > -110 && y < 640;
+    n.els.forEach(e => { if (show !== !!e.on){ e.on = show; e.style.display = show ? 'flex' : 'none'; } if (show) e.style.transform = `translate(${e.x}px,${y}px)`; });
+    if (!n.done && now >= n.t) settle(n, now);
+  }
+  $('#prog i').style.transform = `scaleX(${Math.max(0, Math.min(1, (now - G.notes[0].t) / (G.notes.length * 2 * beat)))})`;
+  if (now > t0 + G.beats * beat + .3) finish();
+}
+function pause(){
+  if (!G || G.paused) return; G.paused = true; ac.suspend();
+  ask('⏸ 暫停中', [['🏠 回首頁', goHome], ['🔁 重新開始', startGame], ['▶ 繼續玩', () => { ac.resume(); G.paused = false; }, 1]]);
+}
+function finish(){
+  const g = G, r = g.notes.filter(n => n.hit).length / g.notes.length, stars = r >= .85 ? 3 : r >= .55 ? 2 : 1;
+  stopGame(); go('end'); fanfare();
+  set($('#endT'), follow ? '大家做得好！' : ['再玩一次，會更好！', '做得很棒！', '太厲害了！'][stars - 1]);
+  $('.stars').innerHTML = follow ? KINDS.map(k => `<div>${hand(k)}</div>`).join('') : [1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('');
+  set($('.tally'), follow ? '' : KINDS.filter(k => g.tally[k][1]).map(k => `<div>${hand(k)}<span>${g.tally[k][0]} / ${g.tally[k][1]}</span></div>`).join('') + `<div><span>最多連續 ${g.best}</span></div>`);
+  for (let i = 0; i < 6; i++) setTimeout(() => page === 'end' && burst(innerWidth * Math.random(), innerHeight * .45 * Math.random() + 60, 30, 11), i * 260);
+}
+
+// ---------- 按鈕 ----------
+$('.trio').innerHTML = $('.gh').innerHTML = KINDS.map(k => `<div>${hand(k)}<span>${NAME[k]}</span></div>`).join('');
+$$('.home').forEach(b => b.onclick = goHome);
+$('#goCam').onclick = startCam; $('#goFollow').onclick = startFollow;
+$('#skip').onclick = $('#other').onclick = options; $('#rewarm').onclick = warm;
+$('#start').onclick = $('#again').onclick = startGame;
+$('#quit').onclick = $('#pause').onclick = pause;
+document.addEventListener('visibilitychange', () => document.hidden && pause());
+addZhuyin(document.body); fit(); go('home');
+</script>
+</body>
+</html>
