@@ -115,9 +115,9 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
 #hands{align-items:center;justify-content:space-between}#hands .bar{align-self:stretch}.gap{width:200px}
 /* 動腳：示範的小朋友 */
 #demo{display:none;flex:1;flex-direction:column;align-items:center;justify-content:space-between;background:#1c0f33a8;border:6px solid #fff;border-radius:36px;padding:14px 10px 8px;color:#fff;cursor:pointer;margin-bottom:8px}
-.kid #demo{display:flex}.kid.follow .side{display:none}.kid .seen{display:flex}.kid #notes{bottom:104px}
-.kid:not(.follow) #demoT{font-size:36px;white-space:nowrap}.kid:not(.follow) #demo{flex:.8}
-.kid:not(.follow) #lanes{zoom:.8}.kid:not(.follow) #guide{display:none}
+.body #demo{display:flex}.body.follow .side{display:none}.body .seen{display:flex}.body #notes{bottom:104px}
+.body:not(.follow) #demoT{font-size:36px;white-space:nowrap}.body:not(.follow) #demo{flex:.8}
+.body:not(.follow) #lanes{zoom:.8}.body:not(.follow) #guide{display:none}
 /* 對準鏡頭 */
 #tip{font-size:28px;line-height:1.5}.checks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.checks span{background:#eee4f4;border-radius:20px;padding:6px 16px;font-size:28px}.checks .ok{background:#8ee0ae}
 #demoT{font-size:48px;min-height:76px;text-shadow:0 3px 0 #0008}#demo small{font-size:22px;opacity:.85}
@@ -891,7 +891,7 @@ function startGame(){
       $('#notes').append(e); n.els.push(e);
     }
   }
-  $('#play').classList.toggle('follow', follow); $('#play').classList.toggle('kid', mode !== 'hand');
+  $('#play').classList.toggle('follow', follow); $('#play').classList.toggle('body', mode !== 'hand');
   if (mode !== 'hand'){ drawSeen.last = ''; drawSeen(); $('#demo').classList.toggle('nodemo', !pickd.demo); $('.kidbox').innerHTML = KID; G.cheers = 0; tell(G.notes[0]); } $('#pts').textContent = $('#combo').textContent = 0; $('#say').className = ''; drawSeen.last = '';
   go('play'); if (!follow){ showCam('playCam'); onHands = judge; drawSeen(); }
   G.raf = requestAnimationFrame(frame);
