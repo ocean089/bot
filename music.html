@@ -72,7 +72,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
 .opts>div{display:flex;align-items:center;gap:18px}.opts h2{width:130px;font-size:32px;flex:none}
 .opts .list{flex:1;display:grid;gap:14px}
 .opts .btn{min-height:74px;font-size:27px;flex-direction:column;gap:0;line-height:1.3;padding:4px 6px}.opts .btn small{font-size:23px}
-.opts .btn[data-k=tune]{font-size:24px;padding:4px 0;min-height:62px}
+.opts .btn[data-k=tune]{font-size:18px;padding:2px 0;min-height:50px;letter-spacing:-1px;white-space:nowrap}.opts .list:has([data-k=tune]){gap:10px 6px}.opts .btn[data-k=tune] .zy{margin-left:-1px}
 .opts .btn.on{background:#ffe04a;color:var(--ink);box-shadow:0 6px 0 #b98500,0 0 0 5px #fff}
 /* 遊戲 */
 #play{padding:14px 22px 20px}
@@ -223,7 +223,7 @@ function addZhuyin(root){
   while ((n = w.nextNode())) if (/[\u4e00-\u9fff]/.test(n.data) && !n.parentElement.closest('svg,.nz,.z')) list.push(n);
   list.forEach(n => { const z = zhuyin(n.data), t = document.createElement('template'); t.innerHTML = [...n.data].map((c, i) => z[i] ? zi(c, z[i]) : esc(c)).join(''); n.replaceWith(t.content); });
 }
-'切ㄑㄧㄝ 拳ㄑㄩㄢˊ 掌ㄓㄤˇ 握ㄨㄛˋ 鏡ㄐㄧㄥˋ 派ㄆㄞˋ 緊ㄐㄧㄣˇ 側ㄘㄜˋ 刀ㄉㄠ 雙ㄕㄨㄤ 森ㄙㄣ 林ㄌㄧㄣˊ 鐘ㄓㄨㄥ 暫ㄓㄢˋ 允ㄩㄣˇ 許ㄒㄩˇ 身ㄕㄣ 暖ㄋㄨㄢˇ 立ㄌㄧˋ 速ㄙㄨˋ 般ㄅㄢ 網ㄨㄤˇ 碰ㄆㄥˋ 白ㄅㄞˊ 很ㄏㄣˇ 耶ㄧㄝ 根ㄍㄣ 伸ㄕㄣ 圍ㄨㄟˊ 拇ㄇㄨˇ 角ㄐㄧㄠˇ 滾ㄍㄨㄣˇ 海ㄏㄞˇ 典ㄉㄧㄢˇ 頌ㄙㄨㄥˋ 今ㄐㄧㄣ 搖ㄧㄠˊ 踏ㄊㄚˋ 踮ㄉㄧㄢˋ 範ㄈㄢˋ 示ㄕˋ 坐ㄗㄨㄛˋ 椅ㄧˇ 腳ㄐㄧㄠˇ 個ㄍㄜ˙ 勢ㄕˋ 抬ㄊㄞˊ 低ㄉㄧ 舉ㄐㄩˇ 蜜ㄇㄧˋ 蜂ㄈㄥ 倫ㄌㄨㄣˊ 敦ㄉㄨㄣ 鐵ㄊㄧㄝˇ 橋ㄑㄧㄠˊ 爵ㄐㄩㄝˊ 士ㄕˋ 膝ㄒㄧ 肩ㄐㄧㄢ 膀ㄅㄤˇ 視ㄕˋ 移ㄧˊ'.split(' ').forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
+'切ㄑㄧㄝ 拳ㄑㄩㄢˊ 掌ㄓㄤˇ 握ㄨㄛˋ 鏡ㄐㄧㄥˋ 派ㄆㄞˋ 緊ㄐㄧㄣˇ 側ㄘㄜˋ 刀ㄉㄠ 雙ㄕㄨㄤ 森ㄙㄣ 林ㄌㄧㄣˊ 鐘ㄓㄨㄥ 暫ㄓㄢˋ 允ㄩㄣˇ 許ㄒㄩˇ 身ㄕㄣ 暖ㄋㄨㄢˇ 立ㄌㄧˋ 速ㄙㄨˋ 般ㄅㄢ 網ㄨㄤˇ 碰ㄆㄥˋ 白ㄅㄞˊ 很ㄏㄣˇ 耶ㄧㄝ 根ㄍㄣ 伸ㄕㄣ 圍ㄨㄟˊ 拇ㄇㄨˇ 角ㄐㄧㄠˇ 滾ㄍㄨㄣˇ 海ㄏㄞˇ 典ㄉㄧㄢˇ 頌ㄙㄨㄥˋ 今ㄐㄧㄣ 搖ㄧㄠˊ 踏ㄊㄚˋ 踮ㄉㄧㄢˋ 範ㄈㄢˋ 示ㄕˋ 坐ㄗㄨㄛˋ 椅ㄧˇ 腳ㄐㄧㄠˇ 個ㄍㄜ˙ 勢ㄕˋ 抬ㄊㄞˊ 低ㄉㄧ 舉ㄐㄩˇ 蜜ㄇㄧˋ 蜂ㄈㄥ 倫ㄌㄨㄣˊ 敦ㄉㄨㄣ 鐵ㄊㄧㄝˇ 橋ㄑㄧㄠˊ 爵ㄐㄩㄝˊ 士ㄕˋ 膝ㄒㄧ 肩ㄐㄧㄢ 膀ㄅㄤˇ 視ㄕˋ 移ㄧˊ 綿ㄇㄧㄢˊ 羊ㄧㄤˊ 王ㄨㄤˊ 划ㄏㄨㄚˊ 聖ㄕㄥˋ 誕ㄉㄢˋ 農ㄋㄨㄥˊ 曲ㄑㄩˇ 馬ㄇㄚˇ 團ㄊㄨㄢˊ 恐ㄎㄨㄥˇ 龍ㄌㄨㄥˊ'.split(' ').forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
 </script>
 <script>
 // 音樂：全部用程式即時合成，沒有使用任何歌曲檔案
@@ -279,6 +279,14 @@ const B1 = [67, 64, 64, 0, 65, 62, 62, 0, 60, 62, 64, 65, 67, 67, 67, 0], B2 = [
 const BEE = [...B1, ...B2.slice(0, 12), 64, 0, 0, 0, 62, 62, 62, 62, 62, 64, 65, 0, 64, 64, 64, 64, 64, 65, 67, 0, ...B2];
 const BRIDGE = [67, 69, 67, 65, 64, 65, 67, 0, 62, 64, 65, 0, 64, 65, 67, 0, 67, 69, 67, 65, 64, 65, 67, 0, 62, 0, 67, 0, 64, 60, 0, 0];
 const BDAY = [[55, 55], 57, 55, 60, 59, 0, 0, 0, [55, 55], 57, 55, 62, 60, 0, 0, 0, [55, 55], 67, 64, 60, 59, 57, 0, 0, [65, 65], 64, 60, 62, 60, 0, 0, 0];
+const LAMB = [64, 62, 60, 62, 64, 64, 64, 0, 62, 62, 62, 0, 64, 67, 67, 0, 64, 62, 60, 62, 64, 64, 64, 64, 62, 62, 64, 62, 60, 0, 0, 0];
+const FARM = [60, 60, 60, 55, 57, 57, 55, 0, 64, 64, 62, 62, 60, 0, 0, 55, 60, 60, 60, 55, 57, 57, 55, 0, 64, 64, 62, 62, 60, 0, 0, 0];
+const BOAT = [60, 0, 60, 0, 60, 62, 64, 0, 64, 62, 64, 65, 67, 0, 0, 0, [72, 72], 72, [67, 67], 67, [64, 64], 64, [60, 60], 60, 67, 65, 64, 62, 60, 0, 0, 0];
+const BELLS = [64, 64, 64, 0, 64, 64, 64, 0, 64, 67, 60, 62, 64, 0, 0, 0, 65, 65, 65, 65, 65, 64, 64, [64, 64], 64, 62, 62, 64, 62, 0, 67, 0];
+const MINUET = [74, [67, 69], [71, 72], 74, 67, 67, 0, 0, 76, [72, 74], [76, 78], 79, 67, 67, 0, 0, 72, [74, 72], [71, 69], 71, [72, 71], [69, 67], 66, [67, 69], [71, 67], 71, 69, 0, 0, 0, 0, 0];
+const GAME = [[72, 76], 79, [76, 72], 74, [71, 74], 79, 0, 0, [72, 76], 79, [84, 79], 76, [74, 71], 72, 0, 0];
+const CIRCUS = [[67, 66], 67, [69, 67], 64, [65, 64], 65, [67, 65], 62, [64, 62], 64, [65, 64], 60, [62, 60], 59, 60, 0];
+const DINO = [45, 0, [45, 48], 0, 50, 0, [48, 45], 0, 43, 0, [43, 46], 0, 48, [46, 43], 45, 0];
 const SWING = [[62, 65], 69, [72, 69], 67, [65, 62], 0, 60, 0, [64, 67], 71, [74, 71], 69, 67, 0, 0, 0];
 /** 有旋律的兒歌：旋律、每 4 拍的和弦、用什麼聲音 */
 const mel = (tune, chords, voice) => (b, t, d) => {
@@ -346,6 +354,39 @@ const SONGS = [
     if (b % 2) noise(t, .05, .14, 3000);
     if (b % 4 === 1) bar.slice(1).forEach(m => hold(t + d * .66, m + 12, .22, .06, 'triangle'));
     sing(SWING, b, t, d, (u, m) => hold(u, m + 12, d * .45, .1, 'square'));
+  },
+  mel(LAMB, 'CCGCCCGC', (u, m) => wood(u, m + 12, .34)),                                                          // 瑪莉的小綿羊
+  mel(FARM, 'CFCGCFCC', (u, m) => { hold(u, m + 12, .26, .14, 'square'); }),                                      // 王老先生有塊地
+  mel(BOAT, 'CCCGCCGC', (u, m) => ding(u, m + 12, .24)),                                                          // 划小船
+  (b, t, d) => {            // 聖誕鈴聲
+    const c = C[b < 8 ? 'C' : 'CCCCFCGG'[((b - 8) >> 2) % 8]];
+    sing(BELLS, b, t, d, (u, m) => { ding(u, m + 12, .22); hold(u, m, .3, .1, 'triangle'); });
+    if (b % 2 === 0) hold(t, c[0] - 12, d * .8, .3, 'triangle'); else hold(t, c[2] - 12, d * .8, .24, 'triangle');
+    for (const k of [0, .5]) ding(t + k * d, 96, .05); noise(t + d / 2, .06, .1, 8000);
+  },
+  (b, t, d) => {            // 卡農（帕海貝爾，公共領域）：和弦一直轉
+    const r = [62, 57, 59, 54, 55, 50, 55, 57][(b >> 1) % 8], c = [r, r + (r === 59 || r === 54 ? 3 : 4), r + 7];
+    if (b % 2 === 0) hold(t, r - 12, d * 1.9, .3, 'triangle');
+    [0, 1, 2, 1].forEach((k, i) => ding(t + i * d / 4, c[k] + 12, .11));
+    if (b >= 16) ding(t, c[(b >> 1) % 3] + 24, .13);
+  },
+  mel(MINUET, 'GGCGCGDG', (u, m) => { hold(u, m, .3, .14, 'triangle'); ding(u, m, .08); }),                       // 小步舞曲（巴哈，公共領域）
+  (b, t, d) => {            // 電玩（原創）
+    const r = [48, 53, 55, 48][(b >> 2) % 4];
+    hold(t, r - 12, d * .4, .2, 'square'); hold(t + d / 2, r, d * .4, .14, 'square');
+    if (b % 2) noise(t, .08, .22, 2500); else kick(t); tick(t + d / 2, .08);
+    sing(GAME, b, t, d, (u, m) => hold(u, m, d * .4, .09, 'square'));
+  },
+  (b, t, d) => {            // 馬戲團（原創）：碰恰恰
+    const c = [C.C, C.G, C.C, C.G][(b >> 2) % 4];
+    hold(t, c[0] - 24 + (b % 2 ? 7 : 0), d * .4, .32, 'triangle'); hold(t + d / 2, c[1], d * .3, .12, 'square'); hold(t + d / 2, c[2], d * .3, .1, 'square');
+    if (b % 4 === 0) noise(t, .2, .1, 4000);
+    sing(CIRCUS, b, t, d, (u, m) => { hold(u, m + 12, d * .4, .1, 'square'); });
+  },
+  (b, t, d) => {            // 恐龍（原創）：重重的腳步
+    drum(t, b % 2 ? 41 : 33, .8); if (b % 4 === 3) { drum(t + d / 2, 36, .5); drum(t + d * .75, 36, .5); }
+    sing(DINO, b, t, d, (u, m) => { hold(u, m - 12, d * .45, .22, 'sawtooth'); hold(u, m, d * .45, .08, 'square'); });
+    if (b % 8 === 7) tone(t + d / 2, 300, 90, d * .5, .12, 'sawtooth');
   },
   (b, t) => tick(t, .15)    // 只有鼓聲
 ];
@@ -533,7 +574,9 @@ const LEVELS = [
 const TUNES = [
   ['🔔 鐘琴', '#b3175a', '#d63a7c', '🔔⭐🎵'], ['🥁 森林鼓', '#176b40', '#22915a', '🍃🌼🦋'], ['🚀 電音', '#3a1fb0', '#6236e0', '⚡💜🎧'], ['⭐ 小星星', '#14306e', '#2450a8', '⭐🌙✨'], ['🌻 歡樂頌', '#b8420f', '#dc6a1e', '🌻🎵🎈'],
   ['🎸 搖滾', '#7d0f2b', '#b01f42', '🔥🎸⚡'], ['🏝️ 海邊', '#07688c', '#0d8fb5', '🐚🫧🐠'], ['🪐 太空', '#24104f', '#4a2490', '🪐✨🛸'], ['🏮 祭典', '#98201a', '#c9402a', '🏮🎆🎏'],
-  ['🐯 兩隻老虎', '#a84a00', '#cf6a0c', '🐯🐾🌿'], ['🐝 小蜜蜂', '#7d6200', '#a88400', '🐝🌼🍯'], ['🌉 倫敦鐵橋', '#2d4f7a', '#3d6aa0', '🌉☂️🚌'], ['🎂 生日快樂', '#a82a58', '#cf4a7a', '🎂🎁🎈'], ['🎷 爵士', '#1f2a44', '#36487a', '🎷🎺🎶'], ['👏 鼓聲', '#4a3b8f', '#6452b8', '👏🥁🎉']
+  ['🐯 兩隻老虎', '#a84a00', '#cf6a0c', '🐯🐾🌿'], ['🐝 小蜜蜂', '#7d6200', '#a88400', '🐝🌼🍯'], ['🌉 倫敦鐵橋', '#2d4f7a', '#3d6aa0', '🌉☂️🚌'], ['🎂 生日快樂', '#a82a58', '#cf4a7a', '🎂🎁🎈'], ['🎷 爵士', '#1f2a44', '#36487a', '🎷🎺🎶'],
+  ['🐑 小綿羊', '#5b7d1a', '#7aa323', '🐑🌼☁️'], ['🐮 王老先生', '#6b4a1f', '#8f652b', '🐮🐷🐔'], ['🚣 划小船', '#0b6b7a', '#1290a3', '🚣🌊🦆'], ['🔔 聖誕鈴聲', '#8a1424', '#1f6e3a', '🎄🔔❄️'],
+  ['🎻 卡農', '#4a2c5e', '#6b4486', '🎻🌸🎶'], ['🎹 小步舞曲', '#3a3f6e', '#575d9c', '🎹👑🕯️'], ['🎮 電玩', '#162a4a', '#2c4f8a', '🎮👾⭐'], ['🎪 馬戲團', '#9a1d3a', '#c23356', '🎪🤡🎈'], ['🦖 恐龍', '#3d4a1c', '#5c6b28', '🦖🌋🦴'], ['👏 鼓聲', '#4a3b8f', '#6452b8', '👏🥁🎉']
 ];
 const PARTY = ['', '#6a2bc9', '#8a3fe6', '🎉🎈⭐🎵'];
 // ---------- 動腳 ----------
@@ -797,7 +840,7 @@ function options(){
   if (P().lv >= LV().length) P().lv = 0; if (P().tune >= TUNES.length) P().tune = 0;
   set($('#demoBtn'), pickd.demo ? '👀 示範：開' : '🙈 示範：關');
   const row = (t, k, cols, list) => `<div><h2>${t}</h2><div class="list" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(([a, b], i) => `<button class="btn ${P()[k] === i ? 'on' : ''}" aria-pressed="${P()[k] === i}" data-k="${k}" data-i="${i}"><span>${a}</span>${b ? `<small>${b}</small>` : ''}</button>`).join('')}</div></div>`;
-  set($('.opts'), row('難度', 'lv', LV().length, LV().map(l => [l.name, l.info])) + row('音樂', 'tune', 5, TUNES.map(t => [t[0]])) + row('速度', 'sp', 3, SPEEDS.map(s => [s[0]])));
+  set($('.opts'), row('難度', 'lv', LV().length, LV().map(l => [l.name, l.info])) + row('音樂', 'tune', 6, TUNES.map(t => [t[0]])) + row('速度', 'sp', 3, SPEEDS.map(s => [s[0]])));
   theme(TUNES[P().tune]);
   go('setup');
 }
