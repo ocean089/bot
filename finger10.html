@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>手指算數</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="用手指比出答案的一年級算數練習">
+<!-- 網頁只能連到辨識程式的下載來源，鏡頭畫面不會送出去 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob: https://cdn.jsdelivr.net https://storage.googleapis.com">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='82' font-size='84'>🖐</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#30285a;--a:#2f7fe0;--b:#62b0ff;--go:#24875a;--god:#15583a;--sh:#0000004d;--ok:#22a861;--no:#ef7d1a;--L:#ff6b4a;--R:#2f86e8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--a);color:var(--ink);font:26px/1.4 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h1,h2,p{margin:0;font-weight:400}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
+/* 背景：藍天，數字慢慢往上飄 */
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 125%,#fff1b8 0,#ffd36b 16%,transparent 42%),linear-gradient(var(--a),var(--b))}
+.num{position:absolute;bottom:0;color:#fff;opacity:.2;animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(110px) rotate(-20deg)}to{transform:translateY(-110vh) rotate(40deg)}}
+#stage{position:absolute;left:0;top:0;height:720px;transform-origin:0 0;overflow:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+/* 注音：國字右邊 */
+.z{display:inline-flex;align-items:center;white-space:nowrap;margin-right:.2em;vertical-align:middle}
+.z i{position:relative;display:block;width:1em;font-style:normal;font-size:.37em;line-height:1;white-space:normal;word-break:break-all;margin-left:.06em;text-align:center}
+.z i[data-t]::after{content:attr(data-t);position:absolute;left:.95em;bottom:.55em;line-height:1}
+/* 共用 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:4px 24px;border-radius:24px;background:#fff;box-shadow:0 6px 0 var(--sh);white-space:nowrap;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--sh)}
+.btn.go{background:var(--go);color:#fff;box-shadow:0 7px 0 var(--god)}
+.btn.big{min-height:100px;font-size:36px;padding:6px 34px;border-radius:34px}
+.btn.on{background:#ffe04a}
+.pg{position:absolute;inset:0;display:none;flex-direction:column;padding:18px 26px 26px}
+.pg.on{display:flex}
+.bar{flex:none;height:70px;display:flex;align-items:center;gap:16px}
+.row{display:flex;gap:20px;align-items:center;justify-content:center}
+.white{color:#fff;text-shadow:0 3px 0 #0005,0 0 10px #0004}
+/* 首頁 */
+#home{align-items:center;justify-content:space-between;padding-bottom:14px}
+#home h1{font-size:90px;line-height:1.1;margin-top:6px}
+#home .sub{font-size:30px;margin-top:-8px}
+.levels{display:grid;grid-template-columns:repeat(3,300px);gap:22px}
+.lv{height:172px;border-radius:32px;background:#fff;box-shadow:0 8px 0 var(--sh);flex-direction:column;gap:0;padding:6px}
+.lv b{font-size:38px;font-weight:400}.lv .e{font-size:44px;line-height:1.1}.lv small{font-size:24px;color:#6a6390}.lv .best{font-size:24px;color:#f5a400;min-height:30px;letter-spacing:2px}
+#home .tip{font-size:22px}
+footer{font-size:17px}
+/* 練習 */
+.dots{flex:1;display:flex;justify-content:center;gap:12px}
+.dots i{width:30px;height:30px;border-radius:50%;background:#ffffff66;border:4px solid #fff}
+.dots i.now{background:#fff;transform:scale(1.25)}.dots i.ok{background:var(--ok)}.dots i.ok2{background:#ffd23f}.dots i.no{background:var(--no)}
+.main{flex:1;display:flex;gap:22px;padding-top:14px;min-height:0}
+.qcard{flex:1.12;position:relative;background:#fff;border-radius:36px;box-shadow:0 8px 0 var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px 18px}
+#q{font-size:92px;line-height:1.05;white-space:nowrap;letter-spacing:2px}
+#q .box{display:inline-block;min-width:1.15em;border:7px dashed #b9b2d9;border-radius:22px;color:#b9b2d9;text-align:center;line-height:1.05}
+#q .box.right{border:7px solid var(--ok);color:var(--ok)}
+#qs{font-size:30px;color:#6a6390}
+#pic{min-height:116px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.grp{display:grid;gap:2px;font-size:42px;line-height:50px;text-align:center}
+.grp span{position:relative;width:50px}
+.grp span.gone{filter:grayscale(1);opacity:.45}
+.grp span.gone::after{content:'';position:absolute;left:4px;right:4px;top:22px;height:7px;border-radius:4px;background:#e2502f;transform:rotate(-35deg)}
+.op{font-size:54px;color:#6a6390}
+.frame{display:grid;grid-template-columns:repeat(5,56px);gap:6px}
+.frame span{width:56px;height:56px;border-radius:50%;border:6px solid var(--no)}.frame span.f{background:var(--no)}
+.tools{display:flex;gap:16px}
+.tools .btn{min-height:58px;font-size:26px;padding:4px 20px}
+.cam{flex:1;display:flex;flex-direction:column;min-width:0}
+.mirror{flex:1;position:relative;background:var(--ink);border:10px solid #fff;border-radius:36px;overflow:hidden;box-shadow:0 8px 0 var(--sh)}
+.mirror video,.mirror canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mirror video{transform:scaleX(-1)}
+#camSay{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:30px;z-index:1}
+#see{position:absolute;right:12px;bottom:12px;width:150px;height:150px;z-index:1}
+#see svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#see .n{position:absolute;inset:14px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:66px;line-height:1}
+#see .n small{font-size:20px;color:#6a6390;line-height:1.3}
+#ring{transition:stroke-dashoffset .08s linear}
+#pad{flex:none;display:none;grid-template-columns:repeat(11,1fr);gap:10px;padding-top:16px}
+#pad.on{display:grid}
+#pad .btn{min-height:76px;font-size:40px;padding:0}
+/* 對錯 */
+#mark{position:absolute;inset:0;border-radius:36px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fffffff2;z-index:2;text-align:center}
+#mark.on{display:flex}
+#mark .big{font-size:140px;line-height:1}
+#mark h2{font-size:58px}
+#mark.ok h2{color:var(--ok)}#mark.no h2{color:var(--no)}
+#mark p{font-size:34px}
+@keyframes pop{from{transform:scale(.4)}60%{transform:scale(1.12)}to{transform:scale(1)}}
+#mark.on .big{animation:pop .4s}
+/* 結果 */
+#end{align-items:center;justify-content:space-evenly}
+#end h1{font-size:68px}
+.stars{display:flex;gap:20px;font-size:150px;line-height:1.05}.stars span{color:#ffffff55;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}.stars .on{color:#ffd23f}
+#score{font-size:40px}
+.wrongs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:1000px}
+.wrongs{align-items:center;color:#fff;font-size:30px}.wrongs .w{background:#fff;color:var(--ink);border-radius:20px;padding:4px 18px}
+#end .btn.big{font-size:32px;padding:6px 26px}
+#ask{position:absolute;inset:0;background:#30285ae0;display:none;align-items:center;justify-content:center;z-index:5}
+#ask.on{display:flex}#ask>div{background:#fff;border-radius:44px;padding:40px 46px;text-align:center;max-width:1000px;display:flex;flex-direction:column;gap:34px;font-size:38px}#ask .btn.big{font-size:32px;padding:6px 28px}#ask .btn:not(.go){background:#ffe48f}
+#turn{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:var(--a);color:#fff;font-size:34px}
+@media (orientation:portrait) and (max-width:900px){#turn{display:flex}}
+@media (prefers-reduced-motion:reduce){.num{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="stage">
+  <section class="pg" id="home">
+    <h1 class="white">手指算數</h1>
+    <p class="sub white">想一想，再用手指比出答案</p>
+    <div class="levels"></div>
+    <p class="tip white">📷 平板立起來，坐好，把兩隻手舉到胸前，鏡頭看得到就可以</p>
+    <footer class="white">波波魚工作室 | pOpoYu Studio</footer>
+  </section>
+  <section class="pg" id="play">
+    <div class="bar"><button class="btn home">🏠 回首頁</button><div class="dots"></div><button class="btn" id="talk">🔊 再聽一次</button></div>
+    <div class="main">
+      <div class="qcard">
+        <div id="q"></div><p id="qs"></p><div id="pic"></div>
+        <div class="tools"><button class="btn" id="hintB">💡 提示</button><button class="btn" id="padB">👆 用按的</button></div>
+        <div id="mark"></div>
+      </div>
+      <div class="cam">
+        <div class="mirror" id="cam"><p id="camSay" class="white"></p>
+          <div id="see"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="68" fill="none" stroke="#ffffff55" stroke-width="12"/><circle id="ring" cx="75" cy="75" r="68" fill="none" stroke="#ffd23f" stroke-width="12" stroke-linecap="round" stroke-dasharray="427" stroke-dashoffset="427"/></svg><div class="n"><small>我看到</small><b id="seeN">？</b></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="pad"></div>
+  </section>
+  <section class="pg" id="end">
+    <h1 id="endT" class="white"></h1><div class="stars"></div><p id="score" class="white"></p><div class="wrongs"></div>
+    <div class="row"><button class="btn big home">🏠 回首頁</button><button class="btn big" id="redo">📝 錯的再練</button><button class="btn go big" id="again">🔁 再練一次</button></div>
+  </section>
+  <div id="ask"><div><p id="askT"></p><div class="row" id="askB"></div></div></div>
+</div>
+<div id="turn">🔄 請把平板橫放</div>
+<canvas id="fx"></canvas>
+<script>
+// 注音：字典沿用「大腦實驗室」，最下面是這個遊戲補的字。改了畫面文字，記得補上新的字。
+const ZY = {}, ZP = {};
+(`一ㄧ 七ㄑㄧ 三ㄙㄢ 上ㄕㄤˋ 下ㄒㄧㄚˋ 不ㄅㄨˋ 丟ㄉㄧㄡ 中ㄓㄨㄥ 乙ㄧˇ 九ㄐㄧㄡˇ 也ㄧㄝˇ 乾ㄍㄢ 了ㄌㄜ˙ 事ㄕˋ 二ㄦˋ 五ㄨˇ 交ㄐㄧㄠ 亮ㄌㄧㄤˋ 人ㄖㄣˊ 什ㄕㄣˊ 今ㄐㄧㄣ 仔ㄗˇ 他ㄊㄚ 令ㄌㄧㄥˋ 以ㄧˇ 位ㄨㄟˋ 住ㄓㄨˋ 作ㄗㄨㄛˋ 你ㄋㄧˇ 來ㄌㄞˊ 信ㄒㄧㄣˋ 修ㄒㄧㄡ 個ㄍㄜˋ 們ㄇㄣ˙ 倒ㄉㄠˋ 做ㄗㄨㄛˋ 停ㄊㄧㄥˊ 傘ㄙㄢˇ 備ㄅㄟˋ 傳ㄔㄨㄢˊ 像ㄒㄧㄤˋ 先ㄒㄧㄢ 兔ㄊㄨˋ 入ㄖㄨˋ 內ㄋㄟˋ 全ㄑㄩㄢˊ 兩ㄌㄧㄤˇ 八ㄅㄚ 六ㄌㄧㄡˋ 再ㄗㄞˋ 冠ㄍㄨㄢ 冰ㄅㄧㄥ 出ㄔㄨ 分ㄈㄣ 別ㄅㄧㄝˊ 到ㄉㄠˋ 刷ㄕㄨㄚ 前ㄑㄧㄢˊ 剛ㄍㄤ 功ㄍㄨㄥ 加ㄐㄧㄚ 動ㄉㄨㄥˋ 包ㄅㄠ 區ㄑㄩ 十ㄕˊ 半ㄅㄢˋ 卡ㄎㄚˇ 原ㄩㄢˊ 厲ㄌㄧˋ 去ㄑㄩˋ 友ㄧㄡˇ 反ㄈㄢˇ 取ㄑㄩˇ 口ㄎㄡˇ 句ㄐㄩˋ 叫ㄐㄧㄠˋ 可ㄎㄜˇ 台ㄊㄞˊ 右ㄧㄡˋ 司ㄙ 吃ㄔ 合ㄏㄜˊ 同ㄊㄨㄥˊ 名ㄇㄧㄥˊ 向ㄒㄧㄤˋ 吧ㄅㄚ˙ 吹ㄔㄨㄟ 呢ㄋㄜ˙ 和ㄏㄢˋ 咪ㄇㄧ 哪ㄋㄚˇ 唱ㄔㄤˋ 喔ㄛ 喜ㄒㄧˇ 嗎ㄇㄚ˙ 器ㄑㄧˋ 囉ㄌㄨㄛ˙ 四ㄙˋ 回ㄏㄨㄟˊ 圈ㄑㄩㄢ 園ㄩㄢˊ 圓ㄩㄢˊ 圖ㄊㄨˊ 在ㄗㄞˋ 地ㄉㄧˋ 城ㄔㄥˊ 執ㄓˊ 堡ㄅㄠˇ 塗ㄊㄨˊ 壞ㄏㄨㄞˋ 多ㄉㄨㄛ 夠ㄍㄡˋ 大ㄉㄚˋ 天ㄊㄧㄢ 太ㄊㄞˋ 奏ㄗㄡˋ 奶ㄋㄞˇ 好ㄏㄠˇ 始ㄕˇ 子ㄗ˙ 字ㄗˋ 存ㄘㄨㄣˊ 學ㄒㄩㄝˊ 它ㄊㄚ 完ㄨㄢˊ 害ㄏㄞˋ 家ㄐㄧㄚ 容ㄖㄨㄥˊ 寄ㄐㄧˋ 密ㄇㄧˋ 寫ㄒㄧㄝˇ 寶ㄅㄠˇ 封ㄈㄥ 專ㄓㄨㄢ 尋ㄒㄩㄣˊ 對ㄉㄨㄟˋ 小ㄒㄧㄠˇ 少ㄕㄠˇ 尖ㄐㄧㄢ 就ㄐㄧㄡˋ 尾ㄨㄟˇ 屋ㄨ 山ㄕㄢ 左ㄗㄨㄛˇ 差ㄔㄚ 己ㄐㄧˇ 已ㄧˇ 帆ㄈㄢˊ 師ㄕ 帶ㄉㄞˋ 常ㄔㄤˊ 幕ㄇㄨˋ 幫ㄅㄤ 平ㄆㄧㄥˊ 年ㄋㄧㄢˊ 幾ㄐㄧˇ 床ㄔㄨㄤˊ 序ㄒㄩˋ 度ㄉㄨˋ 座ㄗㄨㄛˋ 式ㄕˋ 張ㄓㄤ 彈ㄊㄢˊ 彎ㄨㄢ 形ㄒㄧㄥˊ 彩ㄘㄞˇ 往ㄨㄤˇ 律ㄌㄩˋ 後ㄏㄡˋ 得ㄉㄜ˙ 從ㄘㄨㄥˊ 復ㄈㄨˋ 心ㄒㄧㄣ 忙ㄇㄤˊ 快ㄎㄨㄞˋ 念ㄋㄧㄢˋ 怎ㄗㄣˇ 怪ㄍㄨㄞˋ 息ㄒㄧˊ 想ㄒㄧㄤˇ 愛ㄞˋ 慢ㄇㄢˋ 憶ㄧˋ 應ㄧㄥ 成ㄔㄥˊ 我ㄨㄛˇ 或ㄏㄨㄛˋ 戲ㄒㄧˋ 房ㄈㄤˊ 手ㄕㄡˇ 才ㄘㄞˊ 打ㄉㄚˇ 找ㄓㄠˇ 把ㄅㄚˇ 抓ㄓㄨㄚ 披ㄆㄧ 抹ㄇㄛˇ 拍ㄆㄞ 拔ㄅㄚˊ 拔ㄅㄚˊ 拿ㄋㄚˊ 指ㄓˇ 按ㄢˋ 挖ㄨㄚ 掉ㄉㄧㄠˋ 排ㄆㄞˊ 換ㄏㄨㄢˋ 搖ㄧㄠˊ 撐ㄔㄥ 撞ㄓㄨㄤˋ 播ㄅㄛˋ 擊ㄐㄧˊ 擠ㄐㄧˇ 擦ㄘㄚ 支ㄓ 收ㄕㄡ 放ㄈㄤˋ 故ㄍㄨˋ 敲ㄑㄧㄠ 數ㄕㄨˋ 文ㄨㄣˊ 料ㄌㄧㄠˋ 新ㄒㄧㄣ 方ㄈㄤ 於ㄩˊ 日ㄖˋ 早ㄗㄠˇ 明ㄇㄧㄥˊ 星ㄒㄧㄥ 是ㄕˋ 時ㄕˊ 更ㄍㄥ 書ㄕㄨ 最ㄗㄨㄟˋ 會ㄏㄨㄟˋ 有ㄧㄡˇ 朋ㄆㄥˊ 服ㄈㄨˊ 朝ㄔㄠˊ 木ㄇㄨˋ 朵ㄉㄨㄛˇ 東ㄉㄨㄥ 板ㄅㄢˇ 果ㄍㄨㄛˇ 枝ㄓ 查ㄔㄚˊ 校ㄒㄧㄠˋ 格ㄍㄜˊ 案ㄢˋ 桌ㄓㄨㄛ 梯ㄊㄧ 棒ㄅㄤˋ 楚ㄔㄨˇ 樂ㄌㄜˋ 樓ㄌㄡˊ 標ㄅㄧㄠ 模ㄇㄛˊ 樣ㄧㄤˋ 樹ㄕㄨˋ 橘ㄐㄩˊ 檢ㄐㄧㄢˇ 次ㄘˋ 歌ㄍㄜ 歡ㄏㄨㄢ 正ㄓㄥˋ 步ㄅㄨˋ 段ㄉㄨㄢˋ 殼ㄎㄜˊ 每ㄇㄟˇ 比ㄅㄧˇ 水ㄕㄨㄟˇ 沒ㄇㄟˊ 沖ㄔㄨㄥ 沙ㄕㄚ 法ㄈㄚˇ 洗ㄒㄧˇ 洞ㄉㄨㄥˋ 流ㄌㄧㄡˊ 消ㄒㄧㄠ 淇ㄑㄧˊ 淋ㄌㄧㄣˊ 淨ㄐㄧㄥˋ 清ㄑㄧㄥ 準ㄓㄨㄣˇ 滿ㄇㄢˇ 漂ㄆㄧㄠˋ 演ㄧㄢˇ 漱ㄕㄨˋ 澆ㄐㄧㄠ 澡ㄗㄠˇ 火ㄏㄨㄛˇ 烏ㄨ 無ㄨˊ 照ㄓㄠˋ 熊ㄒㄩㄥˊ 爺ㄧㄝˊ 牆ㄑㄧㄤˊ 片ㄆㄧㄢˋ 牙ㄧㄚˊ 牛ㄋㄧㄡˊ 物ㄨˋ 狐ㄏㄨˊ 狗ㄍㄡˇ 狸ㄌㄧˊ 狼ㄌㄤˊ 猜ㄘㄞ 獅ㄕ 玩ㄨㄢˊ 班ㄅㄢ 現ㄒㄧㄢˋ 理ㄌㄧˇ 琴ㄑㄧㄣˊ 瓣ㄅㄢˋ 生ㄕㄥ 用ㄩㄥˋ 甲ㄐㄧㄚˇ 留ㄌㄧㄡˊ 畫ㄏㄨㄚˋ 當ㄉㄤ 疊ㄉㄧㄝˊ 登ㄉㄥ 發ㄈㄚ 皂ㄗㄠˋ 的ㄉㄜ˙ 皇ㄏㄨㄤˊ 盒ㄏㄜˊ 目ㄇㄨˋ 直ㄓˊ 相ㄒㄧㄤ 看ㄎㄢˋ 真ㄓㄣ 睡ㄕㄨㄟˋ 短ㄉㄨㄢˇ 石ㄕˊ 破ㄆㄛˋ 確ㄑㄩㄝˋ 碼ㄇㄚˇ 磚ㄓㄨㄢ 祭ㄐㄧˋ 秘ㄇㄧˋ 程ㄔㄥˊ 種ㄓㄨㄥˇ 積ㄐㄧ 空ㄎㄨㄥ 穿ㄔㄨㄢ 笑ㄒㄧㄠˋ 符ㄈㄨˊ 第ㄉㄧˋ 筆ㄅㄧˇ 等ㄉㄥˇ 筒ㄊㄨㄥˇ 答ㄉㄚˊ 算ㄙㄨㄢˋ 箭ㄐㄧㄢˋ 節ㄐㄧㄝˊ 粉ㄈㄣˇ 糕ㄍㄠ 糟ㄗㄠ 紅ㄏㄨㄥˊ 級ㄐㄧˊ 素ㄙㄨˋ 紫ㄗˇ 細ㄒㄧˋ 組ㄗㄨˇ 結ㄐㄧㄝˊ 給ㄍㄟˇ 綠ㄌㄩˋ 線ㄒㄧㄢˋ 編ㄅㄧㄢ 置ㄓˋ 美ㄇㄟˇ 老ㄌㄠˇ 耳ㄦˇ 聰ㄘㄨㄥ 聲ㄕㄥ 聽ㄊㄧㄥ 肥ㄈㄟˊ 能ㄋㄥˊ 脫ㄊㄨㄛ 腦ㄋㄠˇ 膏ㄍㄠ 臉ㄌㄧㄢˇ 自ㄗˋ 舊ㄐㄧㄡˋ 舞ㄨˇ 船ㄔㄨㄢˊ 色ㄙㄜˋ 花ㄏㄨㄚ 芽ㄧㄚˊ 草ㄘㄠˇ 著ㄓㄜ˙ 蓋ㄍㄞˋ 蔔ㄅㄛ˙ 薩ㄙㄚˋ 藍ㄌㄢˊ 蘋ㄆㄧㄥˊ 蘿ㄌㄨㄛˊ 虎ㄏㄨˇ 號ㄏㄠˋ 虹ㄏㄨㄥˊ 蛋ㄉㄢˋ 蛙ㄨㄚ 蝴ㄏㄨˊ 蝶ㄉㄧㄝˊ 蝸ㄍㄨㄚ 螢ㄧㄥˊ 蠟ㄌㄚˋ 行ㄒㄧㄥˊ 衣ㄧ 表ㄅㄧㄠˇ 被ㄅㄟˋ 裡ㄌㄧˇ 複ㄈㄨˋ 西ㄒㄧ 要ㄧㄠˋ 見ㄐㄧㄢˋ 規ㄍㄨㄟ 解ㄐㄧㄝˇ 計ㄐㄧˋ 訊ㄒㄩㄣˋ 記ㄐㄧˋ 設ㄕㄜˋ 試ㄕˋ 話ㄏㄨㄚˋ 該ㄍㄞ 認ㄖㄣˋ 誤ㄨˋ 說ㄕㄨㄛ 誰ㄕㄟˊ 課ㄎㄜˋ 請ㄑㄧㄥˇ 讀ㄉㄨˊ 變ㄅㄧㄢˋ 讓ㄖㄤˋ 讚ㄗㄢˋ 豬ㄓㄨ 貓ㄇㄠ 貼ㄊㄧㄝ 資ㄗ 賽ㄙㄞˋ 贏ㄧㄥˊ 走ㄗㄡˇ 起ㄑㄧˇ 跑ㄆㄠˇ 跟ㄍㄣ 跳ㄊㄧㄠˋ 蹈ㄉㄠˋ 蹲ㄉㄨㄣ 躲ㄉㄨㄛˇ 較ㄐㄧㄠˋ 輪ㄌㄨㄣˊ 轉ㄓㄨㄢˇ 辦ㄅㄢˋ 送ㄙㄨㄥˋ 這ㄓㄜˋ 連ㄌㄧㄢˊ 進ㄐㄧㄣˋ 遊ㄧㄡˊ 過ㄍㄨㄛˋ 選ㄒㄩㄢˇ 還ㄏㄞˊ 邊ㄅㄧㄢ 那ㄋㄚˋ 部ㄅㄨˋ 郵ㄧㄡˊ 都ㄉㄡ 配ㄆㄟˋ 重ㄔㄨㄥˊ 野ㄧㄝˇ 量ㄌㄧㄤˋ 鈴ㄌㄧㄥˊ 錯ㄘㄨㄛˋ 鐺ㄉㄤ 鑽ㄗㄨㄢˋ 長ㄔㄤˊ 門ㄇㄣˊ 閉ㄅㄧˋ 開ㄎㄞ 間ㄐㄧㄢ 闖ㄔㄨㄤˇ 關ㄍㄨㄢ 除ㄔㄨˊ 隊ㄉㄨㄟˋ 隔ㄍㄜˊ 隻ㄓ 雞ㄐㄧ 難ㄋㄢˊ 雨ㄩˇ 雲ㄩㄣˊ 零ㄌㄧㄥˊ 電ㄉㄧㄢˋ 青ㄑㄧㄥ 面ㄇㄧㄢˋ 鞋ㄒㄧㄝˊ 音ㄧㄣ 頁ㄧㄝˋ 順ㄕㄨㄣˋ 頭ㄊㄡˊ 顆ㄎㄜ 題ㄊㄧˊ 顏ㄧㄢˊ 食ㄕˊ 飯ㄈㄢˋ 餐ㄘㄢ 首ㄕㄡˇ 骰ㄊㄡˊ 高ㄍㄠ 魚ㄩˊ 麵ㄇㄧㄢˋ 麼ㄇㄜ˙ 黃ㄏㄨㄤˊ 點ㄉㄧㄢˇ 鼓ㄍㄨˇ 鼠ㄕㄨˇ 龜ㄍㄨㄟ 樹ㄕㄨˋ 女ㄋㄩˇ 男ㄋㄢˊ 橫ㄏㄥˊ 迷ㄇㄧˊ 路ㄌㄨˋ 裝ㄓㄨㄤ 午ㄨˇ 菜ㄘㄞˋ 盤ㄆㄢˊ 只ㄓˇ 繼ㄐㄧˋ 續ㄒㄩˋ 鎖ㄙㄨㄛˇ 限ㄒㄧㄢˋ 其ㄑㄧˊ 宮ㄍㄨㄥ 鼴ㄧㄢˇ 瓜ㄍㄨㄚ 簡ㄐㄧㄢˇ 單ㄉㄢ 階ㄐㄧㄝ 挑ㄊㄧㄠˇ 戰ㄓㄢˋ 腳ㄐㄧㄠˇ 藏ㄘㄤˊ 偷ㄊㄡ 退ㄊㄨㄟˋ 遠ㄩㄢˇ 道ㄉㄠˋ 旁ㄆㄤˊ 喊ㄏㄢˇ 眼ㄧㄢˇ 睛ㄐㄧㄥ 袋ㄉㄞˋ 拿ㄋㄚˊ 實ㄕˊ 驗ㄧㄢˋ 室ㄕˋ`).split(/\s+/).forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
+(`長大:ㄓㄤˇ ㄉㄚˋ 長成:ㄓㄤˇ ㄔㄥˊ 睡著:ㄕㄨㄟˋ ㄓㄠˊ 音樂:ㄧㄣ ㄩㄝˋ 種子:ㄓㄨㄥˇ ㄗˇ 種花:ㄓㄨㄥˋ ㄏㄨㄚ 種進:ㄓㄨㄥˋ ㄐㄧㄣˋ 種滿:ㄓㄨㄥˋ ㄇㄢˇ 種第:ㄓㄨㄥˋ ㄉㄧˋ 空格:ㄎㄨㄥˋ ㄍㄜˊ 轉一圈:ㄓㄨㄢˋ ㄧˋ ㄑㄩㄢ 數數看:ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ 倒數:ㄉㄠˋ ㄕㄨˇ 石頭:ㄕˊ ㄊㄡ˙ 磚頭:ㄓㄨㄢ ㄊㄡ˙ 爺爺:ㄧㄝˊ ㄧㄝ˙ 奶奶:ㄋㄞˇ ㄋㄞ˙ 耳朵:ㄦˇ ㄉㄨㄛ˙ 仔細:ㄗˇ ㄒㄧˋ 樂器:ㄩㄝˋ ㄑㄧˋ 鈴鐺:ㄌㄧㄥˊ ㄉㄤ 十一:ㄕˊ ㄧ 地瓜:ㄉㄧˋ ㄍㄨㄚ 眼睛:ㄧㄢˇ ㄐㄧㄥ 那格:ㄋㄚˋ ㄍㄜˊ`).replace(/(\S+?):/g, '\n$1:').trim().split('\n').forEach(l => { const [w, z] = l.trim().split(':'); (ZP[w[0]] = ZP[w[0]] || []).push([w, z.trim().split(/\s+/)]); });
+function zhuyin(t){
+  const cs = [...t], out = [];
+  for (let i = 0; i < cs.length;){
+    let hit = null;
+    for (const w of (ZP[cs[i]] || [])) if (cs.slice(i, i + w[0].length).join('') === w[0]){ hit = w; break; }
+    if (hit){ hit[1].forEach(z => out.push(z)); i += hit[0].length; } else { out.push(ZY[cs[i]] || ''); i++; }
+  }
+  cs.forEach((c, i) => {
+    const n = out[i + 1] || '', t4 = n.endsWith('ˋ');
+    if (c === '不' && out[i] === 'ㄅㄨˋ' && t4) out[i] = 'ㄅㄨˊ';
+    if (c === '一' && out[i] === 'ㄧ' && n && cs[i - 1] !== '第' && !'二三四五六七八九十甲乙年號、'.includes(cs[i + 1])) out[i] = t4 ? 'ㄧˊ' : 'ㄧˋ';
+  });
+  return out;
+}
+const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const zi = (c, z) => { const m = z.match(/^([^ˊˇˋ˙]+)([ˊˇˋ˙]?)$/); return '<span class="z">' + c + '<i aria-hidden="true"' + (m[2] && m[2] !== '˙' ? ' data-t="' + m[2] + '"' : '') + '>' + (m[2] === '˙' ? '˙' : '') + m[1] + '</i></span>'; };
+function addZhuyin(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = []; let n;
+  while ((n = w.nextNode())) if (/[\u4e00-\u9fff]/.test(n.data) && !n.parentElement.closest('svg,.nz,.z')) list.push(n);
+  list.forEach(n => { const z = zhuyin(n.data), t = document.createElement('template'); t.innerHTML = [...n.data].map((c, i) => z[i] ? zi(c, z[i]) : esc(c)).join(''); n.replaceWith(t.content); });
+}
+'切ㄑㄧㄝ 拳ㄑㄩㄢˊ 掌ㄓㄤˇ 握ㄨㄛˋ 鏡ㄐㄧㄥˋ 派ㄆㄞˋ 緊ㄐㄧㄣˇ 側ㄘㄜˋ 刀ㄉㄠ 雙ㄕㄨㄤ 森ㄙㄣ 林ㄌㄧㄣˊ 鐘ㄓㄨㄥ 暫ㄓㄢˋ 允ㄩㄣˇ 許ㄒㄩˇ 身ㄕㄣ 暖ㄋㄨㄢˇ 立ㄌㄧˋ 速ㄙㄨˋ 般ㄅㄢ 網ㄨㄤˇ 碰ㄆㄥˋ 白ㄅㄞˊ 很ㄏㄣˇ 耶ㄧㄝ 根ㄍㄣ 伸ㄕㄣ 圍ㄨㄟˊ 拇ㄇㄨˇ 角ㄐㄧㄠˇ 滾ㄍㄨㄣˇ 海ㄏㄞˇ 典ㄉㄧㄢˇ 頌ㄙㄨㄥˋ 今ㄐㄧㄣ 搖ㄧㄠˊ 踏ㄊㄚˋ 踮ㄉㄧㄢˋ 範ㄈㄢˋ 示ㄕˋ 坐ㄗㄨㄛˋ 椅ㄧˇ 腳ㄐㄧㄠˇ 個ㄍㄜ˙ 勢ㄕˋ 抬ㄊㄞˊ 低ㄉㄧ 舉ㄐㄩˇ 蜜ㄇㄧˋ 蜂ㄈㄥ 倫ㄌㄨㄣˊ 敦ㄉㄨㄣ 鐵ㄊㄧㄝˇ 橋ㄑㄧㄠˊ 爵ㄐㄩㄝˊ 士ㄕˋ 膝ㄒㄧ 肩ㄐㄧㄢ 膀ㄅㄤˇ 視ㄕˋ 移ㄧˊ 綿ㄇㄧㄢˊ 羊ㄧㄤˊ 王ㄨㄤˊ 划ㄏㄨㄚˊ 聖ㄕㄥˋ 誕ㄉㄢˋ 農ㄋㄨㄥˊ 曲ㄑㄩˇ 馬ㄇㄚˇ 團ㄊㄨㄢˊ 恐ㄎㄨㄥˇ 龍ㄌㄨㄥˊ'.split(' ').forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
+</script>
+<script>
+'數ㄕㄨˇ 算ㄙㄨㄢˋ 減ㄐㄧㄢˇ 湊ㄘㄡˋ 混ㄏㄨㄣˋ 合ㄏㄜˊ 提ㄊㄧˊ 示ㄕˋ 按ㄢˋ 聽ㄊㄧㄥ 錯ㄘㄨㄛˋ 練ㄌㄧㄢˋ 習ㄒㄧˊ 案ㄢˋ 胸ㄒㄩㄥ 想ㄒㄧㄤˇ 答ㄉㄚˊ 題ㄊㄧˊ 加ㄐㄧㄚ 等ㄉㄥˇ 於ㄩˊ 少ㄕㄠˇ 幾ㄐㄧˇ 指ㄓˇ 根ㄍㄣ 對ㄉㄨㄟˋ 舉ㄐㄩˇ 坐ㄗㄨㄛˋ 允ㄩㄣˇ 許ㄒㄩˇ 鏡ㄐㄧㄥˋ 網ㄨㄤˇ 路ㄌㄨˋ 師ㄕ 幫ㄅㄤ 忙ㄇㄤˊ 繼ㄐㄧˋ 續ㄒㄩˋ 棒ㄅㄤˋ 害ㄏㄞˋ 厲ㄌㄧˋ 喔ㄛ 唷ㄧㄛ 知ㄓ 道ㄉㄠˋ 第ㄉㄧˋ 共ㄍㄨㄥˋ 放ㄈㄤˋ 慢ㄇㄢˋ 拳ㄑㄩㄢˊ 頭ㄊㄡˊ 零ㄌㄧㄥˊ 剩ㄕㄥˋ 波ㄅㄛ 工ㄍㄨㄥ'
+  .split(' ').forEach(w => { const c = [...w]; ZY[c[0]] = c.slice(1).join(''); });
+</script>
+<script>
+// 音效：程式即時合成
+let ac, out;
+function audio(){
+  if (!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.connect(ac.destination); }
+  if (ac.state !== 'running') ac.resume();
+}
+function tone(t, f, f2, len, vol, type = 'sine'){
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(out); o.start(t); o.stop(t + len);
+}
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+const ding = (t, m, v = .22) => { tone(t, hz(m), hz(m), .9, v); tone(t, hz(m) * 4, hz(m) * 4, .25, v * .25); };
+const sfx = {
+  ok(){ const t = ac.currentTime; [72, 76, 79, 84].forEach((m, i) => ding(t + i * .08, m, .2)); },
+  no(){ const t = ac.currentTime; tone(t, 330, 250, .25, .18, 'triangle'); tone(t + .2, 300, 220, .3, .16, 'triangle'); },
+  tick(){ ding(ac.currentTime, 88, .06); },
+  end(){ const t = ac.currentTime; [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => ding(t + i * .11, m + 12, .22)); }
+};
+// 念題目：用平板內建的中文語音
+let voice = null;
+function pickVoice(){ const v = speechSynthesis.getVoices(); voice = v.find(x => /zh[-_]TW/i.test(x.lang)) || v.find(x => /^zh/i.test(x.lang)) || null; }
+if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-TW'; u.rate = .9; if (voice) u.voice = voice; speechSynthesis.speak(u);
+}
+</script>
+<script>
+// 鏡頭與手指辨識。影像只在這台裝置上計算，不錄影、不上傳。
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+let finder, stream, camOn = false, lastFrame = -1, lastRun = 0;
+const video = document.createElement('video'); video.playsInline = true; video.muted = true;
+const over = document.createElement('canvas');
+async function loadFinder(progress){
+  if (finder) return;
+  const { FilesetResolver, HandLandmarker } = await import(MP + '/vision_bundle.mjs');
+  const r = await fetch(MODEL); if (!r.ok) throw new Error('model ' + r.status);
+  const total = +r.headers.get('content-length') || 7819105, rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;){ const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; progress(Math.min(1, n / total)); }
+  const buf = new Uint8Array(n); let o = 0; for (const p of parts){ buf.set(p, o); o += p.length; }
+  const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
+  const make = delegate => HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: buf.slice(), delegate }, runningMode: 'VIDEO', numHands: 2 });
+  try { finder = await make('GPU'); } catch (e){ console.warn('GPU 不能用，改用 CPU', e); finder = await make('CPU'); }
+}
+async function openCam(){
+  if (stream && stream.getVideoTracks()[0].readyState === 'live') return;
+  if (!navigator.mediaDevices) throw Object.assign(new Error('no camera api'), { name: 'NotFoundError' });
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+  video.srcObject = stream; await video.play();
+}
+function closeCam(){ camOn = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
+function showCam(){ $('#cam').prepend(video, over); video.play().catch(() => {}); if (!camOn){ camOn = true; requestAnimationFrame(look); } }
+
+const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+// ---------- 數手指（可以調整的門檻） ----------
+const STRAIGHT = 1.35;   // 指尖離手腕，比指根離手腕遠這麼多倍，就算伸直
+const THUMB = 1.3;       // 大拇指尖離小指根，比手掌寬遠這麼多倍，就算伸出來
+/** 一隻手伸出幾根手指。p：畫面上的點；w：立體的點（公尺） */
+function countHand(w){
+  const four = [[8, 5], [12, 9], [16, 13], [20, 17]].map(([tip, base]) => d3(w[tip], w[0]) > STRAIGHT * d3(w[base], w[0]));
+  const palm = d3(w[5], w[17]) || .01;
+  const thumb = d3(w[4], w[17]) / palm > THUMB && d3(w[4], w[5]) > d3(w[3], w[5]);
+  return { fingers: [thumb, ...four], n: four.filter(Boolean).length + (thumb ? 1 : 0) };
+}
+const BONES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 13, 17, 0], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+function drawHands(hands){
+  const W = over.width = video.videoWidth || 640, H = over.height = video.videoHeight || 480, g = over.getContext('2d');
+  hands.forEach((h, k) => {
+    const at = i => [(1 - h.p[i].x) * W, h.p[i].y * H];
+    g.strokeStyle = k ? '#2f86e8' : '#ff6b4a'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round';
+    for (const b of BONES){ g.beginPath(); b.forEach((i, n) => g[n ? 'lineTo' : 'moveTo'](...at(i))); g.stroke(); }
+    [4, 8, 12, 16, 20].forEach((i, f) => { g.beginPath(); g.arc(...at(i), h.c.fingers[f] ? 13 : 6, 0, 7); g.fillStyle = h.c.fingers[f] ? '#ffd23f' : '#fff'; g.fill(); });
+    // 這隻手的數字，寫在手腕下面
+    const [x, y] = at(0); g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = '#30285a';
+    g.strokeText(h.c.n, x, Math.min(H - 12, y + 70)); g.fillStyle = '#fff'; g.fillText(h.c.n, x, Math.min(H - 12, y + 70));
+  });
+}
+function look(){
+  if (!camOn) return;
+  requestAnimationFrame(look);
+  const now = performance.now();
+  if (video.readyState < 2 || video.currentTime === lastFrame || now - lastRun < 40) return;
+  lastFrame = video.currentTime; lastRun = now;
+  const r = finder.detectForVideo(video, now);
+  const hands = r.landmarks.map((p, i) => ({ p, c: countHand(r.worldLandmarks[i]) }));
+  drawHands(hands); onHands(hands, now);
+}
+</script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const set = (el, html) => { el.innerHTML = html; addZhuyin(el); };
+
+// ---------- 關卡和出題 ----------
+const LEVELS = [
+  { e: '🍎', name: '數一數', ex: '有幾個？', kind: 'count', pic: true },
+  { e: '🌱', name: '5 以內加法', ex: '2 + 3', kind: 'add5', pic: true },
+  { e: '➕', name: '10 以內加法', ex: '4 + 5', kind: 'add10' },
+  { e: '➖', name: '10 以內減法', ex: '9 − 4', kind: 'sub10' },
+  { e: '🔟', name: '湊十', ex: '7 + ？ = 10', kind: 'ten' },
+  { e: '🎲', name: '加減混合', ex: '加法和減法', kind: 'mix' }
+];
+const COUNT = 10;                         // 一回幾題
+const HOLD = 1200;                        // 手指要比著不動多久（毫秒）才算回答
+const WORD = '零一二三四五六七八九十';
+const THINGS = ['🍎', '🍊', '🍓', '🐟', '🐤', '⭐', '🎈', '🍩', '🐞', '🌸'];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function make(kind){
+  if (kind === 'mix') kind = Math.random() < .5 ? 'add10' : 'sub10';
+  let a, b;
+  switch (kind){
+    case 'count': a = rnd(1, 10); return { kind, a, ans: a };
+    case 'add5': a = rnd(1, 4); b = rnd(1, 5 - a); return { kind: 'add', a, b, ans: a + b };
+    case 'add10': a = rnd(1, 9); b = rnd(1, 10 - a); return { kind: 'add', a, b, ans: a + b };
+    case 'sub10': a = rnd(2, 10); b = rnd(1, a); return { kind: 'sub', a, b, ans: a - b };
+    case 'ten': a = rnd(1, 9); return { kind, a, ans: 10 - a };
+  }
+}
+const key = q => [q.kind, q.a, q.b].join();
+function makeRound(kind){
+  const list = [];
+  for (let tries = 0; list.length < COUNT && tries < 400; tries++){
+    const q = make(kind), last = list[list.length - 1];
+    if (list.some(x => key(x) === key(q)) && tries < 300) continue;      // 不要出一樣的題目
+    if (last && last.ans === q.ans && tries < 300) continue;              // 答案不要連續一樣
+    list.push(q);
+  }
+  return list.map(q => ({ ...q, t: [...THINGS].sort(() => Math.random() - .5).slice(0, 2) }));
+}
+const BOX = '<span class="box">？</span>';
+const text = q => ({ count: BOX, add: `${q.a} + ${q.b} = ${BOX}`, sub: `${q.a} − ${q.b} = ${BOX}`, ten: `${q.a} + ${BOX} = 10` })[q.kind];
+const words = q => ({ count: '數一數，有幾個？', add: `${WORD[q.a]}加${WORD[q.b]}，等於多少？`, sub: `${WORD[q.a]}減${WORD[q.b]}，等於多少？`, ten: `${WORD[q.a]}加多少，會等於十？` })[q.kind];
+const say = q => ({ count: '有幾個？用手指比比看', add: '加起來是多少？', sub: '拿走以後還剩多少？', ten: '還要幾個才會湊成 10？' })[q.kind];
+const grp = (n, t, gone = 0) => n ? `<div class="grp" style="grid-template-columns:repeat(${Math.min(n, 5)},50px)">${Array.from({ length: n }, (_, i) => `<span class="${i >= n - gone ? 'gone' : ''}">${t}</span>`).join('')}</div>` : '';
+/** 提示的圖 */
+function picture(q){
+  if (q.kind === 'count') return grp(q.a, q.t[0]);
+  if (q.kind === 'add') return grp(q.a, q.t[0]) + '<span class="op">+</span>' + grp(q.b, q.t[1]);
+  if (q.kind === 'sub') return grp(q.a, q.t[0], q.b);
+  return `<div class="frame">${Array.from({ length: 10 }, (_, i) => `<span class="${i < q.a ? 'f' : ''}"></span>`).join('')}</div>`;
+}
+
+// ---------- 畫面 ----------
+let page = '', R = null, padMode = false, sound = true;
+let best = {}; try { best = JSON.parse(localStorage.finger10 || '{}'); } catch (e){}
+function fit(){
+  const w = innerWidth, h = innerHeight, W = Math.max(1080, Math.min(1400, 720 * w / h)), k = Math.min(w / W, h / 720), s = $('#stage').style;
+  s.width = W + 'px'; s.transform = `translate(${(w - W * k) / 2}px,${(h - 720 * k) / 2}px) scale(${k})`;
+  $('#fx').width = w; $('#fx').height = h;
+}
+addEventListener('resize', fit);
+function go(p){ page = p; $$('.pg').forEach(e => e.classList.toggle('on', e.id === p)); $('#ask').classList.remove('on'); }
+function ask(text, btns){
+  set($('#askT'), text); const b = $('#askB'); b.innerHTML = '';
+  btns.forEach(([t, f, main]) => { const e = document.createElement('button'); e.className = 'btn big' + (main ? ' go' : ''); set(e, t); e.onclick = () => { $('#ask').classList.remove('on'); f(); }; b.append(e); });
+  $('#ask').classList.add('on');
+}
+function drawHome(){
+  set($('.levels'), LEVELS.map((l, i) => `<button class="btn lv" data-i="${i}"><span class="e">${l.e}</span><b>${l.name}</b><small>${l.ex}</small><span class="best">${'★'.repeat(best[i] || 0)}${'☆'.repeat(best[i] ? 3 - best[i] : 0)}</span></button>`).join(''));
+}
+function goHome(){ clearTimeout(R && R.wait); R = null; closeCam(); if ('speechSynthesis' in window) speechSynthesis.cancel(); drawHome(); go('home'); }
+
+// ---------- 彩花 ----------
+const FX = [], COL = ['#ff6b4a', '#4fd8ff', '#ffe04a', '#7dff9a', '#ff5da2', '#ffffff']; let fxOn = false;
+function burst(x, y, n = 18, v = 8){
+  for (let i = 0; i < n && FX.length < 300; i++){ const a = Math.random() * 6.283, s = v * (.4 + Math.random()); FX.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, t: 0, c: COL[i % 6], z: 8 + Math.random() * 12, star: i % 2 }); }
+  if (!fxOn){ fxOn = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop(){
+  const c = $('#fx'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  for (let i = FX.length; i--;){ const p = FX[i]; if (++p.t > 45){ FX.splice(i, 1); continue; } p.x += p.vx; p.y += p.vy += .25; g.globalAlpha = Math.min(1, (45 - p.t) / 15); g.fillStyle = p.c; g.beginPath(); if (p.star) for (let j = 0; j < 10; j++){ const r = j % 2 ? p.z * .45 : p.z, a = j * Math.PI / 5 + p.t * .12; g.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } else g.arc(p.x, p.y, p.z / 2, 0, 7); g.fill(); }
+  g.globalAlpha = 1; if (FX.length) requestAnimationFrame(fxLoop); else fxOn = false;
+}
+const center = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+
+// ---------- 開始一回 ----------
+let opening = 0;
+async function start(lv, list){
+  audio(); const id = ++opening;
+  R = { lv, list: list || makeRound(LEVELS[lv].kind), i: 0, right: 0, results: [], wrong: [] };
+  if (padMode) return begin();
+  ask('📷 請按「允許」，讓我看到你的手', [['🏠 回首頁', () => { opening++; goHome(); }], ['👆 用按的玩', () => { opening++; padMode = true; begin(); }]]);
+  try {
+    await openCam(); if (id !== opening) return;
+    set($('#askT'), '準備中… <span id="pc">0</span>%');
+    await loadFinder(p => { const e = $('#pc'); if (e) e.textContent = Math.round(p * 100); });
+    if (id === opening) begin();
+  } catch (e){
+    console.error(e); if (id !== opening) return; closeCam();
+    ask(e.name === 'NotAllowedError' ? '鏡頭沒有打開。請老師幫忙，按「允許」。' : '鏡頭還沒準備好。請老師看看網路。',
+      [['🏠 回首頁', goHome], ['👆 用按的玩', () => { padMode = true; begin(); }], ['🔁 再試一次', () => start(lv, R.list), 1]]);
+  }
+}
+function begin(){
+  go('play'); $('#pad').classList.toggle('on', padMode); $('#padB').classList.toggle('on', padMode);
+  if (stream) showCam(); set($('#camSay'), stream ? '' : '鏡頭沒有打開，用下面的數字回答');
+  ask1();
+}
+// ---------- 出一題 ----------
+let busy = false, armed = true, lastN = null, cand = null, since = 0;
+const hist = [];
+function ask1(){
+  const q = R.list[R.i]; q.tries = 0; busy = false; cand = null; setRing(0);
+  $('.dots').innerHTML = R.list.map((x, i) => `<i class="${i === R.i ? 'now' : R.results[i] || ''}"></i>`).join('');
+  const qe = $('#q'); qe.innerHTML = text(q); qe.style.fontSize = ''; for (let f = 92; qe.scrollWidth > qe.parentElement.clientWidth - 36 && f > 50; f -= 4) qe.style.fontSize = f + 'px';
+  set($('#qs'), say(q));
+  R.hint = !!LEVELS[R.lv].pic; drawPic(); $('#mark').className = '';
+  armed = lastN === null;      // 剛剛比的手要先放下或換一個數字，才算新的回答
+  if (sound) speak(words(q));
+}
+function drawPic(){ const q = R.list[R.i]; $('#pic').innerHTML = R.hint ? picture(q) : ''; $('#hintB').style.visibility = R.hint ? 'hidden' : ''; }
+function setRing(p){ $('#ring').style.strokeDashoffset = 427 * (1 - Math.max(0, Math.min(1, p))); }
+/** 每一個畫面：算出兩隻手加起來幾根手指，比著不動夠久就當作回答 */
+function onHands(hands, now){
+  if (page !== 'play' || !R) return;
+  hist.push(hands.length ? hands.reduce((s, h) => s + h.c.n, 0) : -1); if (hist.length > 6) hist.shift();
+  const tally = {}; hist.forEach(v => tally[v] = (tally[v] || 0) + 1);
+  const [top, cnt] = Object.entries(tally).sort((a, b) => b[1] - a[1])[0], n = cnt >= 4 ? +top : null;     // 6 次裡有 4 次一樣才算看清楚
+  if (n === null) return;
+  $('#seeN').textContent = n < 0 ? '？' : n;
+  set($('#camSay'), n < 0 ? '把手舉到鏡頭前 ✋' : hands.length === 1 && n === 5 ? '' : '');
+  if (busy) return;
+  if (!armed){ if (n !== lastN) armed = true; else return setRing(0); }
+  if (n < 0){ cand = null; return setRing(0); }
+  if (n !== cand){ cand = n; since = now; }
+  const p = (now - since) / HOLD; setRing(p);
+  if (p >= 1) answer(n);
+}
+function answer(n){
+  const q = R.list[R.i]; busy = true; lastN = n; armed = false; cand = null; setRing(0); q.tries++;
+  const m = $('#mark');
+  if (n === q.ans){
+    if (q.tries === 1) R.right++;
+    R.results[R.i] = q.tries === 1 ? 'ok' : 'ok2';
+    $('#q .box').textContent = q.ans; $('#q .box').classList.add('right');
+    m.className = 'on ok'; set(m, `<div class="big">⭕</div><h2>${['答對了！', '好棒！', '你好厲害！'][rnd(0, 2)]}</h2><p>${text(q).replace(BOX, `<b>${q.ans}</b>`)}</p>`);
+    sfx.ok(); speak('答對了'); burst(...center(m), 40, 11);
+    R.wait = setTimeout(next, 1800);
+  } else if (q.tries === 1){
+    m.className = 'on no'; set(m, `<div class="big">🤔</div><h2>再想想看</h2><p>你比的是 ${n}，再試一次</p>`);
+    sfx.no(); speak('再想想看喔'); R.hint = true;
+    R.wait = setTimeout(() => { m.className = ''; drawPic(); busy = false; }, 1700);
+  } else {
+    R.results[R.i] = 'no'; R.wrong.push(q);
+    $('#q .box').textContent = q.ans; $('#q .box').classList.add('right');
+    m.className = 'on no'; set(m, `<div class="big">💡</div><h2>答案是 ${q.ans}</h2><p>${text(q).replace(BOX, `<b>${q.ans}</b>`)}</p><div class="row">${picture(q)}</div><button class="btn go big" id="gotIt">我知道了 ➡</button>`);
+    sfx.no(); speak(`答案是${WORD[q.ans]}`);
+    $('#gotIt').onclick = next;
+  }
+}
+function next(){
+  clearTimeout(R.wait);
+  if (++R.i < R.list.length) return ask1();
+  // 一回結束
+  const stars = R.right >= 9 ? 3 : R.right >= 6 ? 2 : 1;
+  if (stars > (best[R.lv] || 0)){ best[R.lv] = stars; try { localStorage.finger10 = JSON.stringify(best); } catch (e){} }
+  go('end'); sfx.end(); speak(['再練習一下，會更好！', '做得很棒！', '太厲害了，全部都會！'][stars - 1]);
+  set($('#endT'), ['再練習一下，會更好！', '做得很棒！', '太厲害了！'][stars - 1]);
+  $('.stars').innerHTML = [1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('');
+  set($('#score'), `${R.list.length} 題裡，第一次就答對 ${R.right} 題`);
+  set($('.wrongs'), R.wrong.length ? '要再練的：' + R.wrong.map(q => `<span class="w">${text(q).replace(BOX, q.ans)}</span>`).join('') : '');
+  $('#redo').style.display = R.wrong.length ? '' : 'none';
+  for (let i = 0; i < 6; i++) setTimeout(() => page === 'end' && burst(innerWidth * Math.random(), innerHeight * .4 * Math.random() + 60, 30, 11), i * 260);
+}
+
+// ---------- 按鈕 ----------
+$('.levels').onclick = e => { const b = e.target.closest('.lv'); if (b) start(+b.dataset.i); };
+$$('.home').forEach(b => b.onclick = goHome);
+$('#talk').onclick = () => { audio(); R && speak(words(R.list[R.i])); };
+$('#hintB').onclick = () => { R.hint = true; drawPic(); };
+$('#padB').onclick = () => { padMode = !padMode; $('#pad').classList.toggle('on', padMode); $('#padB').classList.toggle('on', padMode); };
+$('#pad').innerHTML = Array.from({ length: 11 }, (_, i) => `<button class="btn" data-n="${i}">${i}</button>`).join('');
+$('#pad').onclick = e => { const b = e.target.closest('[data-n]'); if (b && !busy && R) { audio(); answer(+b.dataset.n); } };
+$('#again').onclick = () => start(R.lv);
+$('#redo').onclick = () => { const w = R.wrong; start(R.lv, [...w, ...makeRound(LEVELS[R.lv].kind)].slice(0, Math.max(w.length, 5))); };
+$('#bg').innerHTML = Array.from({ length: 18 }, (_, i) => `<span class="num" style="left:${(i * 37 + 3) % 97}%;font-size:${40 + i * 13 % 50}px;animation-duration:${14 + i * 5 % 9}s;animation-delay:${-i * 1.9}s">${'12345678910+-='.split('')[i % 13]}</span>`).join('');
+document.addEventListener('visibilitychange', () => { if (document.hidden && 'speechSynthesis' in window) speechSynthesis.cancel(); });
+addZhuyin(document.body); drawHome(); fit(); go('home');
+</script>
+</body>
+</html>
