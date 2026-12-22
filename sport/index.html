@@ -213,6 +213,16 @@ td.l{text-align:left}
 .myStats div{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 16px;font-weight:900;font-size:16px}
 .myStats b{display:block;font-size:34px}
 .badge{background:var(--sun);border:3px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:900;font-size:20px}
+.look{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;background:#e03131;color:#fff;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
+.look.hide{display:none}
+#pLook{position:fixed;inset:0;z-index:8}
+#hLook{position:absolute;inset:0;z-index:4;background:rgba(201,42,42,.93)}
+.lkI{font-size:120px;line-height:1.1}
+#pLook .lkT{font-size:clamp(44px,11vw,120px);line-height:1.25}
+#hLook .lkT{font-size:118px;line-height:1.2}
+#lkGo{background:#ffd43b;color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:12px 34px;font-size:34px;font-weight:900}
+#ctrl #cLook{background:#e03131;color:#fff}
+#ctrl #cLook.on{background:#ffd43b;color:var(--ink)}
 #pLost{position:fixed;left:0;right:0;bottom:0;background:var(--hot);color:#fff;text-align:center;font-weight:900;padding:8px;z-index:9}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -276,7 +286,9 @@ td.l{text-align:left}
       </div>
     </div>
     <div id="result" class="card hide"></div>
+    <div id="hLook" class="look hide"><div class="lkI">✋</div><div class="lkT">暫停！請看老師！！</div><button id="lkGo">▶ 解除，繼續</button></div>
     <div id="ctrl">
+      <button id="cLook">✋ 請看老師</button>
       <button id="cPause" class="hide">暫停</button>
       <button id="cEnd" class="hide">提早結束</button>
       <button id="cHome">回首頁</button>
@@ -313,7 +325,7 @@ td.l{text-align:left}
 
 <!-- ============ 學生：比賽 ============ -->
 <section id="play" class="view">
-  <div class="pTop"><img id="pAv" alt=""><span id="pMe" class="sp"></span><span id="pTeam" class="pill"></span><span id="pTime" class="pill">--</span><span id="pScore" class="pill">0 題</span><button id="pSnd" class="pill" aria-label="答題音效開關">🔊</button></div>
+  <div class="pTop"><img id="pAv" alt=""><span id="pMe" class="sp"></span><span id="pTeam" class="pill"></span><span id="pTime" class="pill">--</span><span id="pScore" class="pill">0 題</span><button id="pSnd" class="pill" aria-label="答題音效開關">🔇</button></div>
   <div id="pStat"></div>
   <div id="pWait"></div>
   <div id="pMain" class="hide">
@@ -321,6 +333,7 @@ td.l{text-align:left}
     <div id="pOpts"></div>
     <div id="pFb"></div>
   </div>
+  <div id="pLook" class="look hide"><div class="lkI">✋</div><div class="lkT">暫停！<br>請看老師！！</div></div>
   <div id="pLost" class="hide">連線中斷，正在重新連線…</div>
 </section>
 
@@ -696,7 +709,7 @@ function onJoin(cid,send,m){
   if(p&&p.cid&&p.cid!==cid&&p.online&&!p.bot)hostSend(p,{t:'kick',msg:'這個座號在別台平板登入了'});
   if(!p){p=H.players[key]=newPlayer(key,{cls,seat});p.team=smallestTeam();if(H.phase!=='lobby')feed(`${cls} ${seat}號 加入比賽！`,'#fff')}
   p.bot=false;p.name=String(m.name||'').trim().slice(0,6)||`${cls}${seat}號`;p.av=(m.av|0)%AVS.length;p.cid=cid;p.send=send;p.online=true;p.seen=Date.now();H.CID[cid]=key;
-  send(youMsg(p));send({t:'ph',ph:H.phase});
+  send(youMsg(p));send({t:'ph',ph:H.phase});send({t:'look',on:!!H.look});
   if(H.phase==='play'){if(!p.q||(H.g&&H.g.mode==='leg'))giveQ(p);else hostSend(p,pubQ(p.q))}
   if(H.phase==='end'&&H.last)send(endMsg(p));
   if(H.phase==='lobby')SFX.pop();
@@ -819,7 +832,7 @@ function hostTick(){
   const now=Date.now(),g=H.g;
   // 斷線檢查
   plist().forEach(p=>{if(!p.bot&&p.online&&now-p.seen>9000){p.online=false;renderRoster()}});
-  if(H.phase==='count'){const s=Math.ceil((H.cdEnd-now)/1000);if(s!==H.cdLast){H.cdLast=s;if(s>0)SFX.beep()}
+  if(H.phase==='count'&&!H.look){const s=Math.ceil((H.cdEnd-now)/1000);if(s!==H.cdLast){H.cdLast=s;if(s>0)SFX.beep()}
     if(now>=H.cdEnd){H.phase='play';SFX.whistle();bgm('play');hostAll({t:'ph',ph:'play'});plist().forEach(p=>{if(p.online||p.bot)giveQ(p)})}}
   if(H.phase==='play'){
     const dt=.05;g.time+=dt;g.pull[0]*=.9;g.pull[1]*=.9;
@@ -992,16 +1005,23 @@ $('#bBots').onclick=()=>{let added=0;for(let s=SEATS;s>=1&&added<4;s--){for(cons
 $('#bClrBots').onclick=()=>{plist().forEach(p=>{if(p.bot)delete H.players[p.key]});renderRoster()};
 $('#bShuf').onclick=rebalance;
 $('#bTest').onclick=()=>window.open(location.pathname+'?room='+H.code,'_blank');
-$('#bStart').onclick=startGame;
-$('#cPause').onclick=()=>{if(H.phase==='play'){H.phase='pause';hostAll({t:'ph',ph:'pause'});$('#cPause').textContent='繼續';bgm(null)}else if(H.phase==='pause'){H.phase='play';hostAll({t:'ph',ph:'play'});$('#cPause').textContent='暫停';bgm('play')}};
-$('#cEnd').onclick=()=>{if(H.phase==='play'||H.phase==='pause'||H.phase==='count'){if(H.phase==='count'){backToLobby();return}endGame()}};
+// ✋ 請看老師：所有平板蓋上全螢幕提示、不能點；比賽中會同時停住時間，解除後接著玩
+function setLook(on){if(!!H.look===on)return;H.look=on;
+  if(on){H.lookP=H.phase==='play';if(H.lookP){H.phase='pause';hostAll({t:'ph',ph:'pause'});$('#cPause').textContent='繼續'}if(H.phase==='count')H.cdLeft=Math.max(0,H.cdEnd-Date.now());bgm(null)}
+  else{if(H.phase==='count')H.cdEnd=Date.now()+(H.cdLeft||0);
+    if(H.lookP&&H.phase==='pause'){H.phase='play';hostAll({t:'ph',ph:'play'});$('#cPause').textContent='暫停';bgm('play')}else if(H.phase==='lobby')bgm('lobby');H.lookP=false}
+  hostAll({t:'look',on});$('#hLook').classList.toggle('hide',!on);$('#cLook').classList.toggle('on',on);$('#cLook').textContent=on?'▶ 解除，繼續':'✋ 請看老師'}
+$('#cLook').onclick=()=>{ac();setLook(!H.look)};$('#lkGo').onclick=()=>{ac();setLook(false)};
+$('#bStart').onclick=()=>{setLook(false);startGame()};
+$('#cPause').onclick=()=>{if(H.look){H.lookP=true;setLook(false);return}if(H.phase==='play'){H.phase='pause';hostAll({t:'ph',ph:'pause'});$('#cPause').textContent='繼續';bgm(null)}else if(H.phase==='pause'){H.phase='play';hostAll({t:'ph',ph:'play'});$('#cPause').textContent='暫停';bgm('play')}};
+$('#cEnd').onclick=()=>{setLook(false);if(H.phase==='play'||H.phase==='pause'||H.phase==='count'){if(H.phase==='count'){backToLobby();return}endGame()}};
 const sndUI=()=>{$('#cSnd').textContent=SND.on?'🔊 音效：開':'🔇 音效：關';$('#cMus').textContent=BGM.on?'🎵 音樂：開':'🔇 音樂：關';$('#cSnd').classList.toggle('off',!SND.on);$('#cMus').classList.toggle('off',!BGM.on)};sndUI();
 $('#cHome').onclick=()=>{location.href=location.pathname};
 $('#jClear').onclick=()=>{const room=$('#jCode').value;clearMe();buildJoin();$('#jCode').value=room;$('#jMsg').textContent='資料已清除，請選自己的班級和座號'};
 $('#jHome').onclick=()=>{location.href=location.pathname};
 $('#cSnd').onclick=()=>{ac();SND.on=!SND.on;sndUI();if(SND.on)SFX.ok()};
-$('#cNext').onclick=()=>{ac();if(!BGM.on){BGM.on=true;sndUI()}bgm(H.phase==='play'?'play':'lobby')};
-$('#cMus').onclick=()=>{BGM.on=!BGM.on;sndUI();ac();bgm(BGM.on?(H.phase==='play'?'play':H.phase==='lobby'?'lobby':null):null)};
+$('#cNext').onclick=()=>{ac();if(!BGM.on){BGM.on=true;sndUI()}if(!H.look)bgm(H.phase==='play'?'play':'lobby')};
+$('#cMus').onclick=()=>{BGM.on=!BGM.on;sndUI();ac();bgm(BGM.on&&!H.look?(H.phase==='play'?'play':H.phase==='lobby'?'lobby':null):null)};
 $('#cFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 function backToLobby(){H.phase='lobby';H.g=null;hostAll({t:'ph',ph:'lobby'});$('#lobby').classList.remove('hide');$('#result').classList.add('hide');$('#cPause').classList.add('hide');$('#cEnd').classList.add('hide');bgm('lobby');renderRoster()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)}
@@ -1421,7 +1441,7 @@ const SS={get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):
 try{localStorage.removeItem('ks.me');localStorage.removeItem('ks.room')}catch(e){}
 const ME=Object.assign({cls:'',seat:0,name:'',av:rnd(AVS.length)},SS.get('ks.me',{}));
 function clearMe(){SS.del('ks.me');SS.del('ks.room');Object.assign(ME,{cls:'',seat:0,name:'',av:rnd(AVS.length)})}
-const P={conn:null,phase:'lobby',q:null,lock:false,fbUntil:0,pend:null,team:0,tc:'#2f7bf6',mode:'tug',lastMsg:0,kicked:false,retry:null,sndOn:true};
+const P={conn:null,phase:'lobby',q:null,lock:false,fbUntil:0,pend:null,team:0,tc:'#2f7bf6',mode:'tug',lastMsg:0,kicked:false,retry:null,sndOn:false}; // 平板答題音效預設關閉，學生可按右上角打開
 function buildJoin(){
   $('#jCode').value=params.get('room')||SS.get('ks.room','')||'';
   $('#jCls').innerHTML=CLASSES.map(c=>`<button data-c="${c}" class="${ME.cls===c?'on':''}">${c}</button>`).join('');
@@ -1478,9 +1498,10 @@ function stuMsg(m){P.lastMsg=Date.now();
     else if(m.ph==='play'&&P.q)showQ(P.q)}
   else if(m.t==='q'){P.q=m;if(Date.now()>=P.fbUntil&&P.phase==='play')showQ(m)}
   else if(m.t==='fb')onFb(m);
+  else if(m.t==='look'){$('#pLook').classList.toggle('hide',!m.on);if(m.on)try{speechSynthesis.cancel()}catch(e){}}
   else if(m.t==='st')onSt(m);
   else if(m.t==='end')onEnd(m);
-  else if(m.t==='kick'){P.kicked=true;try{P.conn.close()}catch(e){}setWait('已經離線',m.msg)}
+  else if(m.t==='kick'){P.kicked=true;$('#pLook').classList.add('hide');try{P.conn.close()}catch(e){}setWait('已經離線',m.msg)}
   else if(m.t==='err'){setWait('加入失敗',m.msg)}
 }
 // 題目、選項字太大放不下時自動縮小，避免蓋到答案按鈕
