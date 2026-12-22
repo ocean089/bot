@@ -219,6 +219,7 @@ td.l{text-align:left}
 .rv{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin-bottom:10px;font-weight:900}
 .rvQ{flex:1;min-width:0;font-size:clamp(22px,4vw,34px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .rvPic{width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+.rvPic.nl{width:min(380px,58vw);height:auto}
 .rvPic svg{max-width:100%}
 .rvA{flex:1;min-width:0;font-size:clamp(18px,3vw,26px);line-height:1.5}
 .rvA .no{color:#c92a2a}.rvA .yes{color:#187a3c}.rvN{font-size:16px;color:#555}
@@ -602,7 +603,7 @@ const E3X=[['早安','Good morning.'],['午安','Good afternoon.'],['晚安（�
 function spellPool(cfg){const src=cfg.spellSrc||'g3';if(src==='g3')return W3.map(([w,e,c])=>({w,h:`${e} ${c}`}));
   return parseBank(bankText(cfg,src)||'').map(it=>{const A=/^[A-Za-z]{2,12}$/;return A.test(it.a)?{w:it.a,h:it.q}:A.test(it.q)?{w:it.q,h:it.a}:null}).filter(Boolean)}
 // 錯題再練習：只從老師選的錯題裡出題，整副洗牌輪流出，選項重新打亂
-function qLabel(x){return x.say&&/聽/.test(x.p||'')?'聽力：'+x.say:x.clk?'看時鐘':x.fr&&x.cap?x.cap+'（'+x.fr[0]+'/'+x.fr[1]+'）':String(x.p||'')}
+function qLabel(x){if(x.nl)return `數線（${x.nl[0]} ${x.nl[1]>0?'+':'−'} ${Math.abs(x.nl[1])}）${/換成/.test(x.p)?'換寫法':''}`;return x.say&&/聽/.test(x.p||'')?'聽力：'+x.say:x.clk?'看時鐘':x.fr&&x.cap?x.cap+'（'+x.fr[0]+'/'+x.fr[1]+'）':String(x.p||'')}
 function retryQ(){if(!H.rDeck||!H.rDeck.length)H.rDeck=shuffle(H.retry.map((_,i)=>i));const src=H.retry[H.rDeck.pop()],q=JSON.parse(JSON.stringify(src));
   if(q.o&&q.o.length&&!q.sp){const right=q.o[q.a];q.o=shuffle(q.o.slice());q.a=q.o.indexOf(right)}return q}
 function genQ(cfg){
@@ -626,7 +627,12 @@ function genQ(cfg){
   if(k==='mk1000'){const s=rnd(3);let a=s===0?100*R(1,9):s===1?10*R(11,99):R(101,999);if(s===1&&a%100===0)a+=10;if(s===2&&a%10===0)a+=1+rnd(9);
     const ans=1000-a,h=Math.floor(a/100),t=Math.floor(a/10)%10,o1=a%10,dig=(10-h)*100+(10-t)*10+(10-o1);
     return {k,p:`${a} + □ = 1000`,...numOpts(ans,[dig,ans+100,ans-100,ans+10,ans-10,ans+110].filter(v=>v>0&&v<1000&&v!==ans),1)}}
-  if(k==='inv'){const a=R(3,60),b=R(2,40),s=a+b,v=rnd(5);
+  if(k==='inv'){const a=R(3,60),b=R(2,40),s=a+b,v=rnd(8);
+    if(v>=5){// 看數線選算式（有圖）；v=7 練互逆：換成另一種寫法
+      const sm=rnd(2),A=sm?R(2,12):a,B=sm?R(2,20-A):b,S=A+B,add=rnd(2),inv=v===7;
+      const eq={add:`${A} + ${B} = ${S}`,sub:`${S} − ${B} = ${A}`},wr=[`${S} + ${B} = ${S+B}`,`${A} + ${S} = ${A+S}`,A>B?`${A} − ${B} = ${A-B}`:`${B} − ${A} = ${B-A}`,`${S} − ${A+B>S?A:A+1} = ${S-(A+B>S?A:A+1)}`];
+      const right=inv?(add?eq.sub:eq.add):(add?eq.add:eq.sub);
+      return {k,p:inv?(add?'這條數線，換成減法怎麼寫？':'這條數線，換成加法怎麼寫？'):'看數線，選出正確的算式',nl:add?[A,B]:[S,-B],...sOpt(right,wr)}}
     if(v===0){const r=pick([`${s} − ${a} = ${b}`,`${s} − ${b} = ${a}`,`${b} + ${a} = ${s}`]);
       return {k,p:`和「${a} + ${b} = ${s}」同一組的算式是？`,...sOpt(r,[`${s} + ${a} = ${s+a}`,`${s} + ${b} = ${s+b}`,a>b?`${a} − ${b} = ${a-b}`:`${b} − ${a} = ${b-a}`,`${a} + ${s} = ${a+s}`])}}
     if(v===1){return {k,p:`和「${s} − ${a} = ${b}」同一組的算式是？`,...sOpt(`${a} + ${b} = ${s}`,[`${s} + ${a} = ${s+a}`,`${s} + ${b} = ${s+b}`,a===b?`${a} × 2 = ${a*2}`:a>b?`${a} − ${b} = ${a-b}`:`${b} − ${a} = ${b-a}`,`${s} − ${s-1} = 1`])}}
@@ -793,12 +799,25 @@ function onJoin(cid,send,m){
   if(H.phase==='lobby')SFX.pop();
   renderRoster();
 }
-function pubQ(q){return {t:"q",id:q.id,p:q.p,o:q.sp?[]:q.o,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap,sp:q.sp,say:q.say}}
+function pubQ(q){return {t:"q",id:q.id,p:q.p,o:q.sp?[]:q.o,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap,sp:q.sp,say:q.say,nl:q.nl}}
 // 平板朗讀英文（聽力題、拼字題）
 function sayEn(t){try{const S=window.speechSynthesis;if(!S||!t)return;S.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;
   const v=S.getVoices().find(v=>/^en[-_]US/i.test(v.lang))||S.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;S.speak(u)}catch(e){}}
 const CN=['零','一','二','三','四','五','六','七','八','九','十','十一','十二'];
 // 分數圖：n≤8 用圓餅，其他用長條
+// 數線圖：從 a 跳 d（正＝往右加、負＝往左減）
+function nlSVG(a,d){const b=a+d,mn=Math.min(a,b),mx=Math.max(a,b);let lo,hi,st;
+  if(mx<=20){lo=0;hi=20;st=1}else{lo=Math.floor(mn/10)*10;hi=Math.ceil(mx/10)*10;if(hi-lo<20)hi=lo+20;st=hi-lo<=40?1:hi-lo<=100?5:10}
+  const X=v=>40+(v-lo)/(hi-lo)*520,Y=150,small=hi-lo<=20;let s=`<svg viewBox="0 0 600 230" style="height:100%;max-width:100%;width:auto" font-family="Noto Sans TC,sans-serif" font-weight="900">`;
+  s+=`<line x1="22" y1="${Y}" x2="582" y2="${Y}" stroke="#222" stroke-width="4"/><polygon points="590,${Y} 576,${Y-8} 576,${Y+8}" fill="#222"/>`;
+  for(let v=lo;v<=hi;v+=st){const big=v%10===0||(small&&v%5===0),x=X(v).toFixed(1);s+=`<line x1="${x}" y1="${Y-(big?14:8)}" x2="${x}" y2="${Y+(big?14:8)}" stroke="#222" stroke-width="${big?3:2}"/>`;
+    if((small||v%10===0)&&Math.abs(X(v)-X(a))>(small?30:34)&&Math.abs(X(v)-X(b))>(small?30:34))s+=`<text x="${x}" y="${Y+40}" font-size="${small?17:19}" fill="#777" text-anchor="middle">${v}</text>`}
+  const xa=X(a),xb=X(b),mid=(xa+xb)/2,h=Math.min(105,38+Math.abs(xb-xa)*.32),y0=Y-8,cy=y0-2*h,col=d>0?'#e8590c':'#7048e8';
+  s+=`<path d="M${xa.toFixed(1)},${y0} Q${mid.toFixed(1)},${cy.toFixed(1)} ${xb.toFixed(1)},${y0}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+  {const ux=xb-mid,uy=y0-cy,L=Math.hypot(ux,uy),dx=ux/L,dy=uy/L,nx=-dy,ny=dx,p=(k,m)=>`${(xb-dx*k+nx*m).toFixed(1)},${(y0-dy*k+ny*m).toFixed(1)}`;s+=`<polygon points="${xb.toFixed(1)},${y0} ${p(20,10)} ${p(20,-10)}" fill="${col}"/>`}
+  s+=`<text x="${mid.toFixed(1)}" y="${(y0-h-10).toFixed(1)}" font-size="32" fill="${col}" text-anchor="middle">${d>0?'+':'−'} ${Math.abs(d)}</text>`;
+  [[a,'#1c7ed6'],[b,'#d6336c']].forEach(([v,c])=>{const x=X(v).toFixed(1);s+=`<circle cx="${x}" cy="${Y}" r="8" fill="${c}" stroke="#222" stroke-width="2"/><text x="${x}" y="${Y+46}" font-size="30" fill="${c}" text-anchor="middle">${v}</text>`});
+  return s+'</svg>'}
 function fracSVG(k,n){let s='';if(n<=8){s='<svg viewBox="0 0 200 200" style="height:100%;max-height:100%;width:auto;aspect-ratio:1">';
     for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n,x0=100+90*Math.cos(a0),y0=100+90*Math.sin(a0),x1=100+90*Math.cos(a1),y1=100+90*Math.sin(a1);
       s+=`<path d="M100 100 L${x0.toFixed(1)} ${y0.toFixed(1)} A90 90 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${i<k?'#ffb703':'#fff'}" stroke="#1d1a2e" stroke-width="4" stroke-linejoin="round"/>`}
@@ -816,11 +835,11 @@ function legNewQ(G,delay){G.q=legGen();G.q.t0=Date.now()+delay;legDeal(G);G.keys
 // 記下學生答錯的題目，比賽結束時列給他複習（同一題只列一次，記次數）
 function noteWrong(p,q,m){const right=q.o[q.a],mine=q.sp?String(m.s||'').slice(0,20):q.o[m.i|0];p.wq=p.wq||[];
   // 全班錯題統計：保存完整題目，之後可以拿來「錯題再練習」（電腦同學另外記，只在沒有真人時用）
-  {const M=p.bot?(H.wqBot=H.wqBot||{}):(H.wqMap=H.wqMap||{}),key=[q.p,right,q.say||'',String(q.clk||'')].join('｜');let w=M[key];
-   if(!w){const c={};['k','p','o','a','clk','fr','cap','sp','say'].forEach(f=>{if(q[f]!=null)c[f]=JSON.parse(JSON.stringify(q[f]))});w=M[key]={q:c,n:0,who:{}}}w.n++;w.who[p.key]=1}
-  const same=p.wq.find(x=>x.p===q.p&&x.right===right&&x.say===q.say&&String(x.clk)===String(q.clk));
+  {const M=p.bot?(H.wqBot=H.wqBot||{}):(H.wqMap=H.wqMap||{}),key=[q.p,right,q.say||'',String(q.clk||''),String(q.nl||'')].join('｜');let w=M[key];
+   if(!w){const c={};['k','p','o','a','clk','fr','cap','sp','say','nl'].forEach(f=>{if(q[f]!=null)c[f]=JSON.parse(JSON.stringify(q[f]))});w=M[key]={q:c,n:0,who:{}}}w.n++;w.who[p.key]=1}
+  const same=p.wq.find(x=>x.p===q.p&&x.right===right&&x.say===q.say&&String(x.clk)===String(q.clk)&&String(x.nl)===String(q.nl));
   if(same){same.n++;same.mine=mine;return}
-  if(p.wq.length<60)p.wq.push({g:H.g&&H.g.mode==='leg'?1:0,p:q.p,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap,say:q.say,right,mine,n:1})}
+  if(p.wq.length<60)p.wq.push({g:H.g&&H.g.mode==='leg'?1:0,p:q.p,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap,say:q.say,nl:q.nl,right,mine,n:1})}
 function legAns(p,m){const g=H.g,G=g.grp[p.gi];if(!G||!G.q||m.id!==G.q.id)return;const now=Date.now();if(now<G.stun)return;
   const q=G.q,ok=(m.i|0)===q.a,dt=(now-q.t0)/1000;p.n++;p.tsum+=Math.min(dt,20);logAns(p,q,m,ok,dt);
   if(ok){G.keys.forEach(k=>{const x=H.players[k];if(x){x.c++;x.combo++;x.best=Math.max(x.best,x.combo)}});G.pos++;G.c++;p.bump=now;const L=g.last[p.key]||{x:640,y:500};g.fx.push({x:L.x,y:L.y-90,txt:'+1',col:'#ffe066',t0:now});SFX.pop();
@@ -1615,8 +1634,8 @@ function fitQ(){const Q=$('#pQ'),t=Q.querySelector('.qt');
 addEventListener('resize',()=>{if(P&&P.q)fitQ()});
 function showQ(q){if(P.phase!=='play')return;$('#pWait').classList.add('hide');$('#pMain').classList.remove('hide');
   const Q=$("#pQ"),plen=q.p.replace(/\d+\/\d+/g,'F').length;Q.classList.toggle('abc',q.k==='abc');
-  if(q.clk)Q.innerHTML=clockSVG(q.clk[0],q.clk[1]);else if(q.fr)Q.innerHTML=`<div class="frbox"><div class="frpic">${fracSVG(q.fr[0],q.fr[1])}</div><div class="frcap">${esc(q.cap||'')}</div></div>`;else Q.innerHTML=`<div class="qt">${fracHTML(q.p)}</div>`;
-  Q.style.fontSize=q.fr?'':plen>8?`clamp(28px,${Math.max(5,60/plen)}vw,90px)`:'';
+  if(q.clk)Q.innerHTML=clockSVG(q.clk[0],q.clk[1]);else if(q.nl)Q.innerHTML=`<div class="frbox"><div class="frpic">${nlSVG(q.nl[0],q.nl[1])}</div><div class="frcap">${esc(q.p)}</div></div>`;else if(q.fr)Q.innerHTML=`<div class="frbox"><div class="frpic">${fracSVG(q.fr[0],q.fr[1])}</div><div class="frcap">${esc(q.cap||'')}</div></div>`;else Q.innerHTML=`<div class="qt">${fracHTML(q.p)}</div>`;
+  Q.style.fontSize=q.fr||q.nl?'':plen>8?`clamp(28px,${Math.max(5,60/plen)}vw,90px)`:'';
   const o=$('#pOpts'),vis=q.o.map((x,i)=>[x,i]).filter(([x])=>x!=null),nv=vis.length;
   o.className=(q.leg?(nv===1?'c1':nv===3?'c3':''):(q.o.length===3?'c3':''))+(q.k==='abc'?' abc':'');
   o.innerHTML=vis.map(([x,i])=>`<button class="o${i}" data-i="${i}"><span class="ot">${fracHTML(x)}</span></button>`).join('')+(q.leg?`<div class="legTip">${nv?'答案可能在隊友的平板上！一起看、一起討論 👀':'這題你沒有選項，看看隊友的平板，幫忙找答案！'}${q.mates&&q.mates.length?'<br>隊友：'+q.mates.map(esc).join('、'):''}</div>`:'');
@@ -1662,7 +1681,7 @@ function onSt(m){
 function onEnd(m){P.phase='end';P.q=null;clearTimeout(P.fbT);$('#pStat').innerHTML='';$('#pStat').className='';
   setWait(m.head,m.good?'太棒了！':'沒關係，下一場再加油！',`<div class="myStats"><div><b>${m.c}</b>答對</div><div><b>${m.w}</b>答錯</div><div><b>${m.acc}%</b>正確率</div><div><b>${m.best}</b>最高連擊</div></div>${m.aw.map(a=>`<div class="badge">得到「${esc(a)}」</div>`).join('')}`);
   $('#pWait').classList.add('end');
-  const wq=m.wq||[];$('#pWait').insertAdjacentHTML('beforeend',wq.length?`<div class="rev"><h3>📖 我的錯題複習（${wq.length} 題）</h3>${wq.map((x,i)=>`<div class="rv${x.k==='abc'||x.k==='spell'?' abc':''}"><div class="rvQ">${x.clk?`<div class="rvPic">${clockSVG(x.clk[0],x.clk[1])}</div><div>現在是幾點？</div>`:x.fr?`<div class="rvPic">${fracSVG(x.fr[0],x.fr[1])}</div><div>${esc(x.cap||'')}</div>`:`<div>${fracHTML(x.p)}</div>`}${x.say?`<button class="rvSay" data-i="${i}" aria-label="再聽一次">🔊</button>`:''}</div><div class="rvA"><div class="no">✗ ${x.g?'我們這組選的':'我選的'}：${fracHTML(x.mine||'沒有作答')}</div><div class="yes">✓ 正確答案：${fracHTML(x.right)}${x.say&&String(x.p).includes('聽一聽')?`（${esc(x.say)}）`:''}</div>${x.n>1?`<div class="rvN">錯了 ${x.n} 次</div>`:''}</div></div>`).join('')}</div>`:m.c+m.w>0?'<div class="rev"><h3>🎉 這場沒有錯題，太厲害了！</h3></div>':'');
+  const wq=m.wq||[];$('#pWait').insertAdjacentHTML('beforeend',wq.length?`<div class="rev"><h3>📖 我的錯題複習（${wq.length} 題）</h3>${wq.map((x,i)=>`<div class="rv${x.k==='abc'||x.k==='spell'?' abc':''}"><div class="rvQ">${x.clk?`<div class="rvPic">${clockSVG(x.clk[0],x.clk[1])}</div><div>現在是幾點？</div>`:x.nl?`<div class="rvPic nl">${nlSVG(x.nl[0],x.nl[1])}</div><div>${esc(x.p)}</div>`:x.fr?`<div class="rvPic">${fracSVG(x.fr[0],x.fr[1])}</div><div>${esc(x.cap||'')}</div>`:`<div>${fracHTML(x.p)}</div>`}${x.say?`<button class="rvSay" data-i="${i}" aria-label="再聽一次">🔊</button>`:''}</div><div class="rvA"><div class="no">✗ ${x.g?'我們這組選的':'我選的'}：${fracHTML(x.mine||'沒有作答')}</div><div class="yes">✓ 正確答案：${fracHTML(x.right)}${x.say&&String(x.p).includes('聽一聽')?`（${esc(x.say)}）`:''}</div>${x.n>1?`<div class="rvN">錯了 ${x.n} 次</div>`:''}</div></div>`).join('')}</div>`:m.c+m.w>0?'<div class="rev"><h3>🎉 這場沒有錯題，太厲害了！</h3></div>':'');
   document.querySelectorAll('#pWait .rvSay').forEach(b=>b.onclick=()=>sayEn(wq[+b.dataset.i].say));
   $('#pWait').scrollTop=0;
   $('#pWait').insertAdjacentHTML('beforeend','<button id="pNext" class="big" style="margin-top:14px;font-size:22px;padding:10px 20px">🧹 換下一位同學（清除我的資料）</button>');
