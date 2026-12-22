@@ -138,6 +138,7 @@ td.l{text-align:left}
 .pTop{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--team);color:#fff;font-weight:900;font-size:20px}
 .pTop img{width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #fff}
 .pTop .sp{flex:1}
+#pSnd{border:0;color:#fff;font-size:22px;min-width:48px;min-height:40px}
 .pill{background:rgba(0,0,0,.25);border-radius:999px;padding:2px 12px}
 #pStat{padding:8px 14px;min-height:64px}
 .bar{position:relative;height:26px;border:3px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
@@ -312,7 +313,7 @@ td.l{text-align:left}
 
 <!-- ============ 學生：比賽 ============ -->
 <section id="play" class="view">
-  <div class="pTop"><img id="pAv" alt=""><span id="pMe" class="sp"></span><span id="pTeam" class="pill"></span><span id="pTime" class="pill">--</span><span id="pScore" class="pill">0 題</span></div>
+  <div class="pTop"><img id="pAv" alt=""><span id="pMe" class="sp"></span><span id="pTeam" class="pill"></span><span id="pTime" class="pill">--</span><span id="pScore" class="pill">0 題</span><button id="pSnd" class="pill" aria-label="答題音效開關">🔊</button></div>
   <div id="pStat"></div>
   <div id="pWait"></div>
   <div id="pMain" class="hide">
@@ -446,11 +447,15 @@ function avCanvas(av,col,w=120,h=150){const cv=document.createElement('canvas');
 
 /* ================= 聲音（全部用合成，不用下載） ================= */
 let AC=null;
-const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
-const SND={on:LS.get('ks.snd',true)};
-function tone(f,d,type='square',v=.12,dl=0,f2){const a=AC;if(!a||!SND.on)return;const t=a.currentTime+dl,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running'){const r=AC.resume();r&&r.catch&&r.catch(()=>{})}return AC};
+// 平板休眠、切換分頁或瀏覽器擋聲音後，下一次點畫面就把聲音叫回來
+['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,()=>{if(AC&&AC.state!=='running')ac()},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')ac()});
+let MU=false; // 正在排音樂的音符：音樂只看「音樂」開關，不受「音效」開關影響
+const SND={on:true}; // 每次打開網頁都預設有聲音
+function tone(f,d,type='square',v=.12,dl=0,f2){const a=AC;if(!a||!(MU||SND.on))return;if(!MU)v=Math.min(.5,v*2.2);const t=a.currentTime+dl,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 let NB=null;
-function noise(d,v=.2,fq=1000,q=1,dl=0){const a=AC;if(!a||!SND.on)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const x=NB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
+function noise(d,v=.2,fq=1000,q=1,dl=0){const a=AC;if(!a||!(MU||SND.on))return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const x=NB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
   const t=a.currentTime+dl,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;f.type='bandpass';f.frequency.value=fq;f.Q.value=q;g.gain.setValueAtTime(.0008,t);g.gain.linearRampToValueAtTime(v,t+d*.15);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d+.05)}
 const SFX={
   ok(){tone(880,.08,'square',.07);tone(1320,.13,'square',.07,.07)},
@@ -467,7 +472,7 @@ const SFX={
   sad(){[392,370,349,330].forEach((f,i)=>tone(f,.3,'triangle',.1,i*.25))}
 };
 const midi=n=>440*Math.pow(2,(n-69)/12);
-const BGM={on:LS.get('ks.mus',true),timer:null,step:0,name:null};
+const BGM={on:true,timer:null,step:0,name:null};
 // 多首原創小曲，每次進入隨機挑一首（不會連續重複）
 const TRACKS={
   lobby:[
@@ -521,8 +526,8 @@ function songStep(S,s,dl,shift){const bar=S.bars[Math.floor(s/16)%S.bars.length]
   if(i===0&&s%64===0&&play)noise(.7,.06,6000,.5,dl)}
 function bgm(name){BGM.name=name;clearInterval(BGM.timer);BGM.timer=null;if(!name||!BGM.on||!AC)return;
   let S=makeSong(name),loops=0,shift=0,s=0,next=AC.currentTime+.08;
-  BGM.timer=setInterval(()=>{if(!AC)return;if(!SND.on){next=AC.currentTime+.05;return}if(next<AC.currentTime)next=AC.currentTime+.02;
-    while(next<AC.currentTime+.12){songStep(S,s,Math.max(0,next-AC.currentTime),shift);s++;next+=S.spb;
+  BGM.timer=setInterval(()=>{if(!AC)return;if(next<AC.currentTime)next=AC.currentTime+.02;
+    while(next<AC.currentTime+.12){MU=true;try{songStep(S,s,Math.max(0,next-AC.currentTime),shift)}finally{MU=false}s++;next+=S.spb;
       if(s>=S.bars.length*16){s=0;loops++;if(loops===1&&S.play)shift=2;else{S=makeSong(name);loops=0;shift=0}}}},25)}
 
 /* ================= 題目 ================= */
@@ -990,13 +995,13 @@ $('#bTest').onclick=()=>window.open(location.pathname+'?room='+H.code,'_blank');
 $('#bStart').onclick=startGame;
 $('#cPause').onclick=()=>{if(H.phase==='play'){H.phase='pause';hostAll({t:'ph',ph:'pause'});$('#cPause').textContent='繼續';bgm(null)}else if(H.phase==='pause'){H.phase='play';hostAll({t:'ph',ph:'play'});$('#cPause').textContent='暫停';bgm('play')}};
 $('#cEnd').onclick=()=>{if(H.phase==='play'||H.phase==='pause'||H.phase==='count'){if(H.phase==='count'){backToLobby();return}endGame()}};
-const sndUI=()=>{$('#cSnd').classList.toggle('off',!SND.on);$('#cMus').classList.toggle('off',!BGM.on)};sndUI();
+const sndUI=()=>{$('#cSnd').textContent=SND.on?'🔊 音效：開':'🔇 音效：關';$('#cMus').textContent=BGM.on?'🎵 音樂：開':'🔇 音樂：關';$('#cSnd').classList.toggle('off',!SND.on);$('#cMus').classList.toggle('off',!BGM.on)};sndUI();
 $('#cHome').onclick=()=>{location.href=location.pathname};
 $('#jClear').onclick=()=>{const room=$('#jCode').value;clearMe();buildJoin();$('#jCode').value=room;$('#jMsg').textContent='資料已清除，請選自己的班級和座號'};
 $('#jHome').onclick=()=>{location.href=location.pathname};
-$('#cSnd').onclick=()=>{SND.on=!SND.on;LS.set('ks.snd',SND.on);sndUI()};
-$('#cNext').onclick=()=>{ac();if(!BGM.on){BGM.on=true;LS.set('ks.mus',true);sndUI()}bgm(H.phase==='play'?'play':'lobby')};
-$('#cMus').onclick=()=>{BGM.on=!BGM.on;LS.set('ks.mus',BGM.on);sndUI();ac();bgm(BGM.on?(H.phase==='play'?'play':H.phase==='lobby'?'lobby':null):null)};
+$('#cSnd').onclick=()=>{ac();SND.on=!SND.on;sndUI();if(SND.on)SFX.ok()};
+$('#cNext').onclick=()=>{ac();if(!BGM.on){BGM.on=true;sndUI()}bgm(H.phase==='play'?'play':'lobby')};
+$('#cMus').onclick=()=>{BGM.on=!BGM.on;sndUI();ac();bgm(BGM.on?(H.phase==='play'?'play':H.phase==='lobby'?'lobby':null):null)};
 $('#cFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 function backToLobby(){H.phase='lobby';H.g=null;hostAll({t:'ph',ph:'lobby'});$('#lobby').classList.remove('hide');$('#result').classList.add('hide');$('#cPause').classList.add('hide');$('#cEnd').classList.add('hide');bgm('lobby');renderRoster()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)}
@@ -1201,8 +1206,10 @@ function drawBossScene(c,t,g,now){
   drawFx(c,now,g)}
 function drawRace(c,t,g,now){
   const n=g.tc,lh=370/n;
-  for(let tm=0;tm<n;tm++){const arr=teamOf(tm),y=330+lh*(tm+1)-8,x=120+g.pos[tm]/100*1040,s=Math.min(.95,lh/115);
-    label(c,`${TEAMS[tm][0]}`,60,330+lh*tm+lh/2,Math.min(26,lh*.3),TEAMS[tm][1],'center','#fff');
+  for(let tm=0;tm<n;tm++){const arr=teamOf(tm),y=330+lh*(tm+1)-8,x0=g.mode==='ride'?130+Math.min(250,lh*2.6):120,x=x0+g.pos[tm]/100*(1160-x0),s=Math.min(.95,lh/115);
+    if(g.mode==='ride'){c.save();c.globalAlpha=.22;c.fillStyle=TEAMS[tm][1];c.fillRect(0,330+lh*tm,1280,lh);c.restore()}
+    label(c,`${TEAMS[tm][0]}`,60,330+lh*tm+lh/2-(g.mode==='ride'?lh*.12:0),Math.min(26,lh*.3),TEAMS[tm][1],'center','#fff');
+    if(g.mode==='ride')label(c,ANIMALS[tm%ANIMALS.length][0]+'號',60,330+lh*tm+lh*.68,Math.min(17,lh*.22),'#fff');
     const done=g.fin.includes(tm);
     if(g.mode==='skate'){const L=legsOf(tm),lg=legOf(g,tm),cur=skater(g,tm),ly=330+lh*tm;
       for(let k=1;k<L;k++){const mx=120+k/L*1040;c.fillStyle=k<=lg?'rgba(255,255,255,.35)':'#ff922b';c.strokeStyle=O;c.lineWidth=1.5;c.beginPath();c.moveTo(mx-6,ly+lh-6);c.lineTo(mx+6,ly+lh-6);c.lineTo(mx,ly+lh-22);c.closePath();c.fill();c.stroke()}
@@ -1217,7 +1224,7 @@ function drawRace(c,t,g,now){
       const crew=arr.slice(0,6),ph=t*9+tm;
       crew.forEach((p,i)=>{const xx=x-bw*.16-i*(bw*.72/Math.max(1,crew.length));g.last[p.key]={x:xx,y:by};const st=kidPose(p,now);drawKid(c,xx,by,sk,p.av,TEAMS[tm][1],done?'cheer':'run',ph,1,p.online||p.bot?1:.4,st.dizzy&&!done)});
       arr.slice(6).forEach(p=>{g.last[p.key]={x:x-bw*.5,y:by}});
-      drawAnimal(c,an,x,by-34*sk+10-bob,bw,t,run)}
+      drawAnimal(c,[an[0],TEAMS[tm][1],an[2]],x,by-34*sk+10-bob,bw,t,run)}
     else if(g.mode==='swim'){const cy2=330+lh*tm+lh*.55,cur=arr.length?arr[Math.floor(Math.min(99.9,g.pos[tm])/25)%arr.length]:null;arr.forEach(p=>{g.last[p.key]={x,y:cy2}});
       if(cur){drawSwimmer(c,x,cy2,Math.min(1.35,lh/68),cur.av,TEAMS[tm][1],t*8+tm,done);label(c,cur.name,x,cy2-Math.min(40,lh*.42),Math.max(13,Math.min(18,lh*.2)),'#fff')}}
     else arr.slice(0,5).forEach((p,i)=>{const xx=x-i*30*s;g.last[p.key]={x:xx,y};const st=kidPose(p,now);drawKid(c,xx,y-(i%2)*4,s*(i?.82:1),p.av,TEAMS[tm][1],done?'cheer':'run',t*(done?5:10)+i,1,p.online||p.bot?1:.4,st.dizzy&&!done)});
@@ -1229,11 +1236,11 @@ function drawRace(c,t,g,now){
   label(c,'目前名次：'+rk.map(i=>TEAMS[i][0].slice(0,1)).join(' > '),40,106,22,'#fff','left');
   drawFx(c,now,g)}
 // 陸上行舟的動物造型：[名字, 身體顏色, 種類]
-const ANIMALS=[['毛毛蟲','#7bd44a',1],['金龍','#ffd43b',6],['兔兔','#ffe066',7],['小豬','#f4a6b8',3],['恐龍','#4fae7a',2],['小象','#9aa5b1',5]];
+const ANIMALS=[['毛毛蟲','#7bd44a',1],['飛龍','#ffd43b',6],['兔兔','#ffe066',7],['小豬','#f4a6b8',3],['恐龍','#4fae7a',2],['小象','#9aa5b1',5]];
 function drawAnimal(c,an,x,by,bw,t,run){const [,col,ty]=an;c.save();c.strokeStyle=O;c.lineWidth=3;c.lineJoin='round';
   // 身體（大家坐的船身）
   c.fillStyle=col;rr(c,x-bw,by-20,bw,20,10);c.fill();c.stroke();c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=2;for(let k=1;k<7;k++){const sx=x-bw+k*bw/7;c.beginPath();c.moveTo(sx,by-18);c.quadraticCurveTo(sx+4,by-10,sx,by-2);c.stroke()}c.strokeStyle=O;c.lineWidth=3;
-  if(ty===2){c.fillStyle='#2f7d55';for(let k=0;k<7;k++){const sx=x-bw*.9+k*bw*.13;c.beginPath();c.moveTo(sx,by-24);c.lineTo(sx+8,by-36);c.lineTo(sx+16,by-24);c.closePath();c.fill();c.stroke()}}
+  if(ty===2){c.fillStyle='#fff3bf';for(let k=0;k<7;k++){const sx=x-bw*.9+k*bw*.13;c.beginPath();c.moveTo(sx,by-24);c.lineTo(sx+8,by-36);c.lineTo(sx+16,by-24);c.closePath();c.fill();c.stroke()}}
   if(ty===4){c.fillStyle='#b9772b';for(let k=0;k<6;k++){c.beginPath();c.arc(x-bw*.85+k*bw*.14,by-10+(k%2)*6,4,0,7);c.fill()}}
   c.fillStyle="rgba(255,255,255,.4)";rr(c,x-bw*.92,by-17,bw*.84,4,2);c.fill();
   // 頭
@@ -1253,7 +1260,7 @@ function drawAnimal(c,an,x,by,bw,t,run){const [,col,ty]=an;c.save();c.strokeStyl
   // 眼睛和笑臉
   c.fillStyle='#fff';c.beginPath();c.arc(hx+6,hy-5,6,0,7);c.fill();c.lineWidth=2;c.strokeStyle=O;c.stroke();c.fillStyle=O;c.beginPath();c.arc(hx+8,hy-5,3,0,7);c.fill();
   c.fillStyle='rgba(255,110,110,.5)';c.beginPath();c.ellipse(hx-2,hy+6,4,2.5,0,0,7);c.fill();
-  c.restore();label(c,an[0]+'號',x-bw*.5,by+14,14,'#fff')}
+  c.restore()}
 function drawHoop(c,t,g,now){const n=g.tc,W=1280/n,ps=plist();
   for(let tm=0;tm<n;tm++){const cx=W*(tm+.5),arr=teamOf(tm);
     // 籃框
@@ -1414,7 +1421,7 @@ const SS={get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):
 try{localStorage.removeItem('ks.me');localStorage.removeItem('ks.room')}catch(e){}
 const ME=Object.assign({cls:'',seat:0,name:'',av:rnd(AVS.length)},SS.get('ks.me',{}));
 function clearMe(){SS.del('ks.me');SS.del('ks.room');Object.assign(ME,{cls:'',seat:0,name:'',av:rnd(AVS.length)})}
-const P={conn:null,phase:'lobby',q:null,lock:false,fbUntil:0,pend:null,team:0,tc:'#2f7bf6',mode:'tug',lastMsg:0,kicked:false,retry:null,sndOn:LS.get('ks.ssnd',false)};
+const P={conn:null,phase:'lobby',q:null,lock:false,fbUntil:0,pend:null,team:0,tc:'#2f7bf6',mode:'tug',lastMsg:0,kicked:false,retry:null,sndOn:true};
 function buildJoin(){
   $('#jCode').value=params.get('room')||SS.get('ks.room','')||'';
   $('#jCls').innerHTML=CLASSES.map(c=>`<button data-c="${c}" class="${ME.cls===c?'on':''}">${c}</button>`).join('');
@@ -1432,7 +1439,7 @@ $('#jGo').onclick=async()=>{
   if(!ME.cls)return $('#jMsg').textContent='請選班級';
   if(!ME.seat)return $('#jMsg').textContent='請選座號';
   SS.set('ks.me',ME);SS.set('ks.room',code);P.code=code;
-  $('#jMsg').textContent='連線中…';$('#jGo').disabled=true;ac();
+  $('#jMsg').textContent='連線中…';$('#jGo').disabled=true;ac();try{speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){} // 趁學生按下按鈕時先解鎖朗讀（iPad 需要）
   try{await connectStudent();show('play');setWait('加入成功！','看大螢幕，等老師開始')}
   catch(e){$('#jMsg').textContent=e.message||'連線失敗'}
   $('#jGo').disabled=false;
@@ -1495,6 +1502,7 @@ function showQ(q){if(P.phase!=='play')return;$('#pWait').classList.add('hide');$
   fitQ();
   if(!q.sp)[...o.children].forEach(b=>{if(b.textContent.length>6)b.style.fontSize='clamp(20px,4.5vw,40px)'});
   P.lock=false;$('#pFb').className='';$('#pFb').innerHTML=''}
+$('#pSnd').onclick=()=>{ac();P.sndOn=!P.sndOn;$('#pSnd').textContent=P.sndOn?'🔊':'🔇';if(P.sndOn)SFX.ok()};
 $('#pQ').addEventListener('click',e=>{if(e.target.closest('.say')&&P.q)sayEn(P.q.say)});
 function spDraw(){const q=P.q,sl=[...document.querySelectorAll('.spSlots span')];sl.forEach((s,i)=>{const u=P.spU[i];s.textContent=u!=null?q.sp.tiles[u]:'';s.classList.toggle('f',u!=null)});
   document.querySelectorAll('.spTiles button').forEach(b=>b.disabled=P.spU.includes(+b.dataset.t))}
