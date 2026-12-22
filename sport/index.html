@@ -193,6 +193,21 @@ td.l{text-align:left}
 #pWait h2{margin:0;font-size:clamp(28px,6vw,50px);font-weight:900}
 #pWait p{margin:0;font-size:20px;font-weight:700;color:#444}
 .end h2{font-size:clamp(34px,8vw,64px)}
+#pWait.end{justify-content:flex-start;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+#pWait.end>*{flex-shrink:0}
+#pWait.end canvas{width:84px}
+#play:has(#pWait.end:not(.hide)) #pStat{display:none}
+.rev{width:100%;max-width:860px;text-align:left}
+.rev h3{margin:10px 0 8px;font-size:clamp(22px,4vw,30px);font-weight:900;text-align:center}
+.rv{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin-bottom:10px;font-weight:900}
+.rvQ{flex:1;min-width:0;font-size:clamp(22px,4vw,34px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.rvPic{width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+.rvPic svg{max-width:100%}
+.rvA{flex:1;min-width:0;font-size:clamp(18px,3vw,26px);line-height:1.5}
+.rvA .no{color:#c92a2a}.rvA .yes{color:#187a3c}.rvN{font-size:16px;color:#555}
+.rv.abc{font-family:Verdana,"Trebuchet MS","Noto Sans TC",sans-serif}
+.rvSay{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:#ffd43b;font-size:24px}
+@media (max-width:560px){.rv{flex-direction:column;align-items:stretch}}
 .myStats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .myStats div{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 16px;font-weight:900;font-size:16px}
 .myStats b{display:block;font-size:34px}
@@ -278,13 +293,13 @@ td.l{text-align:left}
   <div class="jcard">
     <div class="jL">
       <h2>加入比賽</h2>
-      <div class="jRow"><div><div class="lbl">房號（看大螢幕）</div><input id="jCode" inputmode="numeric" maxlength="4" autocomplete="off"></div>
-        <div><div class="lbl">暱稱（可以不填）</div><input id="jName" maxlength="6" autocomplete="off" placeholder="例如：小明"></div></div>
+      <div class="lbl">房號（看大螢幕）</div><input id="jCode" inputmode="numeric" maxlength="4" autocomplete="off">
       <div class="lbl">① 班級</div><div id="jCls" class="seg"></div>
       <div class="lbl">② 座號</div><div id="jSeat" class="seats"></div>
     </div>
     <div class="jR">
       <div class="lbl">③ 選一個角色</div><div id="jAv" class="avs"></div>
+      <div class="lbl">④ 暱稱（可以不填）</div><input id="jName" maxlength="6" autocomplete="off" placeholder="例如：小明">
     </div>
     <div class="jB">
       <button id="jGo" class="big">加入！</button>
@@ -702,11 +717,16 @@ function legDeal(G){const act=G.keys.map(k=>H.players[k]).filter(p=>p&&(p.online
   G.keys.forEach(k=>{const p=H.players[k];if(p){p.own=[];p.q=G.q}});act.forEach((p,m)=>{p.own=ix.filter((_,j)=>j%act.length===m)})}
 function legView(p,q){const G=H.g.grp[p.gi],mates=G?G.keys.filter(k=>k!==p.key).map(k=>dn(H.players[k])):[];return Object.assign(pubQ(q),{o:q.o.map((x,i)=>(p.own||[]).includes(i)?x:null),leg:1,mates,gi:p.gi})}
 function legNewQ(G,delay){G.q=legGen();G.q.t0=Date.now()+delay;legDeal(G);G.keys.forEach(k=>{const p=H.players[k];if(p&&p.bot)p.botAt=Date.now()+delay+1500+Math.random()*2500})}
+// 記下學生答錯的題目，比賽結束時列給他複習（同一題只列一次，記次數）
+function noteWrong(p,q,m){const right=q.o[q.a],mine=q.sp?String(m.s||'').slice(0,20):q.o[m.i|0];p.wq=p.wq||[];
+  const same=p.wq.find(x=>x.p===q.p&&x.right===right&&x.say===q.say&&String(x.clk)===String(q.clk));
+  if(same){same.n++;same.mine=mine;return}
+  if(p.wq.length<60)p.wq.push({g:H.g&&H.g.mode==='leg'?1:0,p:q.p,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap,say:q.say,right,mine,n:1})}
 function legAns(p,m){const g=H.g,G=g.grp[p.gi];if(!G||!G.q||m.id!==G.q.id)return;const now=Date.now();if(now<G.stun)return;
   const q=G.q,ok=(m.i|0)===q.a,dt=(now-q.t0)/1000;p.n++;p.tsum+=Math.min(dt,20);
   if(ok){G.keys.forEach(k=>{const x=H.players[k];if(x){x.c++;x.combo++;x.best=Math.max(x.best,x.combo)}});G.pos++;G.c++;p.bump=now;const L=g.last[p.key]||{x:640,y:500};g.fx.push({x:L.x,y:L.y-90,txt:'+1',col:'#ffe066',t0:now});SFX.pop();
     if(G.pos>=g.T&&!g.fin.includes(G.id)){g.fin.push(G.id);feed(`第 ${G.id+1} 組 第 ${g.fin.length} 名抵達終點！`,'#ffe066');SFX.cheer()}}
-  else{p.w++;G.keys.forEach(k=>{const x=H.players[k];if(x)x.combo=0});const kk=q.p+'｜'+q.o[q.a];H.wrongs[kk]=(H.wrongs[kk]||0)+1;p.wr[kk]=(p.wr[kk]||0)+1}
+  else{p.w++;G.keys.forEach(k=>{const x=H.players[k];if(x){x.combo=0;noteWrong(x,q,m)}});const kk=q.p+'｜'+q.o[q.a];H.wrongs[kk]=(H.wrongs[kk]||0)+1;p.wr[kk]=(p.wr[kk]||0)+1}
   const wait=ok?420:1600;G.stun=now+wait-120;G.keys.forEach(k=>{const x=H.players[k];if(x)x.stun=now+wait-120});
   legNewQ(G,wait);G.keys.forEach(k=>{const x=H.players[k];if(x)hostSend(x,{t:'fb',ok,combo:x.combo,right:q.o[q.a],wait,who:dn(p),q:legView(x,G.q)})})}
 function legBot(p,now){const G=H.g.grp[p.gi];if(!G||!G.q||now<G.stun)return;p.botAt=now+1200+Math.random()*2200;const own=p.own||[],q=G.q;
@@ -721,7 +741,7 @@ function onAns(p,m){
   const q=p.q,ok=q.sp?String(m.s||'').toLowerCase()===q.o[0]:(m.i|0)===q.a,dt=(now-q.t0)/1000;
   p.n++;p.tsum+=Math.min(dt,20);
   if(ok){p.c++;p.combo++;p.best=Math.max(p.best,p.combo);p.bump=now;effect(p)}
-  else{p.w++;p.combo=0;const k=q.p+'｜'+q.o[q.a];H.wrongs[k]=(H.wrongs[k]||0)+1;p.wr[k]=(p.wr[k]||0)+1}
+  else{p.w++;p.combo=0;noteWrong(p,q,m);const k=q.p+'｜'+q.o[q.a];H.wrongs[k]=(H.wrongs[k]||0)+1;p.wr[k]=(p.wr[k]||0)+1}
   const wait=ok?420:1600;p.stun=now+wait-120;
   const nq=genQ(H.cfg);nq.id=++H.qid;nq.t0=now+wait;p.q=nq;
   hostSend(p,{t:'fb',ok,combo:p.combo,right:q.o[q.a],wait,q:pubQ(nq)});
@@ -785,7 +805,7 @@ function feed(txt,col){if(H.g){H.g.feed.push({txt,col,t0:Date.now()});if(H.g.fee
 function startGame(){
   const ps=plist();if(!ps.length)return toast('還沒有人加入喔！');
   ac();ensureTeams();
-  ps.forEach(p=>{Object.assign(p,{c:0,w:0,n:0,combo:0,best:0,tsum:0,q:null,stun:0,wr:{},bump:0});hostSend(p,youMsg(p))});
+  ps.forEach(p=>{Object.assign(p,{c:0,w:0,n:0,combo:0,best:0,tsum:0,q:null,stun:0,wr:{},wq:[],bump:0});hostSend(p,youMsg(p))});
   H.wrongs={};H.last=null;H.g=newGame();H.phase='count';H.cdEnd=Date.now()+3600;H.cdLast=4;
   hostAll({t:'ph',ph:'count'});$('#lobby').classList.add('hide');$('#result').classList.add('hide');
   $('#cPause').classList.remove('hide');$('#cEnd').classList.remove('hide');$('#cPause').textContent='暫停';bgm(null);
@@ -898,7 +918,7 @@ function endMsg(p){const L=H.last,g=L.g;let head,good=true;
   else if(g.mode==='mara'){const r=L.win.indexOf(p)+1;good=r>0&&r<=3;head=r>0?`你是第 ${r} 名！`:L.head}
   else if(g.mode==='leg'){const r=L.win.findIndex(G=>G.id===p.gi)+1;good=r>0&&r<=3;head=r>0?`你們第 ${p.gi+1} 組第 ${r} 名！`:L.head}
   else{const r=L.win.indexOf(p.team)+1;head=`你們${TEAMS[p.team][0]}第 ${r} 名！`;good=r===1}
-  return {t:'end',head,good,c:p.c,w:p.w,best:p.best,acc:p.n?Math.round(p.c/p.n*100):0,aw:L.aw.filter(a=>a[1]===p).map(a=>a[0])}}
+  return {t:'end',wq:p.wq||[],head,good,c:p.c,w:p.w,best:p.best,acc:p.n?Math.round(p.c/p.n*100):0,aw:L.aw.filter(a=>a[1]===p).map(a=>a[0])}}
 
 /* ---------- 大廳介面 ---------- */
 function buildLobby(){
@@ -1511,6 +1531,9 @@ function onSt(m){
 function onEnd(m){P.phase='end';P.q=null;clearTimeout(P.fbT);$('#pStat').innerHTML='';$('#pStat').className='';
   setWait(m.head,m.good?'太棒了！':'沒關係，下一場再加油！',`<div class="myStats"><div><b>${m.c}</b>答對</div><div><b>${m.w}</b>答錯</div><div><b>${m.acc}%</b>正確率</div><div><b>${m.best}</b>最高連擊</div></div>${m.aw.map(a=>`<div class="badge">得到「${esc(a)}」</div>`).join('')}`);
   $('#pWait').classList.add('end');
+  const wq=m.wq||[];$('#pWait').insertAdjacentHTML('beforeend',wq.length?`<div class="rev"><h3>📖 我的錯題複習（${wq.length} 題）</h3>${wq.map((x,i)=>`<div class="rv${x.k==='abc'||x.k==='spell'?' abc':''}"><div class="rvQ">${x.clk?`<div class="rvPic">${clockSVG(x.clk[0],x.clk[1])}</div><div>現在是幾點？</div>`:x.fr?`<div class="rvPic">${fracSVG(x.fr[0],x.fr[1])}</div><div>${esc(x.cap||'')}</div>`:`<div>${fracHTML(x.p)}</div>`}${x.say?`<button class="rvSay" data-i="${i}" aria-label="再聽一次">🔊</button>`:''}</div><div class="rvA"><div class="no">✗ ${x.g?'我們這組選的':'我選的'}：${fracHTML(x.mine||'沒有作答')}</div><div class="yes">✓ 正確答案：${fracHTML(x.right)}${x.say&&String(x.p).includes('聽一聽')?`（${esc(x.say)}）`:''}</div>${x.n>1?`<div class="rvN">錯了 ${x.n} 次</div>`:''}</div></div>`).join('')}</div>`:m.c+m.w>0?'<div class="rev"><h3>🎉 這場沒有錯題，太厲害了！</h3></div>':'');
+  document.querySelectorAll('#pWait .rvSay').forEach(b=>b.onclick=()=>sayEn(wq[+b.dataset.i].say));
+  $('#pWait').scrollTop=0;
   $('#pWait').insertAdjacentHTML('beforeend','<button id="pNext" class="big" style="margin-top:14px;font-size:22px;padding:10px 20px">🧹 換下一位同學（清除我的資料）</button>');
   $('#pNext').onclick=()=>{const room=P.code||SS.get('ks.room','');clearMe();try{P.conn&&P.conn.close&&P.conn.close()}catch(e){}location.href=location.pathname+(room?'?room='+room:'')}}
 
