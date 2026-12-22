@@ -91,6 +91,22 @@ input,textarea{font:inherit;user-select:text;-webkit-user-select:text}
 .rCols h3{margin:6px 0;font-size:19px}
 .wq{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #ccc;padding:5px 2px;font-size:16px}
 .wq b{color:var(--hot)}
+.rCols h3 small{font-size:13px;font-weight:700;color:#666}
+.wq .ok{color:#187a3c}
+.retry{margin-top:10px;background:#fff8dc;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.retry div{width:100%;font-weight:900;font-size:16px}
+.retry button{border:2.5px solid var(--ink);border-radius:10px;background:#ffd43b;font-weight:900;font-size:15px;padding:4px 10px}
+.wqBtn{border:2px solid var(--ink);border-radius:8px;background:#fff;font-weight:700;font-size:13px;padding:1px 8px;white-space:nowrap}
+.wqRow.hide{display:none}
+.wqRow td{background:#fff8f0;text-align:left}
+.wqList{display:flex;flex-direction:column;gap:3px;padding:4px 8px;font-size:15px}
+.wqList div{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.wqList .q{font-weight:900;min-width:150px}.wqList .no{color:#c92a2a}.wqList .yes{color:#187a3c;font-weight:700}.wqList b{color:#888;font-size:13px}
+#retryBar{background:#fff8dc;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;margin:8px 0}
+#retryBar.hide{display:none}
+#retryBar .rbT{font-weight:900;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+#retryBar .rbT button{border:2px solid var(--ink);border-radius:8px;background:#fff;font-weight:700;font-size:13px;padding:2px 8px}
+#retryBar .rbL{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin-top:4px;max-height:66px;overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:4px 6px;text-align:center;border-bottom:1px solid #e4e4e4}
 th{background:var(--ink);color:#fff;position:sticky;top:0}
@@ -282,6 +298,7 @@ td.l{text-align:left}
         <div class="row btns" style="margin-top:0">
           <button id="bBots">＋4 電腦同學</button><button id="bClrBots">清除電腦</button><button id="bShuf">重新分隊</button><button id="bTest">開學生測試分頁</button>
         </div>
+        <div id="retryBar" class="hide"></div>
         <button id="bStart" class="go">開始比賽！</button>
       </div>
     </div>
@@ -386,19 +403,28 @@ function drawKid(c,x,y,s,av,shirt,pose,ph,dir=1,alpha=1,dizzy=false){
   if(dizzy){lean=Math.sin(ph*.7)*.12;la=.3;ra=-.3;open=false;bob=0}
   c.rotate(lean);c.translate(0,-bob);c.lineCap='round';c.lineJoin='round';
   // 腳
-  const leg=(lx,a)=>{const fx=lx+Math.sin(a)*15,fy=-24+Math.cos(a)*22;c.strokeStyle=O;c.lineWidth=8;c.beginPath();c.moveTo(lx,-25);c.lineTo(fx,fy);c.stroke();c.strokeStyle=skin;c.lineWidth=4.5;c.stroke();
+  // 跑步：手腳交叉擺動、膝蓋和手肘會彎（bend 有值時畫成兩節）
+  const RUN=pose==='run'&&!dizzy;if(RUN){lean=.16;bob=Math.abs(Math.sin(ph))*3}
+  const leg=(lx,a,bend)=>{let fx,fy;c.beginPath();c.moveTo(lx,-25);
+    if(bend!=null){const kx=lx+Math.sin(a)*12,ky=-25+Math.cos(a)*12,b=a-bend;fx=kx+Math.sin(b)*13;fy=ky+Math.cos(b)*13;c.lineTo(kx,ky);c.lineTo(fx,fy)}
+    else{fx=lx+Math.sin(a)*15;fy=-24+Math.cos(a)*22;c.lineTo(fx,fy)}
+    c.strokeStyle=O;c.lineWidth=8;c.stroke();c.strokeStyle=skin;c.lineWidth=4.5;c.stroke();
     if(pose==="skate"){c.fillStyle="#ff4d6d";c.strokeStyle=O;c.lineWidth=2;rr(c,fx-5,fy-6,13,8,3);c.fill();c.stroke();c.fillStyle="#ffcc33";[-3,2,7].forEach(wx=>{c.beginPath();c.arc(fx+wx,fy+5,2.6,0,7);c.fill();c.stroke()})}
     else{c.fillStyle="#fff";c.strokeStyle=O;c.lineWidth=2;c.beginPath();c.ellipse(fx+2.5,fy,6,3.8,0,0,7);c.fill();c.stroke()}};
-  if(pose==='pull'){leg(-6,legA+.25);leg(5,legA-.15)}else{leg(-5,legA);leg(5,-legA)}
+  if(RUN){const p2=ph+Math.PI;leg(-5,Math.sin(ph)*.7,.2+1.1*Math.max(0,Math.cos(ph)));leg(5,Math.sin(p2)*.7,.2+1.1*Math.max(0,Math.cos(p2)))}
+  else if(pose==='pull'){leg(-6,legA+.25);leg(5,legA-.15)}else{leg(-5,legA);leg(5,-legA)}
   // 短褲
   c.fillStyle='#24304f';rr(c,-12,-34,24,12,4);c.fill();c.strokeStyle=O;c.lineWidth=2;c.stroke();
   // 上衣
   c.fillStyle=shirt;rr(c,-12.5,-56,25,26,8);c.fill();c.stroke();
   c.fillStyle='rgba(255,255,255,.85)';c.fillRect(-12,-44,24,3);
   // 手
-  const arm=(sx,a)=>{const ex=sx+Math.sin(a)*17,ey=-50+Math.cos(a)*17;c.strokeStyle=O;c.lineWidth=7.5;c.beginPath();c.moveTo(sx,-50);c.lineTo(ex,ey);c.stroke();c.strokeStyle=skin;c.lineWidth=4.5;c.stroke();
+  const arm=(sx,a,el)=>{let ex,ey;c.beginPath();c.moveTo(sx,-50);
+    if(el!=null){const mx=sx+Math.sin(a)*9,my=-50+Math.cos(a)*9;ex=mx+Math.sin(a+el)*9;ey=my+Math.cos(a+el)*9;c.lineTo(mx,my);c.lineTo(ex,ey)}
+    else{ex=sx+Math.sin(a)*17;ey=-50+Math.cos(a)*17;c.lineTo(ex,ey)}
+    c.strokeStyle=O;c.lineWidth=7.5;c.stroke();c.strokeStyle=skin;c.lineWidth=4.5;c.stroke();
     c.fillStyle=skin;c.strokeStyle=O;c.lineWidth=1.8;c.beginPath();c.arc(ex,ey,4,0,7);c.fill();c.stroke()};
-  arm(-9,-ra);arm(9,la);
+  if(RUN){arm(-9,-Math.sin(ph)*.85,1.35);arm(9,Math.sin(ph)*.85,1.35)}else{arm(-9,-ra);arm(9,la)}
   // 頭髮（後面）
   c.fillStyle=hair;c.strokeStyle=O;c.lineWidth=2;
   if(st===2){c.beginPath();c.arc(-19,-70,8,0,7);c.fill();c.stroke();c.beginPath();c.arc(19,-70,8,0,7);c.fill();c.stroke()}
@@ -575,7 +601,12 @@ const E3X=[['早安','Good morning.'],['午安','Good afternoon.'],['晚安（�
   ['打開你的書','Open your book.'],['闔上你的書','Close your book.'],['你好嗎？','How are you?'],['我很好','I\'m fine.'],['很高興認識你','Nice to meet you.'],['我的名字是…','My name is ...'],['你叫什麼名字？','What\'s your name?'],['請','Please.']];
 function spellPool(cfg){const src=cfg.spellSrc||'g3';if(src==='g3')return W3.map(([w,e,c])=>({w,h:`${e} ${c}`}));
   return parseBank(bankText(cfg,src)||'').map(it=>{const A=/^[A-Za-z]{2,12}$/;return A.test(it.a)?{w:it.a,h:it.q}:A.test(it.q)?{w:it.q,h:it.a}:null}).filter(Boolean)}
+// 錯題再練習：只從老師選的錯題裡出題，整副洗牌輪流出，選項重新打亂
+function qLabel(x){return x.say&&/聽/.test(x.p||'')?'聽力：'+x.say:x.clk?'看時鐘':x.fr&&x.cap?x.cap+'（'+x.fr[0]+'/'+x.fr[1]+'）':String(x.p||'')}
+function retryQ(){if(!H.rDeck||!H.rDeck.length)H.rDeck=shuffle(H.retry.map((_,i)=>i));const src=H.retry[H.rDeck.pop()],q=JSON.parse(JSON.stringify(src));
+  if(q.o&&q.o.length&&!q.sp){const right=q.o[q.a];q.o=shuffle(q.o.slice());q.a=q.o.indexOf(right)}return q}
 function genQ(cfg){
+  if(cfg===H.cfg&&H.retry&&H.retry.length)return retryQ();
   const ok=t=>{if(QTYPES.some(q=>q[0]===t))return t!=='bank'||parseBank(cfg.bank).length>=2;const tx=bankText(cfg,t);return !!tx&&parseBank(tx).length>=2};
   let types=cfg.types.filter(ok);if(!types.length)types=['add10'];
   const k=pick(types);
@@ -629,7 +660,7 @@ function genQ(cfg){
 }
 
 /* ================= 首頁動畫 ================= */
-const homeCv=$('#homeCv'),homeKids=Array.from({length:9},(_,i)=>({x:Math.random(),av:i,c:TEAMS[i%6][1],sp:.05+Math.random()*.05}));
+const homeCv=$('#homeCv'),homeKids=Array.from({length:9},(_,i)=>({x:Math.random(),av:i,c:TEAMS[i%6][1],sp:.07+Math.random()*.05,ph:i*1.7}));
 let homeOn=true;
 function homeDraw(t){if(!homeOn)return;const W=homeCv.clientWidth,Hh=homeCv.clientHeight,d=Math.min(2,devicePixelRatio||1);
   if(homeCv.width!==W*d){homeCv.width=W*d;homeCv.height=Hh*d}
@@ -639,7 +670,8 @@ function homeDraw(t){if(!homeOn)return;const W=homeCv.clientWidth,Hh=homeCv.clie
   bunting(c,W,t,14);
   c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<5;i++)c.fillRect(0,Hh*.62+18+i*((Hh*.38)/5),W,3);
   const s=Math.max(.8,Math.min(1.6,Hh/520));
-  homeKids.forEach((k,i)=>{k.x+=k.sp*.016;if(k.x>1.1)k.x=-.1;drawKid(c,k.x*W,Hh*.62+40+(i%3)*Hh*.11,s,k.av,k.c,'run',t/90+i,1)});
+  // 腳步跟著實際跑的距離走，才不會像原地踏步或滑步
+  homeKids.forEach((k,i)=>{const dx=k.sp*.016;k.x+=dx;k.ph+=dx*W/(10*s);if(k.x>1.1)k.x=-.1;drawKid(c,k.x*W,Hh*.62+40+(i%3)*Hh*.11,s,k.av,k.c,'run',k.ph,1)});
   requestAnimationFrame(homeDraw)}
 function bunting(c,W,t,n){const cols=['#ff4d6d','#ffcc33','#2f7bf6','#1fa855','#9b5cf6'];c.strokeStyle='#5a3a2a';c.lineWidth=2;c.beginPath();c.moveTo(0,10);c.quadraticCurveTo(W/2,46,W,10);c.stroke();
   for(let i=0;i<n;i++){const u=(i+.5)/n,x=u*W,y=10+(1-(2*u-1)**2)*36*.5*2*.5+Math.sin(t/400+i)*1.5;c.fillStyle=cols[i%5];c.beginPath();c.moveTo(x-W/n*.35,y);c.lineTo(x+W/n*.35,y);c.lineTo(x,y+26+Math.sin(t/300+i)*3);c.closePath();c.fill()}}
@@ -737,11 +769,14 @@ function legView(p,q){const G=H.g.grp[p.gi],mates=G?G.keys.filter(k=>k!==p.key).
 function legNewQ(G,delay){G.q=legGen();G.q.t0=Date.now()+delay;legDeal(G);G.keys.forEach(k=>{const p=H.players[k];if(p&&p.bot)p.botAt=Date.now()+delay+1500+Math.random()*2500})}
 // 記下學生答錯的題目，比賽結束時列給他複習（同一題只列一次，記次數）
 function noteWrong(p,q,m){const right=q.o[q.a],mine=q.sp?String(m.s||'').slice(0,20):q.o[m.i|0];p.wq=p.wq||[];
+  // 全班錯題統計：保存完整題目，之後可以拿來「錯題再練習」（電腦同學另外記，只在沒有真人時用）
+  {const M=p.bot?(H.wqBot=H.wqBot||{}):(H.wqMap=H.wqMap||{}),key=[q.p,right,q.say||'',String(q.clk||'')].join('｜');let w=M[key];
+   if(!w){const c={};['k','p','o','a','clk','fr','cap','sp','say'].forEach(f=>{if(q[f]!=null)c[f]=JSON.parse(JSON.stringify(q[f]))});w=M[key]={q:c,n:0,who:{}}}w.n++;w.who[p.key]=1}
   const same=p.wq.find(x=>x.p===q.p&&x.right===right&&x.say===q.say&&String(x.clk)===String(q.clk));
   if(same){same.n++;same.mine=mine;return}
   if(p.wq.length<60)p.wq.push({g:H.g&&H.g.mode==='leg'?1:0,p:q.p,k:q.k,clk:q.clk,fr:q.fr,cap:q.cap,say:q.say,right,mine,n:1})}
 function legAns(p,m){const g=H.g,G=g.grp[p.gi];if(!G||!G.q||m.id!==G.q.id)return;const now=Date.now();if(now<G.stun)return;
-  const q=G.q,ok=(m.i|0)===q.a,dt=(now-q.t0)/1000;p.n++;p.tsum+=Math.min(dt,20);
+  const q=G.q,ok=(m.i|0)===q.a,dt=(now-q.t0)/1000;p.n++;p.tsum+=Math.min(dt,20);logAns(p,q,m,ok,dt);
   if(ok){G.keys.forEach(k=>{const x=H.players[k];if(x){x.c++;x.combo++;x.best=Math.max(x.best,x.combo)}});G.pos++;G.c++;p.bump=now;const L=g.last[p.key]||{x:640,y:500};g.fx.push({x:L.x,y:L.y-90,txt:'+1',col:'#ffe066',t0:now});SFX.pop();
     if(G.pos>=g.T&&!g.fin.includes(G.id)){g.fin.push(G.id);feed(`第 ${G.id+1} 組 第 ${g.fin.length} 名抵達終點！`,'#ffe066');SFX.cheer()}}
   else{p.w++;G.keys.forEach(k=>{const x=H.players[k];if(x){x.combo=0;noteWrong(x,q,m)}});const kk=q.p+'｜'+q.o[q.a];H.wrongs[kk]=(H.wrongs[kk]||0)+1;p.wr[kk]=(p.wr[kk]||0)+1}
@@ -752,12 +787,16 @@ function legBot(p,now){const G=H.g.grp[p.gi];if(!G||!G.q||now<G.stun)return;p.bo
 function giveQ(p){if(H.g&&H.g.mode==='leg'){const g=H.g;if(p.gi==null||!g.grp[p.gi]){let s=g.grp.reduce((a,b)=>a.keys.length<=b.keys.length?a:b,g.grp[0]);if(!s){s={id:0,keys:[],pos:0,q:null,stun:0,c:0};g.grp.push(s)}s.keys.push(p.key);p.gi=s.id}
     const G=g.grp[p.gi];if(!G.q)legNewQ(G,0);else legDeal(G);G.keys.forEach(k=>{const x=H.players[k];if(x&&(x.online||x.bot))hostSend(x,legView(x,G.q))});return G.q}
   const q=genQ(H.cfg);q.id=++H.qid;q.t0=Date.now();p.q=q;hostSend(p,pubQ(q));if(p.bot)p.botAt=Date.now()+1300+Math.random()*2600;return q}
+// 逐題作答紀錄（一題一列），下載成 CSV 方便丟給 AI 或試算表統計；電腦同學不記
+const QK={};QTYPES.forEach(([k,n])=>QK[k]=n);
+function logAns(p,q,m,ok,dt){if(p.bot)return;H.log=H.log||[];if(H.log.length>20000)return;
+  H.log.push([p.cls,p.seat,p.name,QK[q.k]||(q.k&&q.k[0]==='u'?'自訂題庫':q.k||''),qLabel(q),q.sp?String(m.s||''):q.o[m.i|0],q.o[q.a],ok?'對':'錯',Math.min(dt,99).toFixed(1),H.retry&&H.retry.length?'錯題再練習':''])}
 function onAns(p,m){
   if(H.phase==='play'&&H.g&&H.g.mode==='leg')return legAns(p,m);
   if(H.phase!=='play'||!p.q||m.id!==p.q.id)return;
   const now=Date.now();if(now<p.stun)return;
   const q=p.q,ok=q.sp?String(m.s||'').toLowerCase()===q.o[0]:(m.i|0)===q.a,dt=(now-q.t0)/1000;
-  p.n++;p.tsum+=Math.min(dt,20);
+  p.n++;p.tsum+=Math.min(dt,20);logAns(p,q,m,ok,dt);
   if(ok){p.c++;p.combo++;p.best=Math.max(p.best,p.combo);p.bump=now;effect(p)}
   else{p.w++;p.combo=0;noteWrong(p,q,m);const k=q.p+'｜'+q.o[q.a];H.wrongs[k]=(H.wrongs[k]||0)+1;p.wr[k]=(p.wr[k]||0)+1}
   const wait=ok?420:1600;p.stun=now+wait-120;
@@ -824,7 +863,7 @@ function startGame(){
   const ps=plist();if(!ps.length)return toast('還沒有人加入喔！');
   ac();ensureTeams();
   ps.forEach(p=>{Object.assign(p,{c:0,w:0,n:0,combo:0,best:0,tsum:0,q:null,stun:0,wr:{},wq:[],bump:0});hostSend(p,youMsg(p))});
-  H.wrongs={};H.last=null;H.g=newGame();H.phase='count';H.cdEnd=Date.now()+3600;H.cdLast=4;
+  H.wrongs={};H.log=[];H.wqMap={};H.wqBot={};H.rDeck=[];H.last=null;H.g=newGame();H.phase='count';H.cdEnd=Date.now()+3600;H.cdLast=4;
   hostAll({t:'ph',ph:'count'});$('#lobby').classList.add('hide');$('#result').classList.add('hide');
   $('#cPause').classList.remove('hide');$('#cEnd').classList.remove('hide');$('#cPause').textContent='暫停';bgm(null);
 }
@@ -1023,29 +1062,43 @@ $('#cSnd').onclick=()=>{ac();SND.on=!SND.on;sndUI();if(SND.on)SFX.ok()};
 $('#cNext').onclick=()=>{ac();if(!BGM.on){BGM.on=true;sndUI()}if(!H.look)bgm(H.phase==='play'?'play':'lobby')};
 $('#cMus').onclick=()=>{BGM.on=!BGM.on;sndUI();ac();bgm(BGM.on&&!H.look?(H.phase==='play'?'play':H.phase==='lobby'?'lobby':null):null)};
 $('#cFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
-function backToLobby(){H.phase='lobby';H.g=null;hostAll({t:'ph',ph:'lobby'});$('#lobby').classList.remove('hide');$('#result').classList.add('hide');$('#cPause').classList.add('hide');$('#cEnd').classList.add('hide');bgm('lobby');renderRoster()}
+function retryUI(){const b=$('#retryBar');if(!b)return;const r=H.retry||[];b.classList.toggle('hide',!r.length);if(!r.length){b.innerHTML='';return}
+  b.innerHTML=`<div class="rbT">🔁 錯題再練習：這一場只出下面 ${r.length} 題 <button id="rbX">取消，改回原本題目</button></div><div class="rbL">${r.map(q=>`<span>${esc(qLabel(q))} → ${esc(q.o?q.o[q.a]:'')}</span>`).join('')}</div>`;
+  $('#rbX').onclick=()=>{H.retry=null;H.rDeck=[];retryUI();toast('已改回原本的題目')}}
+function startRetry(n){const src=wqSource(),list=Object.values(src).sort((a,b)=>b.n-a.n||Object.keys(b.who).length-Object.keys(a.who).length);
+  if(!list.length)return toast('這場沒有錯題喔！');H.retry=list.slice(0,n||list.length).map(w=>w.q);H.rDeck=[];backToLobby();toast(`錯題練習 ${H.retry.length} 題，選好比賽就可以開始`)}
+function wqSource(){const m=H.wqMap||{};if(Object.keys(m).length)return m;return plist().some(p=>!p.bot)?{}:(H.wqBot||{})}
+function backToLobby(){H.phase='lobby';setTimeout(retryUI,0);H.g=null;hostAll({t:'ph',ph:'lobby'});$('#lobby').classList.remove('hide');$('#result').classList.add('hide');$('#cPause').classList.add('hide');$('#cEnd').classList.add('hide');bgm('lobby');renderRoster()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)}
 
 /* ---------- 成績單 ---------- */
 function renderResult(){
   const L=H.last;if(!L||H.phase!=='end')return;const ps=plist();
   const rows=[...ps].sort((a,b)=>b.c-a.c||a.cls.localeCompare(b.cls)||a.seat-b.seat);
-  const wr=Object.entries(H.wrongs).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const wAll=Object.values(wqSource()).sort((a,b)=>b.n-a.n||Object.keys(b.who).length-Object.keys(a.who).length),wr=wAll.slice(0,8);
   const tcol=p=>solo(L.mode)?'#7b4fd6':TEAMS[p.team][1];
-  $('#result').innerHTML=`<div class="rHead"><h2>${esc(L.head)}</h2><div class="rBtns"><button class="hot" id="rAgain">再玩一場</button><button id="rCsv">下載成績 CSV</button><button id="rCopy">複製成績</button></div></div>
+  $('#result').innerHTML=`<div class="rHead"><h2>${esc(L.head)}</h2><div class="rBtns"><button class="hot" id="rAgain">再玩一場</button><button id="rCsv">下載成績 CSV</button><button id="rLog">下載逐題紀錄 CSV</button><button id="rCopy">複製成績</button></div></div>
   <div class="awards">${L.aw.map(([n,p,d])=>`<div class="aw"><img src="${avURL(p.av,tcol(p))}" alt=""><b>${n}</b><span>${esc(dn(p))}</span><span>${d}</span></div>`).join('')||'<div class="sm">這場沒有人作答</div>'}</div>
-  <div class="rCols"><div><h3>全班最需要複習</h3>${wr.length?wr.map(([k,n])=>{const [q,a]=k.split('｜');return `<div class="wq"><span>${esc(q)} → ${esc(a)}</span><b>錯 ${n} 次</b></div>`}).join(''):'<div class="sm">這場全部答對，太厲害了！</div>'}
+  <div class="rCols"><div><h3>全班最需要複習${wAll.length>8?`<small>（共 ${wAll.length} 題，列前 8 題）</small>`:''}</h3>${wr.length?wr.map(w=>`<div class="wq"><span>${esc(qLabel(w.q))} → <b class="ok">${esc(w.q.o?w.q.o[w.q.a]:'')}</b></span><b>${Object.keys(w.who).length} 人錯</b></div>`).join('')+
+    `<div class="retry"><div>🔁 錯題再練習（下一場只出這些題目）</div>${[5,10].filter(n=>n<wAll.length).map(n=>`<button data-rt="${n}">最常錯的 ${n} 題</button>`).join('')}<button data-rt="0">全部 ${wAll.length} 題</button></div>`:'<div class="sm">這場全部答對，太厲害了！</div>'}
   <h3 style="margin-top:14px">全班統計</h3><div class="wq"><span>總答題數</span><b style="color:inherit">${ps.reduce((s,p)=>s+p.n,0)}</b></div><div class="wq"><span>全班正確率</span><b style="color:inherit">${(()=>{const n=ps.reduce((s,p)=>s+p.n,0);return n?Math.round(ps.reduce((s,p)=>s+p.c,0)/n*100):0})()}%</b></div></div>
-  <div><h3>每位同學</h3><table><thead><tr><th>班級</th><th>座號</th><th>暱稱</th><th>答對</th><th>答錯</th><th>正確率</th><th>最高連擊</th><th>平均秒數</th></tr></thead><tbody>
-  ${rows.map(p=>`<tr><td>${esc(p.cls)}</td><td>${p.seat}</td><td class="l"><span class="dot" style="background:${tcol(p)}"></span>${esc(p.name)}</td><td><b>${p.c}</b></td><td>${p.w}</td><td>${p.n?Math.round(p.c/p.n*100)+'%':'-'}</td><td>${p.best}</td><td>${p.n?(p.tsum/p.n).toFixed(1):'-'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  <div><h3>每位同學</h3><table><thead><tr><th>班級</th><th>座號</th><th>暱稱</th><th>答對</th><th>答錯</th><th>正確率</th><th>最高連擊</th><th>平均秒數</th><th>錯題</th></tr></thead><tbody>
+  ${rows.map(p=>`<tr><td>${esc(p.cls)}</td><td>${p.seat}</td><td class="l"><span class="dot" style="background:${tcol(p)}"></span>${esc(p.name)}</td><td><b>${p.c}</b></td><td>${p.w}</td><td>${p.n?Math.round(p.c/p.n*100)+'%':'-'}</td><td>${p.best}</td><td>${p.n?(p.tsum/p.n).toFixed(1):'-'}</td><td>${p.wq&&p.wq.length?`<button class="wqBtn" data-k="${esc(p.key)}">看 ${p.wq.length} 題 ▾</button>`:'-'}</td></tr>`+
+    (p.wq&&p.wq.length?`<tr class="wqRow hide" data-for="${esc(p.key)}"><td colspan="9"><div class="wqList">${p.wq.map(x=>`<div><span class="q">${esc(qLabel(x))}</span><span class="no">✗ ${x.g?'這組選':'選了'} ${esc(x.mine||'沒作答')}</span><span class="yes">✓ ${esc(x.right)}</span>${x.n>1?`<b>錯 ${x.n} 次</b>`:''}</div>`).join('')}</div></td></tr>`:'')).join('')}</tbody></table></div></div>`;
+  $('#result').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>startRetry(+b.dataset.rt));
+  $('#result').querySelectorAll('.wqBtn').forEach(b=>b.onclick=()=>{const r=$('#result').querySelector(`.wqRow[data-for="${CSS.escape(b.dataset.k)}"]`);if(!r)return;const on=r.classList.toggle('hide');b.textContent=b.textContent.replace(/[▾▴]/,on?'▾':'▴')});
   $('#result').classList.remove('hide');
   $('#rAgain').onclick=backToLobby;
   $('#rCsv').onclick=()=>{const blob=new Blob(['﻿'+table(',')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();a.download=`康樂競技場成績_${d.getMonth()+1}-${d.getDate()}_${d.getHours()}${String(d.getMinutes()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove()};
+  $('#rLog').onclick=()=>{const L=H.last,mn=MODES[L.mode][0],d=new Date().toLocaleString('zh-TW'),rows=H.log||[];if(!rows.length)return toast('這場沒有學生作答紀錄');
+    const head=['日期','比賽','班級','座號','暱稱','題型','題目','學生的答案','正確答案','對錯','作答秒數','備註'];
+    const txt=[head,...rows.map(r=>[d,mn,...r])].map(r=>r.map(v=>{v=String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/csv'}));const t=new Date();a.download=`康樂競技場逐題紀錄_${t.getMonth()+1}-${t.getDate()}_${t.getHours()}${String(t.getMinutes()).padStart(2,'0')}.csv`;document.body.appendChild(a);a.click();a.remove()};
   $('#rCopy').onclick=async()=>{try{await navigator.clipboard.writeText(table('\t'));toast('已複製，可以貼到試算表')}catch(e){toast('複製失敗，請改用下載')}};
 }
 function table(sep){const L=H.last,mn=MODES[L.mode][0],d=new Date().toLocaleString('zh-TW');
-  const head=['日期','比賽','班級','座號','暱稱','隊伍','答對','答錯','正確率','最高連擊','平均秒數'];
-  const rows=plist().filter(p=>!p.bot).sort((a,b)=>a.cls.localeCompare(b.cls)||a.seat-b.seat).map(p=>[d,mn,p.cls,p.seat,p.name,solo(L.mode)?'全班':TEAMS[p.team][0],p.c,p.w,p.n?Math.round(p.c/p.n*100)+'%':'',p.best,p.n?(p.tsum/p.n).toFixed(1):'']);
+  const head=['日期','比賽','班級','座號','暱稱','隊伍','答對','答錯','正確率','最高連擊','平均秒數','答錯的題目'];
+  const rows=plist().filter(p=>!p.bot).sort((a,b)=>a.cls.localeCompare(b.cls)||a.seat-b.seat).map(p=>[d,mn,p.cls,p.seat,p.name,solo(L.mode)?'全班':TEAMS[p.team][0],p.c,p.w,p.n?Math.round(p.c/p.n*100)+'%':'',p.best,p.n?(p.tsum/p.n).toFixed(1):'',(p.wq||[]).map(x=>`${qLabel(x)}（選 ${x.mine||'沒作答'}，答案 ${x.right}）${x.n>1?'×'+x.n:''}`).join('；')]);
   return [head,...rows].map(r=>r.map(v=>{v=String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(sep)).join('\n')}
 
 /* ---------- 大螢幕畫面 ---------- */
@@ -1370,8 +1423,11 @@ function drawLeg(c,t,g,now){const G=g.grp,n=G.length,items=[],rows=Math.max(1,n)
 function drawSwimmer(c,x,y,s,av,col,ph,done){const skin=AVS[((av|0)%AVS.length+AVS.length)%AVS.length][0];c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';
   c.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<4;i++){c.beginPath();c.ellipse(-34-i*17,6+Math.sin(ph+i)*2,10-i*2,3.5,0,0,7);c.fill()}
   c.fillStyle='rgba(10,50,110,.35)';c.beginPath();c.ellipse(-22,8,30,8,0,0,7);c.fill();
-  const arm=(a,front)=>{const ax=Math.cos(a)*26,ay=-Math.max(0,Math.sin(a))*24+Math.max(0,-Math.sin(a))*6;c.strokeStyle=O;c.lineWidth=8;c.beginPath();c.moveTo(-2,2);c.lineTo(-2+ax,2+ay);c.stroke();c.strokeStyle=skin;c.lineWidth=4.5;c.stroke()};
-  if(done){arm(Math.PI/2+.2);}else{arm(ph%(Math.PI*2));arm(ph%(Math.PI*2)+Math.PI)}
+  // 自由式：手從後面經過水面上方往前伸、入水，再在水下由前往後划（畫面上是順時針）
+  const arm=a=>{const sn=Math.sin(a),up=sn>0,ax=Math.cos(a)*(up?26:28),ay=up?-sn*24:-sn*12;c.save();if(!up)c.globalAlpha=.55;
+    c.strokeStyle=O;c.lineWidth=8;c.beginPath();c.moveTo(-2,2);c.lineTo(-2+ax,2+ay);c.stroke();c.strokeStyle=skin;c.lineWidth=4.5;c.stroke();
+    c.fillStyle=skin;c.strokeStyle=O;c.lineWidth=1.6;c.beginPath();c.arc(-2+ax,2+ay,4,0,7);c.fill();c.stroke();c.restore()};
+  if(done){arm(Math.PI/2+.2);}else{const a=-(ph%(Math.PI*2));arm(a);arm(a+Math.PI)}
   c.fillStyle=skin;c.strokeStyle=O;c.lineWidth=2;c.beginPath();c.arc(8,-4,13,0,7);c.fill();c.stroke();
   c.fillStyle=col;c.beginPath();c.arc(8,-4,13,Math.PI*1.08,Math.PI*1.92);c.quadraticCurveTo(8,-12,-4,-8);c.closePath();c.fill();c.stroke();
   c.fillStyle='#bdf0ff';c.beginPath();c.arc(15,-3,3.6,0,7);c.fill();c.stroke();
