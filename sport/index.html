@@ -570,7 +570,7 @@ function bgm(name){BGM.name=name;clearInterval(BGM.timer);BGM.timer=null;if(!nam
       if(s>=S.bars.length*16){s=0;loops++;if(loops===1&&S.play)shift=2;else{S=makeSong(name);loops=0;shift=0}}}},25)}
 
 /* ================= 題目 ================= */
-const QTYPES=[['mul','九九乘法'],['add10','10 以內加減'],['add18','18 以內加減'],['clock','幾點鐘'],['add100','100 以內加減'],['div','除法'],['cmp','比大小'],['frac','幾分之幾'],['fadd','單位分數累加'],['abc','英文大小寫'],['e3word','學扶三年級：單字'],['e3first','學扶三年級：開頭字母'],['e3exp','學扶三年級：常用語'],['e3listen','學扶三年級：聽力'],['spell','拼字（點字母）'],['bank','貼上題庫']];
+const QTYPES=[['mul','九九乘法'],['add10','10 以內加減'],['add18','18 以內加減'],['clock','幾點鐘'],['add100','100 以內加減'],['div','除法'],['cmp','比大小'],['frac','幾分之幾'],['fadd','單位分數累加'],['mk10','數感：合10（合20）'],['mk100','數感：合100'],['mk1000','數感：合1000'],['inv','加減互逆'],['comm','乘法交換律'],['mdinv','乘除互逆'],['ord','運算順序（先乘除後加減）'],['bing','併式（應用題）'],['abc','英文大小寫'],['e3word','學扶三年級：單字'],['e3first','學扶三年級：開頭字母'],['e3exp','學扶三年級：常用語'],['e3listen','學扶三年級：聽力'],['spell','拼字（點字母）'],['bank','貼上題庫']];
 function numOpts(ans,near,min=0){const set=new Set([ans]);shuffle(near.filter(v=>v>=min&&v!==ans)).forEach(v=>{if(set.size<4)set.add(v)});let g=0;while(set.size<4&&g++<80){const d=ans+(rnd(2)?1:-1)*(1+rnd(6));if(d>=min)set.add(d)}
   const o=shuffle([...set]);return {o:o.map(String),a:o.indexOf(ans)}}
 function csvSplit(l){const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out}
@@ -613,6 +613,52 @@ function genQ(cfg){
   if(k==='add10'||k==='add100'){const M=k==='add10'?10:100;let p,ans;
     if(rnd(2)){const a=1+rnd(M-1),b=1+rnd(M-a);p=`${a} + ${b}`;ans=a+b}else{const a=2+rnd(M-1),b=1+rnd(a-1);p=`${a} − ${b}`;ans=a-b}
     return {k,p,...numOpts(ans,[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10])}}
+  // ===== 數感題型（合10/100/1000、加減互逆、交換律、乘除互逆、運算順序、併式）=====
+  const sOpt=(right,wr)=>{const o=shuffle([right,...[...new Set(wr)].filter(x=>x!==right).slice(0,3)]);return {o,a:o.indexOf(right)}};
+  const R=(a,b)=>a+rnd(b-a+1);
+  if(k==='mk10'){const T=rnd(4)?10:20;
+    if(rnd(3)){const a=T===10?R(1,9):R(11,19),ans=T-a;return {k,p:rnd(2)?`${a} + □ = ${T}`:`□ + ${a} = ${T}`,...numOpts(ans,[ans+1,ans-1,ans+2,T+ans,a])}}
+    const a=T===10?R(1,9):R(11,19),b=T-a,wr=[`${a} 和 ${b+1}`,`${a} 和 ${b-1}`,`${a+1} 和 ${b+1}`,`${a} 和 ${T-b+(T===10?1:0)}`].filter(x=>!/ 0$|-/.test(x));
+    return {k,p:`哪兩個數合起來是 ${T}？`,...sOpt(`${a} 和 ${b}`,wr)}}
+  if(k==='mk100'){const a=rnd(3)?R(11,89):10*R(1,9),ans=100-a,t=Math.floor(a/10),o1=a%10,dig=o1?(10-t)*10+(10-o1):ans;
+    if(rnd(4)){return {k,p:`${a} + □ = 100`,...numOpts(ans,[dig,ans+10,ans-10,ans+1,ans-1].filter(v=>v<100),1)}}
+    return {k,p:`哪兩個數合起來是 100？`,...sOpt(`${a} 和 ${ans}`,[`${a} 和 ${dig===ans?ans+10:dig}`,`${a} 和 ${ans+10}`,`${a} 和 ${ans-1}`,`${a} 和 ${ans+1}`])}}
+  if(k==='mk1000'){const s=rnd(3);let a=s===0?100*R(1,9):s===1?10*R(11,99):R(101,999);if(s===1&&a%100===0)a+=10;if(s===2&&a%10===0)a+=1+rnd(9);
+    const ans=1000-a,h=Math.floor(a/100),t=Math.floor(a/10)%10,o1=a%10,dig=(10-h)*100+(10-t)*10+(10-o1);
+    return {k,p:`${a} + □ = 1000`,...numOpts(ans,[dig,ans+100,ans-100,ans+10,ans-10,ans+110].filter(v=>v>0&&v<1000&&v!==ans),1)}}
+  if(k==='inv'){const a=R(3,60),b=R(2,40),s=a+b,v=rnd(5);
+    if(v===0){const r=pick([`${s} − ${a} = ${b}`,`${s} − ${b} = ${a}`,`${b} + ${a} = ${s}`]);
+      return {k,p:`和「${a} + ${b} = ${s}」同一組的算式是？`,...sOpt(r,[`${s} + ${a} = ${s+a}`,`${s} + ${b} = ${s+b}`,a>b?`${a} − ${b} = ${a-b}`:`${b} − ${a} = ${b-a}`,`${a} + ${s} = ${a+s}`])}}
+    if(v===1){return {k,p:`和「${s} − ${a} = ${b}」同一組的算式是？`,...sOpt(`${a} + ${b} = ${s}`,[`${s} + ${a} = ${s+a}`,`${s} + ${b} = ${s+b}`,a===b?`${a} × 2 = ${a*2}`:a>b?`${a} − ${b} = ${a-b}`:`${b} − ${a} = ${b-a}`,`${s} − ${s-1} = 1`])}}
+    if(v===2)return {k,p:`□ + ${b} = ${s}`,...numOpts(a,[s+b,a+1,a-1,a+10,a-10],1)};
+    if(v===3)return {k,p:`□ − ${b} = ${a}`,...numOpts(s,[a>b?a-b:s+10,s+1,s-1,s+10,s-10],1)};
+    return {k,p:`${s} − □ = ${a}`,...numOpts(b,[s+a,b+1,b-1,b+10,b-10],1)}}
+  if(k==='comm'){let a=R(2,9),b=R(2,9);if(a===b)b=a===9?2:a+1;
+    if(rnd(2))return {k,p:`${a} × ${b} = ${b} × □`,...numOpts(a,[b,a*b,a+1,a-1],1)};
+    return {k,p:`和「${a} × ${b}」答案一樣的是？`,...sOpt(`${b} × ${a}`,[`${a} + ${b}`,`${a} × ${a}`,`${b} × ${b}`,`${b} × ${a+1}`])}}
+  if(k==='mdinv'){const a=R(2,9),b=R(2,9),c=a*b,v=rnd(4);
+    if(v===0){const r=pick(a===b?[`${c} ÷ ${a} = ${b}`]:[`${c} ÷ ${a} = ${b}`,`${c} ÷ ${b} = ${a}`,`${b} × ${a} = ${c}`]);
+      return {k,p:`和「${a} × ${b} = ${c}」同一組的算式是？`,...sOpt(r,[`${c} − ${a} = ${c-a}`,`${a} + ${b} = ${a+b}`,`${c} + ${b} = ${c+b}`,`${c} × ${a} = ${c*a}`])}}
+    if(v===1)return {k,p:`□ × ${b} = ${c}`,...numOpts(a,[c-b,c+b,a+1,a-1],1)};
+    if(v===2)return {k,p:`□ ÷ ${b} = ${a}`,...numOpts(c,[a+b,c+b,c-b,a*(b+1)],1)};
+    return {k,p:`${c} ÷ □ = ${a}`,...numOpts(b,[c-a,c+a,b+1,b-1],1)}}
+  if(k==='ord'){const t=rnd(8);let p,ans,wr=[];const A=R(2,30),B=R(2,9),C=R(2,9),D=R(2,9);
+    if(t===0){p=`${A} + ${B} × ${C}`;ans=A+B*C;wr=[(A+B)*C]}
+    else if(t===1){const a=B*C+R(1,30);p=`${a} − ${B} × ${C}`;ans=a-B*C;wr=[(a-B)*C]}
+    else if(t===2){const b=B*C;p=`${A} + ${b} ÷ ${C}`;ans=A+B;wr=(A+b)%C?[A+b-C]:[(A+b)/C]}
+    else if(t===3){p=`(${A} + ${B}) × ${C}`;ans=(A+B)*C;wr=[A+B*C]}
+    else if(t===4){const b=R(5,9),c=R(1,b-1);p=`${B} × (${b} − ${c})`;ans=B*(b-c);wr=[B*b-c]}
+    else if(t===5){p=`${B} × ${C} − ${D} × 2`;ans=B*C-D*2;if(ans<0){p=`${B} × ${C} + ${D} × 2`;ans=B*C+D*2;wr=[(B*C+D)*2]}else wr=[(B*C-D)*2]}
+    else if(t===6){const a=B*C;p=`${a} ÷ ${B} × ${C}`;ans=C*C;wr=a%(B*C)?[]:[a/(B*C)]}
+    else{p=`${A} + ${B} × ${C} − ${D}`;ans=A+B*C-D;wr=[(A+B)*C-D]}
+    return {k,p:p+' = ?',...numOpts(ans,[...wr,ans+1,ans-1,ans+10,ans-10],0)}}
+  if(k==='bing'){const N=['小明','小美','阿傑','小安','小華','小芳'],nm=pick(N),t=rnd(5);let p,r,wr;
+    if(t===0){const n=R(3,8),a=R(4,9),b=R(2,a*n-1);p=`${nm}有 ${n} 盒餅乾，每盒 ${a} 片，吃掉 ${b} 片，還剩幾片？`;r=`${n} × ${a} − ${b}`;wr=[`${n} × (${a} − ${b})`,`${n} + ${a} − ${b}`,`(${n} − ${b}) × ${a}`]}
+    else if(t===1){const n=R(2,6),a=R(3,9),b=R(5,20);p=`${nm}買 ${n} 枝鉛筆，每枝 ${a} 元，再買一個 ${b} 元的橡皮擦，一共要付幾元？`;r=`${n} × ${a} + ${b}`;wr=[`${n} × (${a} + ${b})`,`${n} + ${a} + ${b}`,`(${n} + ${b}) × ${a}`]}
+    else if(t===2){const n=R(2,6),e=R(3,8),a=n*e,b=R(1,5);p=`${a} 顆糖平分給 ${n} 人，每人再多拿 ${b} 顆，每人有幾顆？`;r=`${a} ÷ ${n} + ${b}`;wr=[`${a} ÷ (${n} + ${b})`,`${a} + ${b} ÷ ${n}`,`${a} − ${n} + ${b}`]}
+    else if(t===3){const n=R(2,5),b=R(5,15),a=n*b+R(5,40);p=`${nm}有 ${a} 元，買了 ${n} 個 ${b} 元的麵包，還剩幾元？`;r=`${a} − ${n} × ${b}`;wr=[`(${a} − ${n}) × ${b}`,`${a} − ${n} − ${b}`,`${n} × ${b} − ${a}`]}
+    else{const n=R(3,6),g=R(3,6),a=R(5,n*g-2),b=n*g-a;p=`班上男生 ${a} 人、女生 ${b} 人，每 ${n} 人一組，可以分成幾組？`;r=`(${a} + ${b}) ÷ ${n}`;wr=[`${a} + ${b} ÷ ${n}`,`${a} ÷ ${n} + ${b}`,`${a} + ${b} × ${n}`]}
+    return {k,p:p+'（選出正確的併式）',...sOpt(r,wr)}}
   if(k==='add18'){const a=1+rnd(9),b=1+rnd(9);let p,ans;if(rnd(2)){p=`${a} + ${b}`;ans=a+b}else{p=`${a+b} − ${b}`;ans=a}
     return {k,p,...numOpts(ans,[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10])}}
   if(k==='clock'){const h=1+rnd(12),m=cfg.clk==='5min'?5*rnd(12):(rnd(2)?30:0);const key=clkTxt(h,m);const set=new Set([key]);
