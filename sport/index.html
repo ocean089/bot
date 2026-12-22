@@ -1030,7 +1030,7 @@ function table(sep){const L=H.last,mn=MODES[L.mode][0],d=new Date().toLocaleStri
 
 /* ---------- 大螢幕畫面 ---------- */
 const cv=$('#cv');let K=1,BG={};
-function fit(){const W=innerWidth,Hh=innerHeight,s=Math.min(W/1280,Hh/720);$('#stage').style.transform=`translate(${(W-1280*s)/2}px,${(Hh-720*s)/2}px) scale(${s})`;
+function fit(){const W=innerWidth,Hh=innerHeight;if(W<50||Hh<50)return;const s=Math.min(W/1280,Hh/720);$('#stage').style.transform=`translate(${(W-1280*s)/2}px,${(Hh-720*s)/2}px) scale(${s})`;
   const k=Math.min(2,s*(devicePixelRatio||1));if(Math.abs(k-K)>.05||cv.width!==Math.round(1280*k)){K=k;cv.width=Math.round(1280*k);cv.height=Math.round(720*k);BG={}}}
 addEventListener('resize',fit);
 function bgFor(kind0){const rink=kind0==='skate',lane=isLane(kind0)&&!rink,kind=lane||rink?kind0+(H.g?H.g.tc:4):kind0;if(BG[kind])return BG[kind];const b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;const c=b.getContext('2d');c.setTransform(K,0,0,K,0,0);
