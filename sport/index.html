@@ -602,6 +602,7 @@ const E3X=[['早安','Good morning.'],['午安','Good afternoon.'],['晚安（�
   ['打開你的書','Open your book.'],['闔上你的書','Close your book.'],['你好嗎？','How are you?'],['我很好','I\'m fine.'],['很高興認識你','Nice to meet you.'],['我的名字是…','My name is ...'],['你叫什麼名字？','What\'s your name?'],['請','Please.']];
 function spellPool(cfg){const src=cfg.spellSrc||'g3';if(src==='g3')return W3.map(([w,e,c])=>({w,h:`${e} ${c}`}));
   return parseBank(bankText(cfg,src)||'').map(it=>{const A=/^[A-Za-z]{2,12}$/;return A.test(it.a)?{w:it.a,h:it.q}:A.test(it.q)?{w:it.q,h:it.a}:null}).filter(Boolean)}
+const clkLv=cfg=>{const a=Array.isArray(cfg.clks)?cfg.clks.filter(x=>['h0','h30','m5'].includes(x)):[];return a.length?a:cfg.clk==='5min'?['m5']:['h0','h30']};
 // 錯題再練習：只從老師選的錯題裡出題，整副洗牌輪流出，選項重新打亂
 function qLabel(x){if(x.nl)return `數線（${x.nl[0]} ${x.nl[1]>0?'+':'−'} ${Math.abs(x.nl[1])}）${/換成/.test(x.p)?'換寫法':''}`;return x.say&&/聽/.test(x.p||'')?'聽力：'+x.say:x.clk?'看時鐘':x.fr&&x.cap?x.cap+'（'+x.fr[0]+'/'+x.fr[1]+'）':String(x.p||'')}
 function retryQ(){if(!H.rDeck||!H.rDeck.length)H.rDeck=shuffle(H.retry.map((_,i)=>i));const src=H.retry[H.rDeck.pop()],q=JSON.parse(JSON.stringify(src));
@@ -667,8 +668,11 @@ function genQ(cfg){
     return {k,p:p+'（選出正確的併式）',...sOpt(r,wr)}}
   if(k==='add18'){const a=1+rnd(9),b=1+rnd(9);let p,ans;if(rnd(2)){p=`${a} + ${b}`;ans=a+b}else{p=`${a+b} − ${b}`;ans=a}
     return {k,p,...numOpts(ans,[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10])}}
-  if(k==='clock'){const h=1+rnd(12),m=cfg.clk==='5min'?5*rnd(12):(rnd(2)?30:0);const key=clkTxt(h,m);const set=new Set([key]);
-    const nh=d=>((h-1+d+12)%12)+1,cands=[clkTxt(nh(1),m),clkTxt(nh(-1),m),clkTxt(h,m===30?0:m===0?30:(m+30)%60),clkTxt(m===0?12:m/5,(h%12)*5),clkTxt(nh(1),m===30?0:30)];
+  if(k==='clock'){// 時鐘難度可複選：整點 / 半點 / 幾時幾分（5 分鐘，不含整點半點）；錯誤選項盡量留在同一個難度
+    const lv=pick(clkLv(cfg)),h=1+rnd(12),m=lv==='h0'?0:lv==='h30'?30:pick([5,10,15,20,25,35,40,45,50,55]);const key=clkTxt(h,m);const set=new Set([key]);
+    const nh=d=>((h-1+d+12)%12)+1,cands=lv==='h0'?[clkTxt(nh(1),0),clkTxt(nh(-1),0),clkTxt(nh(2),0),clkTxt(nh(6),0)]
+      :lv==='h30'?[clkTxt(nh(1),30),clkTxt(nh(-1),30),clkTxt(h,0),clkTxt(nh(1),0)]
+      :[clkTxt(nh(1),m),clkTxt(nh(-1),m),clkTxt(h,(m+30)%60||5),clkTxt(m/5,(h%12)*5||5),clkTxt(h,60-m)];
     shuffle(cands).forEach(x=>{if(set.size<4)set.add(x)});while(set.size<4)set.add(clkTxt(1+rnd(12),m));
     const o=shuffle([...set]);return {k,p:'時鐘',clk:[h,m],o,a:o.indexOf(key)}}
   if(k==='mul'){const tb=cfg.tables.length?cfg.tables:[2,3,4,5,6,7,8,9];const ml=cfg.mults&&cfg.mults.length?cfg.mults:[1,2,3,4,5,6,7,8,9];const a=pick(tb),b=pick(ml),ans=a*b;
@@ -1061,7 +1065,7 @@ function buildLobby(){
   $('#mulRow').innerHTML=useTab?'<span class="sm" style="align-self:center;width:5.5em">乘以幾：</span>'+[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip${c.mults.includes(n)?' on':''}" data-x="${n}">×${n}</button>`).join(''):'';
   $('#tabRow').classList.toggle('hide',!useTab);$('#mulRow').classList.toggle('hide',!useTab);
   const useClk=c.types.includes('clock');$('#clkRow').classList.toggle('hide',!useClk);
-  $('#clkRow').innerHTML='<span class="sm" style="align-self:center;width:5.5em">時鐘難度：</span>'+[['hour','整點、半點'],['5min','幾點幾分（5 分鐘）']].map(([k,v])=>`<button class="chip${c.clk===k?' on':''}" data-clk="${k}">${v}</button>`).join('');
+  {const on=clkLv(c);$('#clkRow').innerHTML='<span class="sm" style="align-self:center;width:8em">時鐘（可複選）：</span>'+[['h0','整點'],['h30','半點'],['m5','幾時幾分']].map(([k,v])=>`<button class="chip${on.includes(k)?' on':''}" data-clk="${k}">${v}</button>`).join('')}
   $('#bank').classList.toggle('hide',!c.types.includes('bank'));$('#bank').value=c.bank;
   $('#durBtns').innerHTML=[60,90,120,180].map(s=>`<button class="chip${c.dur===s?' on':''}" data-d="${s}">${s<120?s+' 秒':s/60+' 分鐘'}</button>`).join('');
   $('#grpRow').classList.toggle("hide",!(isLane(c.mode)||c.mode==="hoop"));
@@ -1083,7 +1087,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.t){const t=b.dataset.t;c.types=c.types.includes(t)?c.types.filter(x=>x!==t):[...c.types,t];if(!c.types.length)c.types=[t];saveCfg();buildLobby()}
   else if(b.dataset.n){const n=+b.dataset.n;c.tables=c.tables.includes(n)?c.tables.filter(x=>x!==n):[...c.tables,n].sort();if(!c.tables.length)c.tables=[n];saveCfg();buildLobby()}
   else if(b.dataset.x){const n=+b.dataset.x;c.mults=c.mults.includes(n)?c.mults.filter(x=>x!==n):[...c.mults,n].sort();if(!c.mults.length)c.mults=[n];saveCfg();buildLobby()}
-  else if(b.dataset.clk){c.clk=b.dataset.clk;saveCfg();buildLobby()}
+  else if(b.dataset.clk){const on=clkLv(c),k=b.dataset.clk,nx=on.includes(k)?on.filter(x=>x!==k):[...on,k];if(!nx.length)return toast('至少要選一種時鐘題');c.clks=nx;saveCfg();buildLobby()}
   else if(b.dataset.dv){const n=+b.dataset.dv;c.divs=c.divs.includes(n)?c.divs.filter(x=>x!==n):[...c.divs,n].sort();if(!c.divs.length)c.divs=[n];saveCfg();buildLobby()}
   else if(b.dataset.qo){const n=+b.dataset.qo;c.quos=c.quos.includes(n)?c.quos.filter(x=>x!==n):[...c.quos,n].sort();if(!c.quos.length)c.quos=[n];saveCfg();buildLobby()}
   else if(b.dataset.abc){c.abc=b.dataset.abc;saveCfg();buildLobby()}
