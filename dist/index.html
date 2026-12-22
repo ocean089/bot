@@ -558,6 +558,20 @@ body.kb .sun,body.kb .cloud,body.kb .fence,body.kb .hill,body.kb .decor-layer,bo
   .missions-box{display:none}
   .mg-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.mgm .w .lt.ok{color:#2fae5a;text-decoration:underline 3px}
+.mgm.typing .rock{filter:drop-shadow(0 0 14px #9fe8ff)}
+.mgm.typing .w{border-color:#7fdcff}
+.mg-kb{display:grid;justify-content:center;gap:5px;padding:6px 0 8px;background:#140f3add}
+.mg-kb div{display:flex;gap:5px;justify-content:center}
+.mg-kb .r1{margin-left:1.2em}.mg-kb .r2{margin-left:2.6em}
+.mg-kb span{width:clamp(28px,4vw,46px);height:clamp(28px,4vw,42px);display:grid;place-items:center;border-radius:9px;background:#ffffff1f;border:2px solid #ffffff44;font-weight:900;font-size:clamp(.9rem,2vw,1.3rem);text-transform:uppercase;color:#e9dcff}
+.mg-kb span.next{background:#ffe27a;color:#4a3428;border-color:#ffb02e;box-shadow:0 0 16px #ffd84a;transform:scale(1.15);animation:keypulse 1s ease-in-out infinite}
+@keyframes keypulse{50%{box-shadow:0 0 26px 6px #ffd84a;transform:scale(1.25)}}
+.mg-kb span[data-k=f],.mg-kb span[data-k=j]{border-bottom-width:5px}
+.mg-lang[aria-pressed=true]{background:#ffe27a!important;border-color:#ffb02e!important}
+.mg-play{grid-template-rows:minmax(0,1fr) auto auto}
+body.kb .mg-kb{display:none}
 </style>
 </head>
 <body data-phase="morning">
@@ -740,7 +754,7 @@ body.kb .sun,body.kb .cloud,body.kb .fence,body.kb .hill,body.kb .decor-layer,bo
   <div class="mg-body" id="mg-body">
     <div class="mg-card" id="mg-select">
       <h3>☄️ 魔法隕石要撞城堡了！打出隕石上的字，用魔法打碎它！</h3>
-      <div class="mg-row"><label for="mg-bank"><b>題庫</b></label><select class="bank" id="mg-bank"></select><button class="btn mg-mic" id="mg-mic" type="button" aria-pressed="false">🎤 語音魔法：關</button></div>
+      <div class="mg-row"><label for="mg-bank"><b>題庫</b></label><button class="btn mg-lang" id="mg-zh" type="button">🀄 中文</button><button class="btn mg-lang" id="mg-en" type="button">🔤 English</button><select class="bank" id="mg-bank"></select><button class="btn mg-mic" id="mg-mic" type="button" aria-pressed="false">🎤 語音魔法：關</button></div>
       <div class="mg-row"><b>隕石速度</b><span class="mg-row" id="mg-speed" style="margin:0"></span></div>
       <p class="hint" id="mg-mic-hint">打字或唸出來都可以！連續打對 5 個會放出「❄️ 冰凍魔法」。最後會有金色大隕石喔！</p>
       <div class="mg-levels" id="mg-levels"></div>
@@ -3353,19 +3367,23 @@ function mgMap() {
     b.addEventListener('click', () => { sfx.tick(); mgStart(i); });
     return b;
   }));
-  mgSpeedRow();
+  mgSpeedRow(); mgLangMark();
   mgShow('select');
 }
-const MG_SPEEDS = [['slow','🐢 慢慢來',1.5],['normal','🐰 普通',1],['fast','🚀 挑戰',.72]];
+const MG_SPEEDS = [['slow','🐢 慢慢來',1.6],['normal','🐰 普通',1],['fast','🚀 挑戰',.7]];
+function mgSpeedK() { return (MG_SPEEDS.find(x => x[0] === (S.magic.speed || 'slow')) || MG_SPEEDS[0])[2]; }
 function mgParams(lv) {
-  const zh = !mgEn();
-  const k = (MG_SPEEDS.find(x => x[0] === (S.magic.speed || 'normal')) || MG_SPEEDS[1])[2];
-  return {count: 6 + lv * 2, fall: Math.max(12000, 24000 - lv * 1600) * (zh ? 1.4 : 1) * k, maxOn: Math.min(4, 1 + Math.floor((lv + 1) / 2)), gap: Math.max(2200, 5200 - lv * 400) * (zh ? 1.3 : 1) * k};
+  return {count: 5 + lv * 2, lvK: Math.max(.6, 1 - lv * .06), maxOn: [1,1,2,2,2,2,3,3][lv] || 3, gap: (6000 - lv * 350) * mgSpeedK()};
+}
+// 每個字的掉落時間依字數計算：英文每個字母約 3 秒（給還在找鍵盤位置的小朋友），中文每個字約 4.5 秒
+function mgFallFor(word) {
+  const n = [...word.replace(/\s/g, '')].length;
+  return (9000 + n * (mgEn() ? 3000 : 4500)) * MG.p.lvK * mgSpeedK();
 }
 function mgSpeedRow() {
   $('mg-speed').replaceChildren(...MG_SPEEDS.map(([id, label]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label;
-    b.setAttribute('aria-pressed', String((S.magic.speed || 'normal') === id));
+    b.setAttribute('aria-pressed', String((S.magic.speed || 'slow') === id));
     b.addEventListener('click', () => { S.magic.speed = id; save(); sfx.tick(); mgSpeedRow(); });
     return b;
   }));
@@ -3403,7 +3421,7 @@ function mgNextWord() {
 }
 function mgWordEl(word) {
   const box = document.createElement('span'); box.className = 'w';
-  if (mgEn()) { box.textContent = word; return box; }
+  if (mgEn()) { [...word].forEach(ch => { const c = document.createElement('span'); c.className = 'lt'; c.textContent = ch; box.append(c); }); return box; }
   [...word].forEach((ch, i) => {
     const g = document.createElement('span'); g.className = 'g';
     const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; g.append(c);
@@ -3421,7 +3439,7 @@ function mgSpawn(now) {
   const taken = MG.meteors.map(m => m.x);
   let x = 0;
   for (let k = 0; k < 12; k++) { x = 12 + Math.random() * 76; if (taken.every(t => Math.abs(t - x) > 16)) break; }
-  const m = {id: ++MG.uid, word, el, x, p: 0, fall: MG.p.fall * (boss ? 1.35 : 1) * (.9 + Math.random() * .2), boss, born: now};
+  const m = {id: ++MG.uid, word, el, x, p: 0, fall: mgFallFor(word) * (boss ? 1.3 : 1) * (.95 + Math.random() * .1), boss, born: now};
   el.style.left = x + '%';
   $('mg-field').append(el);
   MG.meteors.push(m); MG.toSpawn--;
@@ -3437,13 +3455,20 @@ function mgTick(now) {
   }
   if (MG.meteors.length === 0 && MG.toSpawn > 0 && now < MG.nextSpawn - 600) MG.nextSpawn = now + 600;
   const lowest = MG.meteors.reduce((a, m) => (!a || m.p > a.p ? m : a), null);
+  const typedNow = mgNorm(mgInput.value);
+  const focus = (typedNow && MG.meteors.filter(m => mgNorm(m.word).startsWith(typedNow)).sort((a, b) => b.p - a.p)[0]) || lowest;
   MG.meteors.slice().forEach(m => {
-    if (!frozen) m.p += dt / m.fall;
+    // 正在打這顆隕石時，它會慢下來
+    const slow = typedNow && m === focus && mgNorm(m.word).startsWith(typedNow) ? .3 : 1;
+    if (!frozen) m.p += dt / m.fall * slow;
     m.el.classList.toggle('frozen', frozen);
-    m.el.classList.toggle('target', m === lowest);
+    m.el.classList.toggle('target', m === focus);
+    m.el.classList.toggle('typing', slow < 1);
+    if (mgEn()) mgMarkTyped(m, m === focus ? typedNow : '');
     m.el.style.top = (8 + m.p * (H * .78 - 8)) + 'px';
     if (m.p >= 1) mgCrash(m);
   });
+  mgKeys(focus, typedNow);
   if (MG.running) MG.raf = requestAnimationFrame(mgTick);
 }
 function mgRemove(m) { MG.meteors = MG.meteors.filter(x => x !== m); }
@@ -3566,7 +3591,10 @@ $('mg-mic').addEventListener('click', () => {
   MG.mic = !MG.mic; mgMicLabel(); sfx.tick();
   if (MG.mic) toast('🎤 開始後，大聲唸出隕石上的字就能施法！');
 });
-$('mg-bank').addEventListener('change', () => { MG.bank = $('mg-bank').value; sfx.tick(); });
+function mgLangMark() { $('mg-zh').setAttribute('aria-pressed', String(!mgEn())); $('mg-en').setAttribute('aria-pressed', String(mgEn())); }
+$('mg-bank').addEventListener('change', () => { MG.bank = $('mg-bank').value; sfx.tick(); mgLangMark(); });
+$('mg-zh').addEventListener('click', () => { if (mgEn()) { MG.bank = 'general'; $('mg-bank').value = MG.bank; } sfx.tick(); mgLangMark(); });
+$('mg-en').addEventListener('click', () => { if (!mgEn()) { MG.bank = 'enb0'; $('mg-bank').value = MG.bank; } sfx.tick(); mgLangMark(); });
 $('open-magic').addEventListener('click', openMagic);
 $('start-magic').addEventListener('click', () => { $('go').click(); openMagic(); });
 $('mg-close').addEventListener('click', closeMagic);
@@ -3575,6 +3603,29 @@ $('mg-back').addEventListener('click', () => { sfx.tick(); mgMap(); });
 $('mg-retry').addEventListener('click', () => mgStart(MG.lv));
 $('mg-next').addEventListener('click', () => mgStart(Math.min(magicLevels.length - 1, MG.lv + 1)));
 document.addEventListener('visibilitychange', () => { if (document.hidden && MG.running) { MG.last = performance.now(); } });
+
+/* 英文：標出已經打對的字母，下方鍵盤亮出下一個要按的鍵 */
+function mgMarkTyped(m, typed) {
+  if (m.marked === typed) return; m.marked = typed;
+  let k = 0;
+  m.el.querySelectorAll('.lt').forEach(sp => { const isL = /[a-z]/i.test(sp.textContent); const on = isL && k < typed.length; if (isL) k++; sp.classList.toggle('ok', on); });
+}
+const MG_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+(function buildKeys() {
+  const kb = document.createElement('div'); kb.className = 'mg-kb'; kb.id = 'mg-kb'; kb.setAttribute('aria-hidden', 'true');
+  MG_ROWS.forEach((r, i) => { const row = document.createElement('div'); row.className = 'r' + i; [...r].forEach(ch => { const k = document.createElement('span'); k.textContent = ch; k.dataset.k = ch; row.append(k); }); kb.append(row); });
+  document.querySelector('.mg-bar').before(kb);
+})();
+function mgKeys(focus, typed) {
+  const kb = $('mg-kb');
+  kb.hidden = !mgEn();
+  if (!mgEn()) return;
+  let next = '';
+  if (focus) { const w = mgNorm(focus.word); if (w.startsWith(typed)) next = w[typed.length] || ''; }
+  if (kb.dataset.next === next) return;
+  kb.dataset.next = next;
+  kb.querySelectorAll('span').forEach(k => k.classList.toggle('next', k.dataset.k === next));
+}
 /* ================= 首頁按鈕、選單、平板 ================= */
 function goHome() {
   if (!$('magic').hidden) closeMagic();
