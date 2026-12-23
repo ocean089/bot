@@ -26,6 +26,68 @@ input,textarea{font:inherit;user-select:text;-webkit-user-select:text}
 .big:active,.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 .big.alt{background:#fff}
 .big small{display:block;font-size:.5em;font-weight:700}
+.big.duel{background:#8ce99a}
+/* ---------- 平板 PK ---------- */
+#duel{background:linear-gradient(#5bbcff,#d8f3ff 60%,#6fcf5a 60%,#3fa34d)}
+#kSet{position:absolute;inset:0;max-width:980px;margin:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.kHead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.kHead h2{margin:0;font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.kBtn{background:#fff;border:3px solid var(--ink);border-radius:12px;font-weight:900;font-size:17px;padding:7px 14px;justify-self:start;white-space:nowrap}
+.kBody{flex:1;min-height:0;overflow:auto;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:8px 16px 14px}
+.kBody h3{margin:10px 0 7px;font-size:20px;font-weight:900}.kBody h3 small{font-size:14px;color:#666}
+.kBody .chip{font-size:17px;padding:6px 14px}
+#kSub{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#kLay{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kq .ksay{position:absolute;right:8px;top:8px;width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);background:var(--sun);font-size:30px}
+.ko.sp{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.ko.sp .sl{display:flex;gap:.25em;justify-content:center}.ko.sp .sl span{width:1.5em;height:1.6em;border:3px solid var(--ink);border-radius:.3em;background:#fff;display:grid;place-items:center;font-weight:900;font-family:Verdana,sans-serif}
+.ko.sp .tl{display:flex;gap:.3em;justify-content:center;flex-wrap:wrap}.ko.sp .tl button{width:1.75em;height:1.75em;background:#ffe066;font-family:Verdana,sans-serif}.ko.sp .tl button:disabled{opacity:.2}
+.ko.sp .ct{display:flex;gap:.5em}.ko.sp .ct button{background:#fff;padding:.15em .7em}
+.ko.sp.good .sl span{background:#2f9e44;color:#fff}.ko.sp.oops .sl span{background:#ffd8d8}.ko.sp .ans{font-weight:900;color:#187a3c}
+#kLay button{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:8px 4px;font-weight:900;font-size:17px;line-height:1.3}
+#kLay button.on{background:var(--sun);box-shadow:0 4px 0 var(--ink)}
+#kLay svg{display:block;width:min(120px,90%);margin:0 auto 5px}
+#kLay small{display:block;font-size:13px;color:#555;font-weight:700}
+@media (max-width:640px){#kLay{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#kArena{position:absolute;inset:0;background:var(--ink);overflow:hidden}
+#kArena,#kArena *{touch-action:none}
+.kp{position:absolute;overflow:hidden}
+.ki{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;gap:.35em;padding:.4em;background:#eef7ff;border:4px solid var(--ink);border-radius:16px;overflow:hidden}
+.kt{flex:none;display:flex;align-items:center;gap:.4em;color:#fff;border-radius:.6em;padding:.18em .5em;font-weight:900;height:2em}
+.kt .bar{position:relative;overflow:visible;border:0;flex:1;height:.8em;background:rgba(255,255,255,.4);border-radius:1em;margin:0 .8em}
+.kt .bar i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:1em;transition:width .25s}
+.kt .bar img{position:absolute;top:50%;width:1.8em;height:1.8em;border-radius:50%;border:2px solid var(--ink);transform:translate(-50%,-50%);transition:left .25s}
+.kt .riv{border:2px solid #fff;border-radius:.5em;padding:0 .4em;font-size:.85em;white-space:nowrap}
+.kb{flex:1;min-height:0;display:flex;flex-direction:column;gap:.35em}
+.ki.wide .kb,.kb.rowq{flex-direction:row}
+.kb.rowq .kq{flex:.6}
+.kq .qt{max-width:calc(100% - 22px)}
+.kq{position:relative;flex:1;min-height:0;min-width:0;background:#fff;border:3px solid var(--ink);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;text-align:center;line-height:1.15;overflow:hidden;padding:.15em}
+.kq.abc,.ko.abc button{font-family:Verdana,"Trebuchet MS","Noto Sans TC",sans-serif}
+.kq .kpic{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.kq .kpic svg{height:100%;max-width:100%}
+.kq .kcap{flex:none;padding-top:2px}
+.ko{flex:1.05;min-height:0;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:.35em}
+.ko button{border:3px solid var(--ink);border-radius:14px;font-weight:900;line-height:1.1;overflow:hidden;white-space:nowrap;padding:0;min-width:0}
+.ko button.yes{background:#2f9e44;color:#fff}.ko button.no{background:#868e96;color:#fff}.ko button.dim{opacity:.35}
+.kw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;text-align:center;font-weight:900}
+.kw h2{margin:0;font-size:1.7em;line-height:1.15}.kw p{margin:0}
+.kw .row2{display:flex;align-items:center;justify-content:center;gap:.8em;flex-wrap:wrap}
+.kw button{border:3px solid var(--ink);border-radius:.7em;background:#fff;font-weight:900;padding:.35em .9em}
+.kw button.rdy{background:var(--hot);color:#fff;font-size:1.25em}
+.kw button.rdy.on{background:#2f9e44}
+.kw .krev{display:flex;align-items:center;gap:.6em;background:#fff;border:3px solid var(--ink);border-radius:.7em;padding:.3em .7em;max-width:100%}
+.kw .krev .pic{width:7em;height:4.5em;flex:none;display:flex;align-items:center;justify-content:center}.kw .krev .pic svg{max-width:100%;height:100%!important}
+.kw .krev .no{color:#c92a2a}.kw .krev .yes{color:#187a3c}
+.kcd{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:var(--sun);-webkit-text-stroke:.08em var(--ink);paint-order:stroke fill;background:rgba(255,255,255,.55);z-index:3}
+.kbar{position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:900;flex-wrap:wrap;align-content:center;padding:0 8px}
+.kbar button{background:#fff;color:var(--ink);border:0;border-radius:10px;font-weight:900;font-size:15px;padding:6px 12px;white-space:nowrap}
+.kbar button.hot{background:var(--sun)}
+.kask{position:absolute;inset:0;background:rgba(20,16,40,.75);display:grid;place-items:center;z-index:9}
+.kask>div{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:20px 26px;text-align:center;font-weight:900;font-size:24px}
+.kask button{border:3px solid var(--ink);border-radius:14px;font-weight:900;font-size:20px;padding:10px 20px;margin:14px 6px 0;background:#fff}
+.kask button.hot{background:var(--sun)}
+/* ---------- 老師大螢幕（1280×720 縮放） ---------- */
 /* ---------- 老師大螢幕（1280×720 縮放） ---------- */
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#7cc8ff}
 #cv{position:absolute;left:0;top:0;width:1280px;height:720px}
@@ -257,10 +319,26 @@ td.l{text-align:left}
     <div class="homeBtns">
       <button class="big" id="goHost">我是老師<small>大螢幕開場</small></button>
       <button class="big alt" id="goJoin">我是學生<small>平板加入</small></button>
+      <button class="big duel" id="goDuel">練習・PK<small>自己練，或一台平板 2～4 人對戰</small></button>
     </div>
   </div>
 </section>
 
+<!-- ============ 平板 PK：一台平板 2 人或 4 人 ============ -->
+<section id="duel" class="view">
+  <div id="kSet">
+    <div class="kHead"><button id="kHome" class="kBtn">← 回首頁</button><h2>練習・PK</h2><span></span></div>
+    <div class="kBody">
+      <h3>1. 幾個人玩？怎麼坐？</h3><div id="kLay"></div>
+      <h3>2. 選題目 <small>可以選好幾種，會混在一起出</small></h3><div id="kTypes" class="chips"></div><div id="kSub"></div>
+      <h3 id="kGoalT">3. 先答對幾題獲勝？</h3><div id="kGoal" class="chips"></div>
+    </div>
+    <button id="kGo" class="go">準備對戰！</button>
+  </div>
+  <div id="kArena" class="hide"></div>
+</section>
+
+<!-- ============ 老師大螢幕 ============ -->
 <!-- ============ 老師大螢幕 ============ -->
 <section id="host" class="view">
   <div id="stage">
@@ -1790,6 +1868,114 @@ function onEnd(m){P.phase='end';P.q=null;clearTimeout(P.fbT);$('#pStat').innerHT
   $('#pWait').insertAdjacentHTML('beforeend','<button id="pNext" class="big" style="margin-top:14px;font-size:22px;padding:10px 20px">🧹 換下一位同學（清除我的資料）</button>');
   $('#pNext').onclick=()=>{const room=P.code||SS.get('ks.room','');clearMe();try{P.conn&&P.conn.close&&P.conn.close()}catch(e){}location.href=location.pathname+(room?'?room='+room:'')}}
 
+/* ================= 平板 PK：一台平板 2 人或 4 人，不用連線 ================= */
+// 每個人各答各的題目，先答對指定題數就獲勝。畫面用座位表排：[誰, x, y, 寬, 高, 轉幾度]
+const DLAY={solo:[1,'一個人練習','不用等別人'],side:[2,'兩人<br>左右並排','坐在同一邊'],face:[2,'兩人<br>面對面','上面那位的畫面會轉過去'],corner:[4,'四人<br>四個角落','兩個坐這邊，兩個坐對面'],round:[4,'四人<br>圍一圈','四邊各坐一人']};
+const DK={phase:'set',ps:[],cfg:Object.assign({lay:'solo',types:['mul'],tables:[2,3,4,5,6,7,8,9],clks:['h0','h30'],goal:10},LS.get('ks.duel',{})||{})};
+// 題庫和老師開場共用；這台裝置存過的自訂題庫也能用。聽力題只有一個人練習時才出，不然聲音會混在一起
+const duelTypes=()=>[...QTYPES.filter(([k])=>k!=='bank'&&(k!=='e3listen'||DK.cfg.lay==='solo')),...(H.cfg.banks||[]).filter(b=>parseBank(b.t).length>=2).map(b=>['u'+b.id,b.n])];
+if(!DLAY[DK.cfg.lay])DK.cfg.lay='solo';
+function duelSeats(lay,W,H){const B=48;
+  if(lay==='solo')return {ps:[[0,B,W,H-B,0]],bar:[0,0,W,B]};
+  if(lay==='side')return {ps:[[0,B,W/2,H-B,0],[W/2,B,W/2,H-B,0]],bar:[0,0,W,B]};
+  const h=(H-B)/2;
+  if(lay==='face')return {ps:[[0,h+B,W,h,0],[0,0,W,h,180]],bar:[0,h,W,B]};
+  if(lay==='corner')return {ps:[[0,h+B,W/2,h,0],[W/2,h+B,W/2,h,0],[W/2,0,W/2,h,180],[0,0,W/2,h,180]],bar:[0,h,W,B]};
+  const a=Math.min(W,H)*.42;return {ps:[[a,H-a,W-a,a,0],[W-a,0,a,H-a,270],[0,0,W-a,a,180],[0,a,a,H-a,90]],bar:[a,a,W-2*a,H-2*a]}}
+function duelIcon(lay){const s=duelSeats(lay,240,160),k=lay==='side'?{ps:[[0,0,120,160,0],[120,0,120,160,0]]}:lay==='solo'?{ps:[[0,0,240,160,0]]}:lay==='round'?s:{ps:s.ps.map(([x,y,w,h,r])=>[x,y?80:0,w,80,r])};
+  return `<svg viewBox="-3 -3 246 166"><rect width="240" height="160" rx="12" fill="#1d1a2e"/>${k.ps.map(([x,y,w,h,r],i)=>`<rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="8" fill="${TEAMS[i][1]}"/><g transform="translate(${x+w/2} ${y+h/2}) rotate(${r})" fill="#fff"><circle cy="-9" r="10"/><path d="M-17 21a17 17 0 0 1 34 0z"/></g>`).join('')}</svg>`}
+function duelSetup(){const c=DK.cfg,on=(a,b)=>a?' on':'';DK.phase='set';$('#kArena').classList.add('hide');$('#kSet').classList.remove('hide');const T=duelTypes();c.types=c.types.filter(t=>T.some(q=>q[0]===t));if(!c.types.length)c.types=['mul'];LS.set('ks.duel',c);
+  $('#kGoalT').textContent=c.lay==='solo'?'3. 要答對幾題？':'3. 先答對幾題獲勝？';$('#kGo').textContent=c.lay==='solo'?'開始練習！':'準備對戰！';
+  $('#kLay').innerHTML=Object.entries(DLAY).map(([k,v])=>`<button class="${on(c.lay===k)}" data-kl="${k}">${duelIcon(k)}${v[1]}<small>${v[2]}</small></button>`).join('');
+  $('#kTypes').innerHTML=T.map(([k,v])=>`<button class="chip${on(c.types.includes(k))}" data-kt="${k}">${esc(v)}</button>`).join('');
+  $('#kSub').innerHTML=(c.types.includes('mul')?`<div class="chips"><b>幾的乘法：</b>${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="chip${on(c.tables.includes(n))}" data-kn="${n}">${n}</button>`).join('')}</div>`:'')+
+    (c.types.includes('clock')?`<div class="chips"><b>時鐘：</b>${[['h0','整點'],['h30','半點'],['m5','幾時幾分']].map(([k,v])=>`<button class="chip${on(c.clks.includes(k))}" data-kc="${k}">${v}</button>`).join('')}</div>`:'');
+  $('#kGoal').innerHTML=[5,10,15,20].map(n=>`<button class="chip${on(c.goal===n)}" data-kg="${n}">${n} 題</button>`).join('')}
+$('#kSet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=DK.cfg,d=b.dataset;
+  const flip=(a,v)=>{const n=a.includes(v)?a.filter(x=>x!==v):[...a,v];if(!n.length){toast('至少要選一種喔');return a}return n};
+  if(d.kl)c.lay=d.kl;else if(d.kt)c.types=flip(c.types,d.kt);else if(d.kn)c.tables=flip(c.tables,+d.kn);else if(d.kc)c.clks=flip(c.clks,d.kc);else if(d.kg)c.goal=+d.kg;else return;duelSetup()});
+$('#kHome').onclick=()=>{location.href=location.pathname};
+$('#kGo').onclick=()=>{const used=[];DK.ps=duelSeats(DK.cfg.lay,100,100).ps.map((_,i)=>{let av;do av=rnd(AVS.length);while(used.includes(av));used.push(av);return {i,av}});duelNew()};
+// 回到「按準備」畫面，換一場新的
+function duelNew(again){DK.run=(DK.run||0)+1;DK.phase='ready';DK.ask=false;DK.solo=DK.ps.length===1;
+  // 一個人練習可以「只練錯的題目」：錯題輪流出，答對才拿掉
+  DK.deck=again&&DK.solo&&DK.ps[0].wq.length?DK.ps[0].wq.map(x=>x.q):null;DK.goal=DK.deck?DK.deck.length:DK.cfg.goal;
+  DK.ps.forEach(p=>Object.assign(p,{ready:false,c:0,w:0,q:null,lock:false,wq:[],ri:0}));
+  $('#kSet').classList.add('hide');$('#kArena').classList.remove('hide');duelDraw();if(DK.deck)duelStart()}
+function duelDraw(){const A=$('#kArena'),W=A.clientWidth,H=A.clientHeight;if(W<50||H<50)return;const S=duelSeats(DK.cfg.lay,W,H);A.innerHTML='';
+  DK.ps.forEach((p,i)=>{const [x,y,w,h,r]=S.ps[i],turn=r%180!==0,iw=turn?h:w,ih=turn?w:h,o=document.createElement('div');o.className='kp';o.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+    const el=document.createElement('div');el.className='ki'+(iw/ih>1.9?' wide':'');el.style.cssText=`width:${iw}px;height:${ih}px;margin:${-ih/2}px 0 0 ${-iw/2}px;transform:rotate(${r}deg);font-size:${Math.max(12,Math.min(24,Math.min(iw/24,ih/15)))}px`;
+    el.dataset.i=i;o.appendChild(el);A.appendChild(o);p.el=el;duelPanel(p)});
+  const b=document.createElement('div');b.className='kbar';b.style.cssText=`left:${S.bar[0]}px;top:${S.bar[1]}px;width:${S.bar[2]}px;height:${S.bar[3]}px`;
+  b.innerHTML=`<button data-kb="home">回首頁</button><button data-kb="set">換題目</button>${DK.phase==='end'?(DK.solo&&DK.ps[0].wq.length?`<button class="hot" data-kb="wrong">🔁 只練錯的 ${DK.ps[0].wq.length} 題</button>`:'')+`<button class="hot" data-kb="again">${DK.solo?'再練一次':'再玩一場'}</button>`:`<span>${DK.deck?`錯題練習：${DK.goal} 題`:DK.solo?`答對 ${DK.goal} 題就完成`:`先答對 ${DK.goal} 題獲勝`}</span>`}<button data-kb="snd">${SND.on?'🔊 音效：開':'🔇 音效：關'}</button>`;A.appendChild(b);
+  if(DK.ask)duelAsk(DK.ask)}
+function duelTop(p){const g=DK.goal,f=Math.min(100,p.c/g*100);
+  return `<div class="kt" style="background:${TEAMS[p.i][1]}"><span>${p.c}/${g}</span><div class="bar"><i style="width:${f}%"></i><img src="${avURL(p.av,TEAMS[p.i][1])}" style="left:${f}%" alt=""></div><span>🏁</span>${DK.ps.filter(x=>x!==p).map(x=>`<span class="riv" style="background:${TEAMS[x.i][1]}">${TEAMS[x.i][0][0]} ${x.c}</span>`).join('')}</div>`}
+function duelTops(){DK.ps.forEach(p=>{const t=p.el.querySelector('.kt');if(!t)return;t.querySelector('span').textContent=`${p.c}/${DK.goal}`;const f=Math.min(100,p.c/DK.goal*100)+'%';t.querySelector('.bar i').style.width=f;t.querySelector('.bar img').style.left=f;
+  const o=DK.ps.filter(x=>x!==p);t.querySelectorAll('.riv').forEach((r,k)=>r.textContent=`${TEAMS[o[k].i][0][0]} ${o[k].c}`)})}
+const duelPic=q=>q.clk?clockSVG(q.clk[0],q.clk[1]):q.coins?coinSVG(q.coins):q.nl?nlSVG(q.nl[0],q.nl[1]):q.fr?fracSVG(q.fr[0],q.fr[1]):'';
+const duelCap=q=>q.clk?'現在是幾點？':q.fr?(q.cap||''):q.p;
+const duelOpt=(q,x)=>/^coin/.test(q.k||'')&&String(x).includes('、')?String(x).split('、').map(esc).join('<br>'):fracHTML(x);
+function duelPanel(p){const el=p.el;
+  if(DK.phase==='ready'){el.innerHTML=duelTop(p)+`<div class="kw"><h2 style="color:${TEAMS[p.i][1]}">${DK.solo?'選一個角色，開始練習！':`你是${TEAMS[p.i][0].replace('隊','方')}！`}</h2><div class="row2"><img src="${avURL(p.av,TEAMS[p.i][1])}" alt="" style="width:4.2em;height:4.2em;border-radius:50%;border:3px solid var(--ink)"><button data-ka="av">換角色</button></div><button class="rdy${p.ready?' on':''}" data-ka="rdy">${DK.solo?'開始！':p.ready?'✓ 準備好了！等大家':'按這裡準備'}</button></div>`;return}
+  if(DK.phase==='end'){const rk=1+DK.ps.filter(x=>x.c>p.c).length,win=p===DK.win,x=p.wq[p.ri];
+    el.innerHTML=duelTop(p)+`<div class="kw"><h2>${DK.solo?(p.w?'🎉 練習完成！':'🏆 完美！全部答對！'):win?'🏆 你贏了！':DK.ps.length>2?`第 ${rk} 名，下次再拚！`:`只差 ${DK.goal-p.c} 題，下次再拚！`}</h2><p>答對 ${p.c} 題　答錯 ${p.w} 題</p>${x?`<div class="krev">${duelPic(x.q)?`<div class="pic">${duelPic(x.q)}</div>`:''}<div>${duelPic(x.q)&&!x.q.nl&&!x.q.coins?'':`<div>${fracHTML(x.q.p)}</div>`}<div class="no">✗ ${fracHTML(x.mine)}</div><div class="yes">✓ ${fracHTML(x.right)}${x.q.say&&x.q.k==='e3listen'?`（${esc(x.q.say)}）`:''}</div></div></div>${p.wq.length>1?`<button data-ka="rev">看下一題錯題（${p.ri+1}/${p.wq.length}）</button>`:'<p>📖 這題再看一次</p>'}`:'<p>🌟 全部答對，沒有錯題！</p>'}</div>`;
+    duelShrink(el,el.querySelector('.kw'));return}
+  const q=p.q;if(!q){el.innerHTML=duelTop(p)+'<div class="kb"></div>';if(DK.phase==='count')duelCount(p);return}
+  const pic=duelPic(q),abc=q.k==='abc'?' abc':'';
+  el.innerHTML=duelTop(p)+`<div class="kb${el.clientWidth>el.clientHeight*1.25&&(q.sp||q.o.some(x=>String(x).includes('、')))?' rowq':''}"><div class="kq${abc}">${pic?`<div class="kpic">${pic}</div><div class="kcap">${esc(duelCap(q))}</div>`:`<div class="qt">${fracHTML(q.p)}</div>`}</div>${q.say&&DK.solo?'<button class="ksay" data-ka="say" aria-label="再聽一次">🔊</button>':''}${q.sp?'<div class="ko sp"></div></div>':`<div class="ko${abc}">${q.o.map((x,i)=>`<button class="o${i}" data-ko="${i}"><span class="ot" style="display:inline-block">${duelOpt(q,x)}</span></button>`).join('')}</div></div>`}`;
+  const Q=el.querySelector('.kq'),t=Q.querySelector('.qt'),bs=[...el.querySelectorAll('.ko button')];
+  if(t){let fs=Math.min(110,Q.clientHeight*.6),g=0;Q.style.fontSize=fs+'px';while(g++<50&&fs>13&&(t.offsetHeight>Q.clientHeight-10||t.scrollWidth>Q.clientWidth-14||t.offsetWidth>Q.clientWidth-14)){fs*=.92;Q.style.fontSize=fs+'px'}}
+  else Q.style.fontSize=Math.max(17,Math.min(28,Q.clientHeight*.13))+'px';
+  if(q.sp){duelSpell(p);return}
+  let fs=Math.min(64,bs[0].clientHeight*.62),g=0;const set=()=>bs.forEach(b=>b.style.fontSize=fs+'px');set();
+  while(g++<50&&fs>11&&bs.some(b=>{const s=b.firstChild;return s.offsetWidth>b.clientWidth-10||s.offsetHeight>b.clientHeight-4})){fs*=.92;set()}
+  if(p.lock)duelMark(p)}
+// 拼字題：點字母排出單字
+function duelSpell(p){const q=p.q,k=p.el.querySelector('.ko'),u=p.su;k.className='ko sp'+(p.lock?(p.spOk?' good':' oops'):'');
+  k.innerHTML=`<div class="sl">${Array.from({length:q.sp.n},(_,i)=>`<span>${u[i]!=null?esc(q.sp.tiles[u[i]]):''}</span>`).join('')}</div>${p.lock&&!p.spOk?`<div class="ans">正確答案：${esc(q.o[0])}</div>`:''}<div class="tl">${q.sp.tiles.map((c,i)=>`<button data-ks="${i}"${u.includes(i)?' disabled':''}>${esc(c)}</button>`).join('')}</div><div class="ct"><button data-ks="bk">⌫ 退一格</button><button data-ks="clr">重來</button></div>`;
+  let fs=Math.min(46,k.clientHeight/6),g=0;k.style.fontSize=fs+'px';while(g++<30&&fs>10&&(k.scrollHeight>k.clientHeight+1||k.scrollWidth>k.clientWidth+1||k.querySelector('.sl').offsetWidth>k.clientWidth)){fs*=.93;k.style.fontSize=fs+'px'}}
+function duelSpellTap(p,v){if(DK.phase!=='play'||p.lock||!p.q||!p.q.sp)return;if(v==='bk')p.su.pop();else if(v==='clr')p.su=[];else if(!p.su.includes(+v)&&p.su.length<p.q.sp.n){p.su.push(+v);SFX.pop()}
+  if(p.su.length===p.q.sp.n){const s=p.su.map(i=>p.q.sp.tiles[i]).join('');p.spOk=s.toLowerCase()===p.q.o[0];duelAnswer(p,p.spOk?0:-1,s)}else duelSpell(p)}
+function duelShrink(el,box){let fs=parseFloat(el.style.fontSize),g=0;while(g++<25&&fs>9&&(box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1)){fs*=.94;box.style.fontSize=fs+'px'}}
+function duelMark(p){if(p.q.sp)return duelSpell(p);p.el.querySelectorAll('.ko button').forEach((b,i)=>b.classList.add(i===p.q.a?'yes':i===p.pick?'no':'dim'))}
+function duelCount(p){const d=document.createElement('div');d.className='kcd';d.style.fontSize=Math.min(p.el.clientHeight,p.el.clientWidth)*.45+'px';d.textContent=DK.cd>0?DK.cd:'開始！';p.el.appendChild(d)}
+function duelNext(p){const c=Object.assign({},H.cfg,{types:DK.cfg.types,tables:DK.cfg.tables,mults:[],clks:DK.cfg.clks}),old=p.q&&qLabel(p.q);let q,g=0;
+  if(DK.deck){q=JSON.parse(JSON.stringify(DK.deck[0]));if(!q.sp){const r=q.o[q.a];q.o=shuffle(q.o);q.a=q.o.indexOf(r)}}else do q=genQ(c);while(qLabel(q)===old&&g++<6);
+  p.q=q;p.lock=false;p.su=[];duelPanel(p);if(q.say&&DK.solo)sayEn(q.say)}
+function duelStart(){DK.phase='count';DK.cd=3;const run=DK.run;const step=()=>{if(run!==DK.run)return;if(DK.ask)return setTimeout(step,300);
+    if(DK.cd<0){DK.phase='play';DK.ps.forEach(duelNext);return}
+    DK.ps.forEach(duelPanel);DK.cd>0?SFX.beep():SFX.whistle();DK.cd--;setTimeout(step,DK.cd<0?600:850)};step()}
+function duelAnswer(p,i,txt){if(DK.phase!=='play'||p.lock||!p.q||DK.ask)return;const q=p.q,ok=q.sp?i===0:i===q.a,run=DK.run;p.lock=true;p.pick=i;if(DK.deck){const d=DK.deck.shift();if(!ok)DK.deck.push(d)}
+  if(ok){p.c++;SFX.ok()}else{p.w++;SFX.bad();const right=String(q.o[q.sp?0:q.a]);if(!p.wq.some(x=>qLabel(x.q)===qLabel(q)&&x.right===right))p.wq.push({q,mine:txt!=null?txt:String(q.o[i]),right})}
+  duelMark(p);duelTops();
+  if(p.c>=DK.goal){DK.win=p;DK.phase='over';SFX.fanfare();setTimeout(()=>{if(run!==DK.run)return;DK.phase='end';duelDraw()},900);return}
+  // 答錯多停一下看正確答案，也避免亂點
+  const go=()=>{if(run!==DK.run||DK.phase!=='play')return;if(DK.ask)return setTimeout(go,300);duelNext(p)};setTimeout(go,ok?350:2000)}
+function duelAsk(act){DK.ask=act;const d=document.createElement('div');d.className='kask';d.innerHTML=`<div>${act==='home'?'要結束，回首頁嗎？':'要結束這場，重新選題目嗎？'}<br><button class="hot" data-kb="stay">繼續玩</button><button data-kb="leave">${act==='home'?'回首頁':'換題目'}</button></div>`;$('#kArena').appendChild(d)}
+// 多人同時按：用 pointerdown，每根手指各自算
+$('#kArena').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();ac();const d=b.dataset,box=b.closest('.ki'),p=box&&DK.ps[+box.dataset.i];
+  if(d.kb){const leave=a=>{DK.run++;DK.ask=false;if(a==='home')location.href=location.pathname;else duelSetup()};
+    if(d.kb==='snd'){SND.on=!SND.on;b.textContent=SND.on?'🔊 音效：開':'🔇 音效：關';if(SND.on)SFX.ok()}
+    else if(d.kb==='again')duelNew();
+    else if(d.kb==='wrong')duelNew(true);
+    else if(d.kb==='stay'){DK.ask=false;const k=$('#kArena .kask');k&&k.remove()}
+    else if(d.kb==='leave')setTimeout(()=>leave(DK.ask),180);
+    else if(DK.phase==='end'||DK.phase==='ready')setTimeout(()=>leave(d.kb),180); // 等手指放開，避免誤按到下一頁的按鈕
+    else if(!DK.ask&&DK.phase!=='over')duelAsk(d.kb);return}
+  if(!p||DK.ask)return;
+  if(d.ko!=null)return duelAnswer(p,+d.ko);
+  if(d.ks!=null)return duelSpellTap(p,d.ks);
+  if(d.ka==='say'&&p.q)return sayEn(p.q.say);
+  if(d.ka==='av'&&DK.phase==='ready'){const used=DK.ps.filter(x=>x!==p).map(x=>x.av);do p.av=(p.av+1)%AVS.length;while(used.includes(p.av));duelPanel(p)}
+  else if(d.ka==='rdy'&&DK.phase==='ready'){p.ready=!p.ready;SFX.pop();duelPanel(p);if(DK.ps.every(x=>x.ready))duelStart()}
+  else if(d.ka==='rev'&&DK.phase==='end'){p.ri=(p.ri+1)%p.wq.length;duelPanel(p)}});
+$('#kArena').addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('resize',()=>{if(DK.phase!=='set')duelDraw()});
+function openDuel(){homeOn=false;SND.on=false;duelSetup();show('duel')} // 平板音效預設關閉
+
+/* ================= 入口 ================= */
+$('#goDuel').onclick=()=>{ac();openDuel()};
 /* ================= 入口 ================= */
 $('#goHost').onclick=()=>{ac();startHost()};
 $('#goJoin').onclick=()=>{ac();homeOn=false;buildJoin();show('join')};
