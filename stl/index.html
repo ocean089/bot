@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文字圖片變 3D</title>
+<style>
+:root{color-scheme:light;--ink:#12304a;--soft:#4c6579;--blue:#0b6fb8;--sky:#d5ecfa;--line:#b4cfe0;--hot:#f2600c;--hotd:#c24704}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:#fff;color:var(--ink);font:17px/1.55 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--blue);color:#fff}
+h1{font-size:24px;margin:0;flex:1;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:10px;min-height:44px;padding:6px 14px}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.big{background:var(--hotd);border-color:var(--hotd);color:#fff;font-weight:700;font-size:21px;min-height:58px;padding:8px 26px}
+.big:hover{background:#a53b02;border-color:#a53b02}
+header button{color:var(--ink);font-weight:700;border-color:#fff}
+/* 首頁 */
+#home{max-width:980px;margin:auto;padding:28px 20px 48px}
+#drop{border:4px dashed var(--blue);border-radius:22px;background:var(--sky);padding:28px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+#drop.over{background:#ffe3d0;border-color:var(--hot)}
+#drop h2{font-size:clamp(23px,3vw,30px);line-height:1.2;margin:0 0 8px}
+#drop p{margin:0 0 20px}
+.start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#typeCard{border:4px solid var(--blue);border-radius:22px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+#typeCard h2{font-size:clamp(23px,3vw,30px);line-height:1.2;margin:0 0 8px}#typeCard p{margin:0 0 20px}
+textarea{font:inherit;font-size:22px;width:100%;height:84px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;color:inherit;background:#fff;resize:vertical;display:block}
+textarea:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+select{font:inherit;width:100%;height:46px;border:2px solid var(--line);border-radius:10px;padding:0 8px;color:inherit;background:#fff;margin-top:8px}
+#fonts{max-height:300px;overflow-y:auto;border:2px solid var(--line);border-radius:12px;padding:8px;margin:6px 0 8px}
+#fonts h3{font-size:15px;margin:4px 0 6px}
+#fonts .two{margin-bottom:10px}
+#fonts b{display:block;font-size:25px;line-height:1.35;height:34px;overflow:hidden;white-space:nowrap;font-weight:400}
+#fonts small{display:block;font-size:14px;font-weight:400}
+#note{font-size:15px;margin:8px 0 0;color:#a53b02}#note:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mid{justify-content:center}
+#home h3{margin:30px 0 4px;font-size:21px}
+#home ul{margin:0;padding-left:1.3em}
+#home li{margin:5px 0}
+/* 編輯 */
+#edit{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:16px 20px;max-width:1500px;margin:auto}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
+.view{border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.view h2{font-size:18px;margin:0;padding:9px 14px 0}
+.view .row{padding:8px 12px;gap:8px}
+.stage{height:min(56vh,540px);display:flex;align-items:center;justify-content:center;background:#f2f7fa}
+#c2{max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:#fff;box-shadow:0 0 0 1px var(--line)}
+#c3{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#msg{grid-column:1/-1;padding:11px 16px;border-radius:12px;background:var(--sky)}
+#msg.warn{background:#ffe3d0}
+#panel h2{font-size:18px;margin:0 0 8px}
+#panel section{border-bottom:2px solid var(--sky);padding-bottom:14px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.three button,.two button{padding:6px 4px;line-height:1.25}
+.s{display:block;margin-top:12px}
+.s span{display:flex;justify-content:space-between}
+.s output{font-weight:700}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--blue);display:block}
+input[type=text]{font:inherit;width:100%;height:46px;border:2px solid var(--line);border-radius:10px;padding:0 12px;color:inherit;background:#fff}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--blue)}
+summary::before{content:"＋";margin-right:6px}details[open]>summary::before{content:"－"}
+#save{width:100%;margin-top:12px;position:sticky;bottom:10px;z-index:2;box-shadow:0 0 0 6px #fff}
+#after{background:var(--sky);border-radius:12px;padding:12px 16px;margin-top:12px}
+#after ol{margin:4px 0 0;padding-left:1.4em}
+@media(max-width:1080px){#edit{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.start{grid-template-columns:minmax(0,1fr)}#views{grid-template-columns:minmax(0,1fr)}.stage{height:300px}#edit{padding:12px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><h1>文字圖片變 3D</h1><button id="goHome" hidden>🏠 回首頁</button></header>
+<input type="file" id="file" accept="image/*" hidden>
+
+<main id="home">
+  <div class="start">
+  <div id="typeCard">
+    <h2>打字變立體</h2>
+    <p>直接輸入文字，選喜歡的字型</p>
+    <div class="row mid"><button class="big" id="typeGo">開始打字</button></div>
+  </div>
+  <div id="drop">
+    <h2>圖片變立體</h2>
+    <p>拖曳圖片到這裡，或複製圖片後按 Ctrl + V 貼上</p>
+    <div class="row mid"><button class="big" id="pick">選擇 JPG 或 PNG 圖片</button><button id="sample">用範例試試看</button></div>
+  </div>
+  </div>
+  <div class="row mid" style="margin-top:18px"><button id="resume" hidden>繼續剛剛的作品</button></div>
+  <h3>怎樣的圖片最漂亮？</h3>
+  <ul>
+    <li><b>電腦畫圖：</b>白色背景，用粗的筆畫。</li>
+    <li><b>紙上的畫：</b>用黑色粗簽字筆畫，拍照時光線要亮，並把紙拍滿整個畫面。</li>
+  </ul>
+  <p>圖片和打的字只在這台電腦上處理，不會上傳。網路字型會從 Google 字型網站下載，需要連上網路。</p>
+</main>
+
+<main id="edit" hidden>
+  <div id="views">
+    <div id="msg" role="status"></div>
+    <div class="view"><h2>橘色的地方會變立體</h2>
+      <div class="stage"><canvas id="c2" width="10" height="10"></canvas></div>
+      <div class="row"><button id="tErase" aria-pressed="true">橡皮擦</button><button id="tRect" aria-pressed="false">框選留下</button><button id="undo">復原</button></div>
+    </div>
+    <div class="view"><h2>3D 預覽（拖曳可以旋轉）</h2>
+      <div class="stage"><canvas id="c3"></canvas></div>
+      <div class="row"><button id="vTilt">斜斜看</button><button id="vTop">從上面看</button><button id="zIn">放大</button><button id="zOut">縮小</button></div>
+    </div>
+  </div>
+  <div id="panel">
+    <section id="secText" hidden><h2>1. 輸入文字，選字型</h2>
+      <textarea id="txt" maxlength="60" aria-label="要變立體的文字" placeholder="在這裡打字，按 Enter 換行"></textarea>
+      <div id="fonts"></div>
+      <div class="two"><button id="fLocal">找電腦裡的字型</button><button id="fFile">加入字型檔</button></div>
+      <select id="fSel" aria-label="電腦裡的字型" hidden></select>
+      <input type="file" id="fInput" accept=".ttf,.otf,.woff,.woff2" hidden>
+      <p id="note" role="status"></p>
+      <div class="two" id="gDir" style="margin-top:12px"><button data-v="h">橫寫</button><button data-v="v">直寫</button></div>
+      <label class="s"><span>字的間隔<output id="oGap"></output></span><input type="range" id="gap" min="-40" max="60" step="2" value="0"></label>
+    </section>
+    <section id="secImg"><h2>1. 哪個部分要變立體？</h2>
+      <div class="two" id="gPick"><button data-v="auto">自動</button><button data-v="photo">紙上的畫（照片）</button><button data-v="dark">深色的部分</button><button data-v="light">淺色的部分</button></div>
+      <label class="s"><span>抓取範圍<output id="oSens"></output></span><input type="range" id="sens" min="-50" max="50" value="0"></label>
+    </section>
+    <section><h2>2. 要不要底板？</h2>
+      <div class="three" id="gBase"><button data-v="none">不要底板</button><button data-v="outline">沿著圖案</button><button data-v="rect">長方形</button></div>
+      <label class="s"><span>最長邊<output id="oSize"></output></span><input type="range" id="size" min="20" max="200" step="5" value="80"></label>
+      <label class="s"><span>圖案高度<output id="oH"></output></span><input type="range" id="H" min="1" max="30" step="0.5" value="5"></label>
+      <label class="s" id="lB"><span>底板厚度<output id="oB"></output></span><input type="range" id="B" min="1" max="10" step="0.5" value="2"></label>
+      <details><summary>更多調整</summary>
+        <label class="s"><span>線條加粗<output id="oBold"></output></span><input type="range" id="bold" min="0" max="4" step="0.1" value="0"></label>
+        <label class="s"><span>邊緣平滑<output id="oSmooth"></output></span><input type="range" id="smooth" min="0" max="6" step="0.5" value="1"></label>
+        <label class="s"><span>清除小雜點<output id="oNoise"></output></span><input type="range" id="noise" min="0" max="50" value="8"></label>
+        <label class="s" id="lM"><span>底板多留的邊<output id="oM"></output></span><input type="range" id="M" min="1" max="15" step="0.5" value="3"></label>
+        <button id="reset" style="margin-top:12px">全部調回原本的設定</button>
+      </details>
+    </section>
+    <h2>3. 存檔</h2>
+    <label>檔案名稱<input type="text" id="name" maxlength="60"></label>
+    <button class="big" id="save">下載 STL</button>
+    <div id="after" hidden><b>下載好了！放進 Tinkercad：</b><ol><li>打開你的 3D 設計</li><li>按右上角的「匯入」</li><li>選剛剛下載的 .stl 檔案，再按「匯入」</li></ol></div>
+  </div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const WORK=900, ISO=.5;
+const DEF={pick:'auto',base:'none',sens:0,size:80,H:5,B:2,bold:0,smooth:1,noise:8,M:3};
+const S={...DEF};
+let textMode=false,nameEdited=false,img=null,W=0,HH=0,pix=null,raws={},ops=[],tool='erase',mesh=null,timer=0;
+
+/* ---------- 影像處理 ---------- */
+function otsu(f){
+  const h=new Float64Array(256);let n=0,sum=0;
+  for(const v of f){const i=Math.min(255,Math.max(0,v*255|0));h[i]++;n++;sum+=i}
+  let wb=0,sb=0,best=-1,a=0,b=0;
+  for(let i=0;i<256;i++){wb+=h[i];if(!wb)continue;const wf=n-wb;if(!wf)break;sb+=i*h[i];
+    const d=sb/wb-(sum-sb)/wf,v=wb*wf*d*d;
+    if(v>best*1.000001){best=v;a=b=i}else if(v>=best*.999999)b=i}
+  return ((a+b)/2+.5)/255;
+}
+function blur(f,w,h,s){
+  if(s<=0)return f;
+  const r=Math.ceil(s*3),k=[];let t=0;
+  for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*s*s));k.push(v);t+=v}
+  const a=new Float32Array(f.length),b=new Float32Array(f.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let i=-r;i<=r;i++){const q=x+i<0?0:x+i>=w?w-1:x+i;v+=k[i+r]*f[y*w+q]}a[y*w+x]=v/t}
+  for(let y=0;y<h;y++)for(let i=-r;i<=r;i++){const q=y+i<0?0:y+i>=h?h-1:y+i,c=k[i+r]/t;for(let x=0;x<w;x++)b[y*w+x]+=c*a[q*w+x]}
+  return b;
+}
+/* 每個像素「像不像圖案」0~1，和建議門檻 */
+function rawField(pick){
+  if(raws[pick])return raws[pick];
+  const n=W*HH,f=new Float32Array(n),al=new Float32Array(n),lum=new Float32Array(n);let clear=0;
+  for(let i=0;i<n;i++){const a=al[i]=pix[i*4+3]/255;if(a<.5)clear++;lum[i]=(.3*pix[i*4]+.59*pix[i*4+1]+.11*pix[i*4+2])/255}
+  const seen=()=>{const o=[];for(let i=0;i<n;i++)if(al[i]>.5)o.push(f[i]);return o.length?o:f};
+  let thr=.5;
+  if(pick==='auto'&&clear>n*.01){f.set(al)}
+  else if(pick==='auto'){
+    const e=[[],[],[]],add=i=>{for(let c=0;c<3;c++)e[c].push(pix[i*4+c])};
+    for(let x=0;x<W;x++){add(W+x);add((HH-2)*W+x)}for(let y=0;y<HH;y++){add(y*W+1);add(y*W+W-2)}
+    const bg=e.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);
+    for(let i=0;i<n;i++)f[i]=Math.min(1,Math.max(Math.abs(pix[i*4]-bg[0]),Math.abs(pix[i*4+1]-bg[1]),Math.abs(pix[i*4+2]-bg[2]))/255);
+    thr=Math.min(.5,Math.max(.1,otsu(f)*.75));
+  }else if(pick==='photo'){
+    /* 估計紙張亮度，扣掉陰影 */
+    const q=Math.max(8,Math.round(Math.max(W,HH)/36)),bw=Math.ceil(W/q),bh=Math.ceil(HH/q);let g=new Float32Array(bw*bh);
+    for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){const v=[];
+      for(let y=by*q;y<Math.min(HH,by*q+q);y+=2)for(let x=bx*q;x<Math.min(W,bx*q+q);x+=2)v.push(lum[y*W+x]);
+      v.sort((a,b)=>a-b);g[by*bw+bx]=v[v.length*.85|0]}
+    const m=new Float32Array(g.length);
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let v=0;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<bw&&Y<bh)v=Math.max(v,g[Y*bw+X])}m[y*bw+x]=v}
+    g=blur(m,bw,bh,2);
+    for(let y=0;y<HH;y++)for(let x=0;x<W;x++){
+      const u=Math.min(bw-1,Math.max(0,x/q-.5)),v=Math.min(bh-1,Math.max(0,y/q-.5)),x0=u|0,y0=v|0,x1=Math.min(bw-1,x0+1),y1=Math.min(bh-1,y0+1),p=u-x0,r=v-y0;
+      const b=(g[y0*bw+x0]*(1-p)+g[y0*bw+x1]*p)*(1-r)+(g[y1*bw+x0]*(1-p)+g[y1*bw+x1]*p)*r;
+      f[y*W+x]=Math.min(1,Math.max(0,1-lum[y*W+x]/Math.max(.05,b)))*al[y*W+x]}
+    thr=Math.min(.5,Math.max(.2,otsu(f)));
+  }else{
+    for(let i=0;i<n;i++)f[i]=pick==='dark'?1-lum[i]:lum[i];
+    thr=Math.min(.95,Math.max(.05,otsu(seen())));
+    for(let i=0;i<n;i++)f[i]*=al[i];
+  }
+  return raws[pick]={f,thr};
+}
+function opsMask(){
+  if(!ops.length)return null;
+  const c=document.createElement('canvas');c.width=W;c.height=HH;const g=c.getContext('2d',{willReadFrequently:true});
+  g.fillStyle='#fff';g.fillRect(0,0,W,HH);g.fillStyle=g.strokeStyle='#000';g.lineCap=g.lineJoin='round';
+  for(const o of ops){
+    if(o.t==='rect'){g.beginPath();g.rect(0,0,W,HH);g.rect(o.x,o.y,o.w,o.h);g.fill('evenodd')}
+    else{g.lineWidth=o.r*2;g.beginPath();o.p.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));if(o.p.length<2)g.lineTo(o.p[0][0]+.1,o.p[0][1]);g.stroke()}
+  }
+  return g.getImageData(0,0,W,HH).data;
+}
+/* 移除小雜點、補小洞（圖案四連通、背景八連通，和描邊規則一致） */
+function clean(f,w,h,minA){
+  const n=w*h,seen=new Uint8Array(n),st=new Int32Array(n);
+  for(let s=0;s<n;s++){if(seen[s])continue;
+    const on=f[s]>ISO,lim=on?minA:minA/2;let a=0,b=0;st[b++]=s;seen[s]=1;
+    while(a<b){const i=st[a++],x=i%w,y=i/w|0;
+      for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){if(!j&&!k||on&&j&&k)continue;const X=x+k,Y=y+j;if(X<0||Y<0||X>=w||Y>=h)continue;
+        const q=Y*w+X;if(!seen[q]&&(f[q]>ISO)===on){seen[q]=1;st[b++]=q}}}
+    if(b<lim)for(let i=0;i<b;i++)f[st[i]]=on?ISO-.1:ISO+.1;
+  }
+}
+/* 到圖案的距離（像素） */
+function distTo(on,w,h){
+  const INF=1e12,d=new Float64Array(w*h),m=Math.max(w,h),v=new Int32Array(m),z=new Float64Array(m+1),g=new Float64Array(m);
+  for(let i=0;i<d.length;i++)d[i]=on(i)?0:INF;
+  const run=(o,step,len)=>{for(let i=0;i<len;i++)g[i]=d[o+i*step];let k=0;v[0]=0;z[0]=-INF;z[1]=INF;
+    for(let q=1;q<len;q++){let s;for(;;){const p=v[k];s=(g[q]+q*q-g[p]-p*p)/(2*(q-p));if(s<=z[k]&&k>0)k--;else break}
+      if(s<=z[k]){v[k]=q;z[k+1]=INF}else{k++;v[k]=q;z[k]=s;z[k+1]=INF}}
+    k=0;for(let q=0;q<len;q++){while(z[k+1]<q)k++;d[o+q*step]=(q-v[k])**2+g[v[k]]}};
+  for(let x=0;x<w;x++)run(x,w,h);for(let y=0;y<h;y++)run(y*w,1,w);
+  const r=new Float32Array(d.length);for(let i=0;i<r.length;i++)r[i]=Math.sqrt(d[i]);return r;
+}
+/* 圖案往外長 r 像素：回傳以 ISO 為界的場 */
+function grow(f,w,h,r){
+  const d=blur(distTo(i=>f[i]>ISO,w,h),w,h,1),o=new Float32Array(d.length);
+  for(let i=0;i<o.length;i++)o[i]=ISO+(r+.5-d[i])*.1;
+  for(let x=0;x<w;x++)o[x]=o[(h-1)*w+x]=0;for(let y=0;y<h;y++)o[y*w]=o[y*w+w-1]=0;
+  return o;
+}
+
+/* ---------- 描邊：marching squares，輸出 y 朝上、圖案在左邊的封閉線 ---------- */
+const T=0,R=1,Bt=2,L=3,CASE={8:[L,T],4:[T,R],2:[R,Bt],1:[Bt,L],7:[T,L],11:[R,T],13:[Bt,R],14:[L,Bt],12:[L,R],6:[T,Bt],3:[R,L],9:[Bt,T],10:[L,T,R,Bt],5:[T,R,Bt,L]};
+function contours(f,w,h){
+  const nx=new Int32Array(w*h*2).fill(-1),v=i=>f[i]-ISO||1e-5;
+  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const i=y*w+x;
+    const c=CASE[(v(i)>0?8:0)|(v(i+1)>0?4:0)|(v(i+w+1)>0?2:0)|(v(i+w)>0?1:0)];if(!c)continue;
+    const id=[i*2,(i+1)*2+1,(i+w)*2,i*2+1];for(let k=0;k<c.length;k+=2)nx[id[c[k]]]=id[c[k+1]]}
+  const out=[];
+  for(let s=0;s<nx.length;s++){if(nx[s]<0)continue;const p=[];let e=s;
+    while(nx[e]>=0){const i=e>>1,x=i%w,y=i/w|0,a=v(i),b=v(e&1?i+w:i+1),t=Math.min(.97,Math.max(.03,a/(a-b)));
+      p.push(e&1?[x,-(y+t)]:[x+t,-y]);const q=nx[e];nx[e]=-1;e=q}
+    if(p.length>2)out.push(p)}
+  return out;
+}
+function simplify(p,tol){
+  if(tol<=0||p.length<8)return p;
+  let far=0,m=-1;p.forEach((q,i)=>{const d=(q[0]-p[0][0])**2+(q[1]-p[0][1])**2;if(d>m){m=d;far=i}});
+  const q=[...p,p[0]],keep=new Uint8Array(q.length),st=[[0,far],[far,q.length-1]];keep[0]=keep[far]=1;
+  while(st.length){const [a,b]=st.pop(),A=q[a],B=q[b],dx=B[0]-A[0],dy=B[1]-A[1],l=dx*dx+dy*dy;let k=-1,mx=tol*tol;
+    for(let i=a+1;i<b;i++){let t=l?((q[i][0]-A[0])*dx+(q[i][1]-A[1])*dy)/l:0;t=t<0?0:t>1?1:t;
+      const d=(q[i][0]-A[0]-t*dx)**2+(q[i][1]-A[1]-t*dy)**2;if(d>mx){mx=d;k=i}}
+    if(k>0){keep[k]=1;st.push([a,k],[k,b])}}
+  const r=p.filter((_,i)=>keep[i]);return r.length>2?r:p;
+}
+
+/* ---------- 三角化：耳切法，保留每個頂點，讓側面和上下面完全對齊 ---------- */
+const area=p=>{let s=0;for(let i=0,j=p.length-1;i<p.length;j=i++)s+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return s/2};
+const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+function inside(q,p){let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>q[1])!==(p[j][1]>q[1])&&q[0]<(p[j][0]-p[i][0])*(q[1]-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r}
+function group(loops){
+  const o=loops.map(p=>({p,a:area(p)})),outs=o.filter(e=>e.a>0).map(e=>({...e,holes:[]})).sort((a,b)=>a.a-b.a);
+  for(const h of o)if(h.a<0){const t=outs.find(e=>e.a>-h.a&&inside(h.p[0],e.p));if(t)t.holes.push(h.p);else return null}
+  return outs;
+}
+function triangulate(outer,holes){
+  let ring=outer.slice();
+  const mx=h=>h.reduce((b,p,i)=>p[0]>h[b][0]?i:b,0);
+  for(const [h,k] of holes.map(h=>[h,mx(h)]).sort((a,b)=>b[0][b[1]][0]-a[0][a[1]][0])){
+    /* 從洞的最右點往右找看得到的外圈頂點搭橋 */
+    const m=h[k];let bx=Infinity,bi=-1;
+    for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];
+      if(a[1]<=m[1]&&b[1]>=m[1]&&a[1]!==b[1]){const x=a[0]+(m[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]);if(x>=m[0]&&x<bx){bx=x;bi=a[0]>b[0]?i:(i+1)%ring.length}}}
+    if(bi<0)return null;
+    const P=ring[bi],I=[bx,m[1]];let best=bi,bt=Infinity,bd=Infinity;
+    const lo=P[1]<m[1];
+    for(let i=0;i<ring.length;i++){const q=ring[i];if(q[0]<m[0]||q[0]>P[0]&&q[0]>bx)continue;
+      const [a,b,c]=lo?[m,P,I]:[m,I,P];
+      if(cross(a,b,q)<0||cross(b,c,q)<0||cross(c,a,q)<0)continue;
+      const pr=ring[(i+ring.length-1)%ring.length],nx=ring[(i+1)%ring.length];
+      const see=cross(pr,q,nx)>=0?cross(pr,q,m)>=0&&cross(q,nx,m)>=0:cross(pr,q,m)>=0||cross(q,nx,m)>=0;
+      if(!see)continue;
+      const t=Math.abs(q[1]-m[1])/(q[0]-m[0]||1e-12),d=q[0]-m[0];if(t<bt||t===bt&&d<bd){bt=t;bd=d;best=i}}
+    ring=[...ring.slice(0,best+1),...h.slice(k),...h.slice(0,k+1),...ring.slice(best)];
+  }
+  const n=ring.length,pv=new Int32Array(n),nx=new Int32Array(n),out=[];
+  for(let i=0;i<n;i++){pv[i]=(i+n-1)%n;nx[i]=(i+1)%n}
+  const reflex=new Uint8Array(n);let list=[];
+  const upd=i=>reflex[i]=cross(ring[pv[i]],ring[i],ring[nx[i]])<=0?1:0;
+  for(let i=0;i<n;i++)if(upd(i))list.push(i);
+  let left=n,i=0,miss=0;
+  while(left>3){
+    const a=pv[i],c=nx[i],A=ring[a],B=ring[i],C=ring[c];let ok=!reflex[i];
+    if(ok){const x0=Math.min(A[0],B[0],C[0]),x1=Math.max(A[0],B[0],C[0]),y0=Math.min(A[1],B[1],C[1]),y1=Math.max(A[1],B[1],C[1]);
+      for(const j of list){const q=ring[j];if(q[0]<x0||q[0]>x1||q[1]<y0||q[1]>y1||!reflex[j]||j===a||j===c||same(q,A)||same(q,B)||same(q,C))continue;
+        if(cross(A,B,q)>=0&&cross(B,C,q)>=0&&cross(C,A,q)>=0){ok=false;break}}}
+    if(ok){out.push(A,B,C);nx[a]=c;pv[c]=a;reflex[i]=0;left--;upd(a);upd(c);miss=0;i=nx[c];
+      if((left&255)===0)list=list.filter(j=>reflex[j])}
+    else{i=c;if(++miss>left)return null}
+  }
+  out.push(ring[pv[i]],ring[i],ring[nx[i]]);
+  let s=0;for(let k=0;k<out.length;k+=3)s+=Math.abs(cross(out[k],out[k+1],out[k+2]))/2;
+  const want=area(outer)+holes.reduce((t,h)=>t+area(h),0);
+  return Math.abs(s-want)<=1e-6*Math.max(1,want)?out:null;
+}
+function fill(loops){const g=group(loops);if(!g)return null;const r=[];for(const e of g){const t=triangulate(e.p,e.holes);if(!t)return null;for(const q of t)r.push(q)}return r}
+
+/* ---------- 組成立體 ---------- */
+function build(shape,base,k,ox,oy,h,b){
+  const v=[],mm=(p,z)=>v.push((p[0]-ox)*k,(p[1]-oy)*k,z);
+  const cap=(t,z,up)=>{for(let i=0;i<t.length;i+=3){mm(t[i],z);mm(t[i+(up?1:2)],z);mm(t[i+(up?2:1)],z)}};
+  const wall=(ls,z0,z1)=>{for(const p of ls)for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length];mm(a,z0);mm(c,z0);mm(c,z1);mm(a,z0);mm(c,z1);mm(a,z1)}};
+  const top=fill(shape);if(!top)return null;
+  if(!base){cap(top,0,false);wall(shape,0,h);cap(top,h,true)}
+  else{const bot=fill(base),mid=fill([...base,...shape.map(p=>p.slice().reverse())]);if(!bot||!mid)return null;
+    cap(bot,0,false);wall(base,0,b);cap(mid,b,true);wall(shape,b,b+h);cap(top,b+h,true)}
+  return new Float32Array(v);
+}
+/* 每一條邊都要剛好被兩個方向相反的面共用，才是密合的模型 */
+function watertight(v){
+  const ids=new Map(),e=new Map(),id=i=>{const s=v[i]+','+v[i+1]+','+v[i+2];let q=ids.get(s);if(q===undefined)ids.set(s,q=ids.size);return q};
+  for(let i=0;i<v.length;i+=9){const t=[id(i),id(i+3),id(i+6)];for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3];if(a===b)return false;const key=a<b?a*4e6+b:b*4e6+a,q=e.get(key)||[0,0];q[0]++;q[1]+=a<b?1:-1;e.set(key,q)}}
+  for(const q of e.values())if(q[1]!==0||q[0]%2)return false;return true;
+}
+function bounds(ls){let a=1/0,b=1/0,c=-1/0,d=-1/0;for(const p of ls)for(const q of p){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}return[a,b,c,d]}
+
+function compute(){
+  timer=0;mesh=null;
+  const {f,thr}=rawField(S.pick),t=thr*Math.pow(2,-S.sens/25),lim=Math.min(.98,t),om=opsMask();
+  const soft=Math.max(.04,Math.min(lim,1-lim)*.8);
+  let g=new Float32Array(W*HH);
+  for(let i=0;i<g.length;i++)g[i]=om&&om[i*4]<128?0:Math.min(1,Math.max(0,(f[i]-lim)/soft+.5));
+  g=blur(g,W,HH,S.smooth);clean(g,W,HH,S.noise*S.noise);
+  let x0=W,y0=HH,x1=-1,y1=-1,cnt=0;
+  for(let y=0;y<HH;y++)for(let x=0;x<W;x++)if(g[y*W+x]>ISO){cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(!cnt){paint(null);draw3();return say('找不到圖案。'+(textMode?'請先打字，或按「復原」。':'把「抓取範圍」往右拉，或換成「深色的部分」、「淺色的部分」試試。'),1)}
+  const span=Math.max(x1-x0,y1-y0)+1,px=span/S.size,bold=S.bold/2*px,mg=S.base==='none'?0:S.M*px;
+  const pad=Math.ceil(bold+(S.base==='outline'?mg:0))+4,w=W+pad*2,h=HH+pad*2;
+  let F=new Float32Array(w*h);for(let y=0;y<HH;y++)F.set(g.subarray(y*W,y*W+W),(y+pad)*w+pad);
+  if(bold>0)F=grow(F,w,h,bold);
+  paint(F,w,pad);
+  const rawS=contours(F,w,h);let rawB=null;
+  if(S.base==='outline'){
+    const o=contours(grow(F,w,h,mg),w,h).map(p=>({p,a:area(p)})).filter(e=>e.a>0);
+    rawB=o.filter(e=>!o.some(q=>q!==e&&q.a>e.a&&inside(e.p[0],q.p))).map(e=>e.p);
+  }else if(S.base==='rect'){
+    const [a,b,c,d]=bounds(rawS),r=Math.min(mg,3*px),p=[];
+    [[c+mg-r,b-mg+r,-90],[c+mg-r,d+mg-r,0],[a-mg+r,d+mg-r,90],[a-mg+r,b-mg+r,180]].forEach(([x,y,s])=>{for(let i=0;i<=8;i++){const u=(s+i*11.25)*Math.PI/180;p.push([x+r*Math.cos(u),y+r*Math.sin(u)])}});
+    rawB=[p];
+  }
+  let v=null,shape,pts=0;
+  for(const tol of [.3,.15,.06,0]){
+    shape=rawS.map(p=>simplify(p,tol));const base=rawB&&(S.base==='rect'?rawB:rawB.map(p=>simplify(p,tol)));
+    pts=shape.reduce((s,p)=>s+p.length,0);
+    if(pts>25000)break;
+    const bb=bounds(base||shape),k=S.size/Math.max(bb[2]-bb[0],bb[3]-bb[1]);
+    v=build(shape,base,k,(bb[0]+bb[2])/2,(bb[1]+bb[3])/2,S.H,S.B);
+    if(v&&watertight(v)){mesh={v,k,dim:[(bb[2]-bb[0])*k,(bb[3]-bb[1])*k,S.H+(base?S.B:0)]};break}
+    v=null;
+  }
+  draw3();
+  if(!mesh)return say(pts>25000?'圖片裡的雜點太多了。如果是照片，請選「紙上的畫（照片）」，或用「框選留下」只留圖案。':'這張圖片沒辦法做成密合的模型。請到「更多調整」把「邊緣平滑」調大一點。',1);
+  let per=0,ar=0;for(const p of shape){ar+=area(p);for(let i=0,j=p.length-1;i<p.length;j=i++)per+=Math.hypot(p[i][0]-p[j][0],p[i][1]-p[j][1])}
+  const thick=2*ar/per*mesh.k,parts=shape.filter(p=>area(p)>0).length,dim=mesh.dim.map(d=>Math.round(d*10)/10).join(' × ');
+  mesh.info={thick,parts,tris:mesh.v.length/9};
+  if(!textMode&&cnt>W*HH*.8)return say('幾乎整張圖都變成橘色了。試試「深色的部分」或「淺色的部分」。',1);
+  if(parts>150)return say(`有 ${parts} 個小碎塊，可能是雜點。把「清除小雜點」調大，或選「紙上的畫（照片）」。`,1);
+  if(thick<1)return say(`線條平均只有 ${thick.toFixed(1)} 公釐，印出來容易斷。到「更多調整」把線條加粗。`,1);
+  if(S.base==='outline'&&rawB.length>1)return say(`可以下載了，但底板分成 ${rawB.length} 塊。想連成一塊，到「更多調整」把「底板多留的邊」調大，或改用長方形底板。`);
+  if(S.base==='none'&&parts>1)return say(`可以下載了。大小 ${dim} 公釐。圖案分成 ${parts} 塊，想連在一起就加底板。`);
+  say(`可以下載了。大小 ${dim} 公釐，模型完全密合。`);
+}
+function say(t,w){$('msg').textContent=t;$('msg').className=w?'warn':'';$('save').disabled=!mesh}
+function later(){if(!img)return;clearTimeout(timer);timer=setTimeout(compute,90)}
+
+/* ---------- 2D 畫面 ---------- */
+const c2=$('c2'),g2=c2.getContext('2d');let layer=null;
+function paint(F,w,pad){
+  layer=document.createElement('canvas');layer.width=W;layer.height=HH;
+  if(F){const g=layer.getContext('2d'),d=g.createImageData(W,HH);
+    for(let y=0;y<HH;y++)for(let x=0;x<W;x++)if(F[(y+pad)*w+x+pad]>ISO)d.data.set([242,96,12,235],(y*W+x)*4);g.putImageData(d,0,0)}
+  show2();
+}
+function show2(live){
+  g2.clearRect(0,0,W,HH);g2.globalAlpha=.4;g2.drawImage(img,0,0,W,HH);g2.globalAlpha=1;if(layer)g2.drawImage(layer,0,0);
+  if(!live)return;
+  if(live.t==='rect'){g2.lineWidth=5;g2.strokeStyle='#0b6fb8';g2.setLineDash([16,10]);g2.strokeRect(live.x,live.y,live.w,live.h);g2.setLineDash([])}
+  else{g2.lineCap=g2.lineJoin='round';g2.strokeStyle='#fff';g2.lineWidth=live.r*2;g2.beginPath();live.p.forEach((p,i)=>i?g2.lineTo(...p):g2.moveTo(...p));if(live.p.length<2)g2.lineTo(live.p[0][0]+.1,live.p[0][1]);g2.stroke()}
+}
+let live=null,start=null;
+const at=e=>{const r=c2.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*HH/r.height]};
+c2.onpointerdown=e=>{if(!img)return;try{c2.setPointerCapture(e.pointerId)}catch{}start=at(e);live=tool==='erase'?{t:'erase',r:Math.max(W,HH)/45,p:[start]}:{t:'rect',x:start[0],y:start[1],w:0,h:0};show2(live)};
+c2.onpointermove=e=>{if(!live)return;const p=at(e);if(live.t==='erase')live.p.push(p);else Object.assign(live,{x:Math.min(p[0],start[0]),y:Math.min(p[1],start[1]),w:Math.abs(p[0]-start[0]),h:Math.abs(p[1]-start[1])});show2(live)};
+c2.onpointerup=()=>{if(!live)return;if(live.t==='erase'||live.w>10&&live.h>10)ops.push(live);live=null;show2();sync();later()};
+c2.onpointercancel=()=>{live=null;show2()};
+
+/* ---------- 3D 預覽（WebGL） ---------- */
+const c3=$('c3'),gl=c3.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});
+let yaw=-.5,pitch=.75,zoom=1,prog,buf,gbuf,U={},upl=null;
+if(gl){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+  prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;uniform vec4 a;uniform vec4 e;uniform float cz;varying vec3 m;
+vec3 r(vec3 q){vec2 h=vec2(a.x*q.x-a.y*q.y,a.y*q.x+a.x*q.y);return vec3(h.x,h.y*a.w+q.z*a.z,-h.y*a.z+q.z*a.w);}
+void main(){vec3 q=r(p-vec3(0.,0.,cz));m=r(n);float w=e.z-q.z,N=e.z*.05,F=e.z*6.;gl_Position=vec4(q.x*e.x,q.y*e.y,(w*(F+N)-2.*F*N)/(F-N),w);}`));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 m;uniform vec4 col;void main(){float l=col.a>.5?1.:.42+.6*max(0.,dot(normalize(m),normalize(vec3(-.35,.55,.75))));gl_FragColor=vec4(col.rgb*l,1.);}`));
+  gl.linkProgram(prog);gl.useProgram(prog);for(const k of ['a','e','cz','col'])U[k]=gl.getUniformLocation(prog,k);
+  buf=gl.createBuffer();gbuf=gl.createBuffer();
+  const l=[];for(let i=-10;i<=10;i++)l.push(i*10,-100,-.05,0,0,1,i*10,100,-.05,0,0,1,-100,i*10,-.05,0,0,1,100,i*10,-.05,0,0,1);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(l),gl.STATIC_DRAW);
+}
+function draw3(){
+  if(!gl)return;
+  const w=c3.clientWidth,h=c3.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;
+  if(c3.width!==(w*d|0)||c3.height!==(h*d|0)){c3.width=w*d|0;c3.height=h*d|0}
+  gl.viewport(0,0,c3.width,c3.height);gl.clearColor(.95,.97,.98,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(mesh&&upl!==mesh){const v=mesh.v,o=new Float32Array(v.length*2);
+    for(let i=0;i<v.length;i+=9){const a=v[i+3]-v[i],b=v[i+4]-v[i+1],c=v[i+5]-v[i+2],x=v[i+6]-v[i],y=v[i+7]-v[i+1],z=v[i+8]-v[i+2],n=[b*z-c*y,c*x-a*z,a*y-b*x],l=Math.hypot(...n)||1;
+      for(let j=0;j<3;j++)o.set([v[i+j*3],v[i+j*3+1],v[i+j*3+2],n[0]/l,n[1]/l,n[2]/l],(i+j*3)*2)}
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,o,gl.STATIC_DRAW);upl=mesh}
+  const D=mesh?mesh.dim:[80,80,5],rad=Math.hypot(...D)/2,asp=w/h,f=2,dist=rad*2.3/zoom*Math.max(1,1/asp)+D[2]/2;
+  gl.uniform4f(U.a,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));gl.uniform4f(U.e,f/asp,f,dist,0);gl.uniform1f(U.cz,D[2]/2);
+  const go=(b,mode,n,c)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);for(const [i,k] of ['p','n'].entries()){const q=gl.getAttribLocation(prog,k);if(q<0)continue;gl.enableVertexAttribArray(q);gl.vertexAttribPointer(q,3,gl.FLOAT,false,24,i*12)}gl.uniform4f(U.col,...c);gl.drawArrays(mode,0,n)};
+  go(gbuf,gl.LINES,84,[.64,.8,.9,1]);if(mesh)go(buf,gl.TRIANGLES,mesh.v.length/3,[1,.45,.12,0]);
+}
+const ptr=new Map();let pinch=0;
+const setZoom=z=>{zoom=Math.min(6,Math.max(.4,z));draw3()};
+c3.onpointerdown=e=>{try{c3.setPointerCapture(e.pointerId)}catch{}ptr.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};
+c3.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];ptr.set(e.pointerId,n);
+  if(ptr.size===1){yaw+=(n[0]-o[0])*.01;pitch=Math.min(1.57,Math.max(-1.57,pitch+(n[1]-o[1])*.01));draw3()}
+  else{const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)setZoom(zoom*d/pinch);pinch=d}};
+c3.onpointerup=c3.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
+c3.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.001))},{passive:false});
+new ResizeObserver(draw3).observe(c3);
+$('vTilt').onclick=()=>{yaw=-.5;pitch=.75;zoom=1;draw3()};$('vTop').onclick=()=>{yaw=0;pitch=1.5708;zoom=1;draw3()};
+$('zIn').onclick=()=>setZoom(zoom*1.25);$('zOut').onclick=()=>setZoom(zoom/1.25);
+
+/* ---------- 載入圖片與介面 ---------- */
+function use(src,name,o={}){
+  textMode=!!o.text;
+  const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
+  if(!w||!h)return alertHome('這張圖片打不開，請換一張。');
+  const s=(o.text?1300:WORK)/Math.max(w,h);W=Math.max(8,Math.round(w*s));HH=Math.max(8,Math.round(h*s));
+  /* 大圖分次縮小，邊緣比較乾淨 */
+  let cur=src,cw=w,ch=h;
+  while(cw>W*2){const c=document.createElement('canvas');c.width=cw=Math.ceil(cw/2);c.height=ch=Math.ceil(ch/2);c.getContext('2d').drawImage(cur,0,0,cw,ch);cur=c}
+  img=document.createElement('canvas');img.width=W;img.height=HH;const g=img.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(cur,0,0,W,HH);
+  pix=g.getImageData(0,0,W,HH).data;raws={};ops=[];layer=null;c2.width=W;c2.height=HH;
+  $('after').hidden=true;
+  if(!o.keep){Object.assign(S,DEF);yaw=-.5;pitch=.75;zoom=1}
+  if(!o.keep||!nameEdited){$('name').value=name;nameEdited=false}
+  if(!o.keep||$('edit').hidden)go(true);sync();say('正在製作模型…');later();
+}
+const dropP=document.querySelector('#drop p'),dropText=dropP.textContent;
+function alertHome(t){go(false);dropP.textContent=t}
+function load(file){
+  if(!file)return;
+  if(!/^image\//.test(file.type)&&!/\.(jpe?g|png|webp|bmp|gif)$/i.test(file.name||''))return alertHome('這不是圖片檔，請選 JPG 或 PNG。');
+  const u=URL.createObjectURL(file),i=new Image(),n=(file.name||'').replace(/\.[^.]+$/,'');
+  i.onload=()=>{use(i,!n||n==='image'?'我的模型':n);URL.revokeObjectURL(u)};
+  i.onerror=()=>{URL.revokeObjectURL(u);alertHome('這張圖片打不開，請另存成 JPG 或 PNG 再試一次。')};i.src=u;
+}
+function go(e){$('home').hidden=e;$('edit').hidden=!e;$('goHome').hidden=!e;$('resume').hidden=!img;dropP.textContent=dropText;scrollTo(0,0);if(e)draw3()}
+$('goHome').onclick=()=>go(false);$('resume').onclick=()=>go(true);
+$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('sample').onclick=()=>{const c=document.createElement('canvas');c.width=1000;c.height=520;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1000,520);g.fillStyle='#1b4f9c';g.textAlign='center';g.textBaseline='middle';g.font='900 300px "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';g.fillText('創客',500,270);use(c,'範例')};
+let dragN=0;
+addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('drop').classList.add('over')});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('drop').classList.remove('over')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').classList.remove('over');load(e.dataTransfer.files[0])});
+addEventListener('paste',e=>{const f=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(f){e.preventDefault();load(f.getAsFile())}else if($('edit').hidden&&!textMode)alertHome('剪貼簿裡沒有圖片，請先複製圖片再貼上。')});
+
+const mmT=v=>v+' 公釐',FMT={sens:v=>v>0?'多 '+v:v<0?'少 '+-v:'剛好',size:mmT,H:mmT,B:mmT,bold:v=>v?'+'+mmT(v):'不加粗',smooth:v=>v,noise:v=>v,M:mmT};
+function sync(){
+  for(const k in FMT){$(k).value=S[k];$('o'+k[0].toUpperCase()+k.slice(1)).textContent=FMT[k](S[k])}
+  for(const [g,k] of [['gPick','pick'],['gBase','base']])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v===S[k]);
+  $('secText').hidden=!textMode;$('secImg').hidden=textMode;
+  $('lB').hidden=$('lM').hidden=S.base==='none';$('undo').disabled=!ops.length;
+  $('tErase').setAttribute('aria-pressed',tool==='erase');$('tRect').setAttribute('aria-pressed',tool==='rect');
+}
+for(const k in FMT)$(k).oninput=e=>{S[k]=+e.target.value;sync();later()};
+for(const [g,k] of [['gPick','pick'],['gBase','base']])$(g).onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.v;sync();later()}};
+$('tErase').onclick=()=>{tool='erase';sync()};$('tRect').onclick=()=>{tool='rect';sync()};
+$('undo').onclick=()=>{ops.pop();sync();later()};
+$('reset').onclick=()=>{Object.assign(S,DEF);sync();later()};
+function stl(v){
+  const n=v.length/9,b=new ArrayBuffer(84+n*50),d=new DataView(b);d.setUint32(80,n,true);
+  for(let i=0,o=84;i<v.length;i+=9,o+=50){const a=v[i+3]-v[i],q=v[i+4]-v[i+1],c=v[i+5]-v[i+2],x=v[i+6]-v[i],y=v[i+7]-v[i+1],z=v[i+8]-v[i+2],m=[q*z-c*y,c*x-a*z,a*y-q*x],l=Math.hypot(...m)||1;
+    for(let j=0;j<3;j++)d.setFloat32(o+j*4,m[j]/l,true);for(let j=0;j<9;j++)d.setFloat32(o+12+j*4,v[i+j],true)}
+  return b;
+}
+$('save').onclick=()=>{
+  if(timer){clearTimeout(timer);compute()}if(!mesh)return;
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([stl(mesh.v)],{type:'model/stl'}));
+  a.href=u;a.download=($('name').value.trim().replace(/[\\/:*?"<>|]/g,'_')||'我的模型')+'.stl';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  $('after').hidden=false;
+};
+/* ---------- 打字變立體 ---------- */
+/* n 顯示名稱、f 字型、w 粗細、q Google 字型、en 只有英文數字 */
+const FONTS=[
+ {n:'圓體',f:'Huninn',w:400,q:'Huninn'},
+ {n:'粗黑體',f:'Noto Sans TC',w:900,q:'Noto+Sans+TC:wght@900'},
+ {n:'粗圓黑體',f:'Chiron GoRound TC',w:900,q:'Chiron+GoRound+TC:wght@900'},
+ {n:'粗宋體',f:'Noto Serif TC',w:900,q:'Noto+Serif+TC:wght@900'},
+ {n:'手寫（芫荽）',f:'Iansui',w:400,q:'Iansui'},
+ {n:'文楷',f:'LXGW WenKai TC',w:700,q:'LXGW+WenKai+TC:wght@700'},
+ {n:'窄標題',f:'WDXL Lubrifont TC',w:400,q:'WDXL+Lubrifont+TC'},
+ {n:'古典宋體',f:'Cactus Classical Serif',w:400,q:'Cactus+Classical+Serif'},
+ {n:'注音圓體',f:'Bpmf Huninn',w:400,q:'Bpmf+Huninn'},
+ {n:'注音楷體',f:'Bpmf Zihi Kai Std',w:400,q:'Bpmf+Zihi+Kai+Std'},
+ {n:'Fredoka',f:'Fredoka',w:700,q:'Fredoka:wght@700',en:1},
+ {n:'Luckiest Guy',f:'Luckiest Guy',w:400,q:'Luckiest+Guy',en:1},
+ {n:'Bungee',f:'Bungee',w:400,q:'Bungee',en:1},
+ {n:'Lobster',f:'Lobster',w:400,q:'Lobster',en:1},
+ {n:'Pacifico',f:'Pacifico',w:400,q:'Pacifico',en:1},
+ {n:'Press Start 2P',f:'Press Start 2P',w:400,q:'Press+Start+2P',en:1},
+ {n:'Black Ops One',f:'Black Ops One',w:400,q:'Black+Ops+One',en:1}];
+const PC=[['微軟正黑體','Microsoft JhengHei',700],['標楷體','DFKai-SB',700],['新細明體','PMingLiU',700],['蘋方','PingFang TC',600],['Arial Black','Arial Black',900,1],['Impact','Impact',400,1],['Comic Sans','Comic Sans MS',700,1]];
+const TX={s:'你好',font:FONTS[0],dir:'h',gap:0};
+let seq=0,netState=0,textTimer=0;
+const back='"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif';
+const spec=(f,px)=>`${f.w} ${px}px "${f.f}",${back}`;
+const chars=s=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('zh').segment(s)].map(x=>x.segment):[...s];
+{ /* 找出這台電腦有的常用字型 */
+  const g=document.createElement('canvas').getContext('2d'),m=f=>{g.font='40px '+f;return g.measureText('mmWWiil@09').width};
+  for(const [n,f,w,en] of PC)if(['monospace','serif'].every(b=>m(`"${f}",${b}`)!==m(b)))FONTS.push({n,f,w,en,pc:1});
+}
+function netFonts(){
+  if(netState)return netReady;netState=1;
+  return netReady=new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';
+    l.href='https://fonts.googleapis.com/css2?'+FONTS.filter(f=>f.q).map(f=>'family='+f.q).join('&')+'&display=swap';
+    const end=v=>{if(netState!==1)return;netState=v;clearTimeout(t);drawFonts();ok()},t=setTimeout(()=>end(3),12000);
+    l.onload=()=>end(2);l.onerror=()=>end(3);document.head.append(l)});
+}
+let netReady=null;
+function drawFonts(){
+  const box=$('fonts'),top=box.scrollTop;box.textContent='';
+  const add=(title,list)=>{if(!list.length)return;const h=document.createElement('h3');h.textContent=title;const d=document.createElement('div');d.className='two';
+    for(const f of list){const b=document.createElement('button'),e=document.createElement('b'),s=document.createElement('small');
+      e.textContent=f.en?'Abc 123':'創意 Aa';e.style.fontFamily=`"${f.f}",${back}`;e.style.fontWeight=f.w;s.textContent=f.n;b.append(e,s);
+      b.disabled=!!f.q&&netState===3;b.setAttribute('aria-pressed',f===TX.font);
+      b.onclick=()=>{TX.font=f;$('fSel').value='';drawFonts();renderText()};d.append(b)}
+    box.append(h,d)};
+  add('我加入的字型',FONTS.filter(f=>f.mine));
+  const pc=()=>add('電腦裡的字型',FONTS.filter(f=>f.pc));if(netState===3)pc();
+  add(netState===3?'網路字型（現在沒有網路）':'中文字型',FONTS.filter(f=>f.q&&!f.en));add('英文和數字',FONTS.filter(f=>f.q&&f.en));if(netState!==3)pc();
+  box.scrollTop=top;
+}
+/* 把文字畫成透明底的圖，再交給同一套轉檔流程 */
+function textCanvas(){
+  const lines=TX.s.replace(/\s+$/,'').split('\n').map(chars),n=Math.max(...lines.map(l=>l.length),lines.length,1),px=Math.round(Math.min(420,3600/n));
+  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});g.font=spec(TX.font,px);
+  const gap=TX.gap/100*px,wd=l=>l.reduce((t,ch)=>t+g.measureText(ch).width+gap,-gap),lh=px*1.2+Math.min(0,gap),m=px;
+  const v=TX.dir==='v',colW=Math.max(px,...lines.flat().map(ch=>g.measureText(ch).width))+Math.max(gap,-px*.3)+px*.1,wide=Math.max(1,...lines.map(wd));
+  c.width=Math.ceil((v?colW*lines.length:wide)+m*2);c.height=Math.ceil((v?n*(px*1.05+gap):lh*lines.length)+m*2);
+  g.font=spec(TX.font,px);g.textBaseline='alphabetic';g.fillStyle='#1b4f9c';
+  lines.forEach((l,i)=>{
+    if(v){g.textAlign='center';l.forEach((ch,j)=>g.fillText(ch,m+colW*(lines.length-1-i+.5),m+j*(px*1.05+gap)+px*.88))}
+    else{const y=m+i*lh+px*.95;let x=m+(wide-wd(l))/2;
+      if(!gap){g.textAlign='center';g.fillText(l.join(''),m+wide/2,y)}
+      else{g.textAlign='left';for(const ch of l){g.fillText(ch,x,y);x+=g.measureText(ch).width+gap}}}
+  });
+  const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;
+  const p=Math.ceil(Math.max(x1-x0,y1-y0)*.03)+4,o=document.createElement('canvas');o.width=x1-x0+1+p*2;o.height=y1-y0+1+p*2;o.getContext('2d').drawImage(c,p-x0,p-y0);return o;
+}
+async function renderText(){
+  const me=++seq,f=TX.font,uniq=[...new Set(chars(TX.s.replace(/\s/g,'')))];$('note').textContent='';
+  if(!uniq.length){clearTimeout(timer);timer=0;mesh=null;img=null;layer=null;ops=[];g2.clearRect(0,0,c2.width,c2.height);draw3();sync();$('after').hidden=true;return say('請先打字。',1)}
+  let miss=[];
+  if(f.q||f.mine){
+    if(f.q){say('正在下載字型…');await netFonts();if(me!==seq)return}
+    if(f.q&&netState===3){
+      TX.font=FONTS.find(x=>x.pc&&!x.en)||FONTS.find(x=>x.pc)||f;drawFonts();
+      if(TX.font===f)miss=uniq;else{await renderText();$('note').textContent='現在連不上網路字型，先改用電腦裡的字型。';return}
+    }else if(f.q){
+      try{const got=await Promise.race([Promise.all(uniq.map(ch=>document.fonts.load(`${f.w} 40px "${f.f}"`,ch))),new Promise((_,no)=>setTimeout(no,15000))]);miss=uniq.filter((_,i)=>!got[i].length)}
+      catch{miss=uniq}
+      if(me!==seq)return}
+  }else if(f.en)miss=uniq.filter(ch=>/[\u2e80-\u9fff\uf900-\ufaff\u3100-\u312f]/.test(ch));
+  if(miss.length)$('note').textContent=miss.length===uniq.length&&!f.en?'字型下載不完整，先用電腦的字型代替。請檢查網路，再選一次字型。':`這個字型沒有「${miss.slice(0,8).join('')}」，這些字會用別的字型代替。`;
+  const c=textCanvas();if(!c)return say('這些字畫不出來，請換一個字型。',1);
+  if(!textMode)return;
+  use(c,TX.s.trim().replace(/\s+/g,' ').slice(0,20),{text:true,keep:true});
+}
+const textSync=()=>{$('gap').value=TX.gap;$('oGap').textContent=TX.gap>0?'寬 '+TX.gap:TX.gap<0?'靠近 '+-TX.gap:'剛好';for(const b of $('gDir').children)b.setAttribute('aria-pressed',b.dataset.v===TX.dir)};
+const textLater=()=>{clearTimeout(textTimer);textTimer=setTimeout(renderText,250)};
+$('typeGo').onclick=()=>{
+  if(!textMode){Object.assign(S,DEF);nameEdited=false;img=null;mesh=null;layer=null;ops=[];g2.clearRect(0,0,c2.width,c2.height)}
+  textMode=true;$('txt').value=TX.s;go(true);sync();textSync();drawFonts();renderText();$('txt').focus({preventScroll:true});$('txt').select()};
+$('txt').oninput=e=>{TX.s=e.target.value;textLater()};
+$('gap').oninput=e=>{TX.gap=+e.target.value;textSync();textLater()};
+$('gDir').onclick=e=>{const b=e.target.closest('button');if(b){TX.dir=b.dataset.v;textSync();renderText()}};
+$('name').oninput=()=>nameEdited=true;
+$('fLocal').onclick=async()=>{
+  if(!window.queryLocalFonts){$('note').textContent='這個瀏覽器不能列出電腦裡的字型。請用電腦版 Chrome 或 Edge，或按「加入字型檔」。';return}
+  try{const list=[...new Set((await queryLocalFonts()).map(f=>f.family))].sort((a,b)=>a.localeCompare(b,'zh-Hant')),s=$('fSel');
+    if(!list.length)throw 0;
+    s.textContent='';s.append(new Option(`選擇電腦裡的字型（${list.length} 種）`,''));for(const f of list)s.append(new Option(f,f));s.hidden=false;s.focus();$('note').textContent=''}
+  catch{$('note').textContent='沒有拿到字型清單。請在瀏覽器跳出詢問時按「允許」，或按「加入字型檔」。'}
+};
+$('fSel').onchange=e=>{const f=e.target.value;if(f){TX.font={n:f,f,w:700};drawFonts();renderText()}};
+$('fFile').onclick=()=>$('fInput').click();
+$('fInput').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{const f={n:file.name.replace(/\.[^.]+$/,''),f:'mine'+Date.now(),w:400,mine:1},face=new FontFace(f.f,await file.arrayBuffer());await face.load();document.fonts.add(face);FONTS.unshift(f);TX.font=f;drawFonts();$('fonts').scrollTop=0;renderText()}
+  catch{$('note').textContent='這個字型檔打不開，請選 .ttf 或 .otf 檔。'}};
+/* 給老師或開發者檢查用 */
+window.img2stl={use,TX,renderText,S,compute:()=>{clearTimeout(timer);compute();return mesh},stl,watertight,msg:()=>$('msg').textContent};
+sync();
+}
+</script>
+</body>
+</html>
