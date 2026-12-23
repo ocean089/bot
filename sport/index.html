@@ -67,6 +67,8 @@ input,textarea{font:inherit;user-select:text;-webkit-user-select:text}
 #teamCount span{color:#fff;font-weight:900;border-radius:10px;padding:2px 10px;border:2px solid var(--ink)}
 #roster{flex:1;overflow:auto;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;border-top:2px dashed #bbb;padding-top:6px}
 .pc{display:flex;align-items:center;gap:4px;border-radius:999px;padding:1px 10px 1px 1px;color:#fff;font-weight:700;font-size:13px;border:2px solid var(--ink)}
+.rmX{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:5px;border-radius:50%;background:rgba(0,0,0,.35);font-size:11px;line-height:1;cursor:pointer}
+.rmX:hover{background:#c92a2a}
 .pc img{width:26px;height:26px;border-radius:50%;background:#fff}
 .pc.off{opacity:.4}
 .emptyR{color:#777;font-size:14px;padding:8px}
@@ -802,9 +804,13 @@ function onJoin(cid,send,m){
   const cls=CLASSES.includes(m.cls)?m.cls:null,seat=m.seat|0;
   if(!cls||seat<1||seat>seatsOf(cls))return send({t:'err',msg:'班級或座號不正確'});
   const key=cls+'-'+seat;let p=H.players[key];
-  if(p&&p.cid&&p.cid!==cid&&p.online&&!p.bot)hostSend(p,{t:'kick',msg:'這個座號在別台平板登入了'});
+  if(m.dev&&H.ban&&H.ban[m.dev])return send({t:'err',msg:'老師已經把你移出這個房間了，請舉手問老師'});
+  // 同一個班級座號已經有人在線上：擋下後來的人（不要踢掉先進來的）；同一台平板重新連線則照常接回
+  if(p&&!p.bot&&p.cid&&p.cid!==cid){const alive=p.online&&Date.now()-p.seen<9000,same=m.dev&&p.dev&&m.dev===p.dev;
+    if(alive&&!same)return send({t:'err',msg:`${cls} ${seat} 號已經有人在用了！請確認自己的班級和座號，按下面的按鈕重新選`});
+    if(!same)hostSend(p,{t:'kick',msg:'這個座號在別台平板登入了'})}
   if(!p){p=H.players[key]=newPlayer(key,{cls,seat});p.team=smallestTeam();if(H.phase!=='lobby')feed(`${cls} ${seat}號 加入比賽！`,'#fff')}
-  p.bot=false;p.name=String(m.name||'').trim().slice(0,6)||`${cls}${seat}號`;p.av=(m.av|0)%AVS.length;p.cid=cid;p.send=send;p.online=true;p.seen=Date.now();H.CID[cid]=key;
+  p.bot=false;p.dev=m.dev||p.dev||null;p.name=String(m.name||'').trim().slice(0,6)||`${cls}${seat}號`;p.av=(m.av|0)%AVS.length;p.cid=cid;p.send=send;p.online=true;p.seen=Date.now();H.CID[cid]=key;
   send(youMsg(p));send({t:'ph',ph:H.phase});send({t:'look',on:!!H.look});
   if(H.phase==='play'){if(!p.q||(H.g&&H.g.mode==='leg'))giveQ(p);else hostSend(p,pubQ(p.q))}
   if(H.phase==='end'&&H.last)send(endMsg(p));
@@ -1108,9 +1114,18 @@ function buildLobby(){
 function renderRoster(){
   if(!$('#roster'))return;const tc=teamCount(),ps=plist();
   $('#teamCount').innerHTML=solo(H.cfg.mode)?`<span style="background:#7b4fd6">全班 ${ps.length} 人</span>`:Array.from({length:tc},(_,t)=>`<span style="background:${TEAMS[t][1]}">${TEAMS[t][0]} ${ps.filter(p=>p.team===t).length} 人</span>`).join('');
-  $('#roster').innerHTML=ps.length?ps.map(p=>`<button class="pc${p.online||p.bot?'':' off'}" data-k="${esc(p.key)}" title="點一下換隊" style="background:${solo(H.cfg.mode)?'#7b4fd6':TEAMS[p.team][1]}"><img src="${avURL(p.av,'#fff')}" alt="">${esc(dn(p))}</button>`).join(''):'<div class="emptyR">等同學加入中…（點同學的名字可以換隊）</div>';
+  $('#roster').innerHTML=ps.length?ps.map(p=>`<button class="pc${p.online||p.bot?'':' off'}" data-k="${esc(p.key)}" title="點一下換隊" style="background:${solo(H.cfg.mode)?'#7b4fd6':TEAMS[p.team][1]}"><img src="${avURL(p.av,'#fff')}" alt="">${esc(dn(p))}<span class="rmX" data-rm="${esc(p.key)}" title="移出房間">✕</span></button>`).join(''):'<div class="emptyR">等同學加入中…（點名字換隊，點 ✕ 移出房間）</div>';
+}
+function removePlayer(key){const p=H.players[key];if(!p)return;
+  if(!confirm(`要把「${dn(p)}」移出房間嗎？\n移出後，這台平板就不能再加入這個房間。`))return;
+  if(p.dev){H.ban=H.ban||{};H.ban[p.dev]=1}
+  if(!p.bot&&p.send)hostSend(p,{t:'kick',msg:'老師把你移出房間了，請舉手問老師'});
+  Object.keys(H.CID).forEach(c=>{if(H.CID[c]===key)delete H.CID[c]});
+  if(H.phase==='lobby'||!H.g)delete H.players[key];else{p.online=false;p.cid=null;p.q=null;p.removed=true}
+  renderRoster();toast(`已經把 ${dn(p)} 移出房間`);
 }
 document.addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();removePlayer(rm.dataset.rm);return}
   const b=e.target.closest('button');if(!b)return;const c=H.cfg;
   if(b.dataset.m){const tc0=teamCount();c.mode=b.dataset.m;ensureTeams(teamCount()!==tc0&&teamCount()>1);plist().forEach(p=>hostSend(p,youMsg(p)));saveCfg();buildLobby()}
   else if(b.dataset.t){const t=b.dataset.t;c.types=c.types.includes(t)?c.types.filter(x=>x!==t):[...c.types,t];if(!c.types.length)c.types=[t];saveCfg();buildLobby()}
@@ -1167,7 +1182,7 @@ function retryUI(){const b=$('#retryBar');if(!b)return;const r=H.retry||[];b.cla
 function startRetry(n){const src=wqSource(),list=Object.values(src).sort((a,b)=>b.n-a.n||Object.keys(b.who).length-Object.keys(a.who).length);
   if(!list.length)return toast('這場沒有錯題喔！');H.retry=list.slice(0,n||list.length).map(w=>w.q);H.rDeck=[];backToLobby();toast(`錯題練習 ${H.retry.length} 題，選好比賽就可以開始`)}
 function wqSource(){const m=H.wqMap||{};if(Object.keys(m).length)return m;return plist().some(p=>!p.bot)?{}:(H.wqBot||{})}
-function backToLobby(){H.phase='lobby';setTimeout(retryUI,0);H.g=null;hostAll({t:'ph',ph:'lobby'});$('#lobby').classList.remove('hide');$('#result').classList.add('hide');$('#cPause').classList.add('hide');$('#cEnd').classList.add('hide');bgm('lobby');renderRoster()}
+function backToLobby(){H.phase='lobby';plist().forEach(p=>{if(p.removed)delete H.players[p.key]});setTimeout(retryUI,0);H.g=null;hostAll({t:'ph',ph:'lobby'});$('#lobby').classList.remove('hide');$('#result').classList.add('hide');$('#cPause').classList.add('hide');$('#cEnd').classList.add('hide');bgm('lobby');renderRoster()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1800)}
 
 /* ---------- 成績單 ---------- */
@@ -1625,7 +1640,9 @@ function drawHud(c,t,g,now){
 const SS={get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 try{localStorage.removeItem('ks.me');localStorage.removeItem('ks.room')}catch(e){}
 const ME=Object.assign({cls:'',seat:0,name:'',av:rnd(AVS.length)},SS.get('ks.me',{}));
-function clearMe(){SS.del('ks.me');SS.del('ks.room');Object.assign(ME,{cls:'',seat:0,name:'',av:rnd(AVS.length)})}
+// 每個分頁一個裝置代號：用來分辨「同一台平板重新連線」和「別台平板用同一個座號」
+function devId(){let d=SS.get('ks.dev',null);if(!d){d=Math.random().toString(36).slice(2,12);SS.set('ks.dev',d)}return d}
+function clearMe(){SS.del('ks.me');SS.del('ks.room');SS.del('ks.dev');Object.assign(ME,{cls:'',seat:0,name:'',av:rnd(AVS.length)})}
 const P={conn:null,phase:'lobby',q:null,lock:false,fbUntil:0,pend:null,team:0,tc:'#2f7bf6',mode:'tug',lastMsg:0,kicked:false,retry:null,sndOn:false}; // 平板答題音效預設關閉，學生可按右上角打開
 function buildJoin(){
   $('#jCode').value=params.get('room')||SS.get('ks.room','')||'';
@@ -1668,7 +1685,7 @@ async function connectStudent(){
   const onLost=()=>{if(P.kicked||P.retry)return;$('#pLost').classList.remove('hide');try{P.conn&&P.conn.close()}catch(e){}P.conn=null;
     P.retry=setTimeout(async function again(){try{await connectStudent();P.retry=null;$('#pLost').classList.add('hide')}catch(e){P.retry=setTimeout(again,2500)}},1500)};
   const conn=await clientConnect(P.code,stuMsg,onLost);P.conn=conn;P.onLost=onLost;P.lastMsg=Date.now();
-  conn.send({t:'join',cls:ME.cls,seat:ME.seat,name:ME.name,av:ME.av});
+  conn.send({t:'join',cls:ME.cls,seat:ME.seat,name:ME.name,av:ME.av,dev:devId()});
   if(!P.hb)P.hb=setInterval(()=>{if(P.conn)P.conn.send({t:'hb'});if(P.conn&&Date.now()-P.lastMsg>7000&&P.onLost){P.onLost()}},2500);
 }
 function setWait(h,p,extra=''){$('#pMain').classList.add('hide');const w=$('#pWait');w.classList.remove('hide');w.innerHTML='';w.className='';
@@ -1687,7 +1704,8 @@ function stuMsg(m){P.lastMsg=Date.now();
   else if(m.t==='st')onSt(m);
   else if(m.t==='end')onEnd(m);
   else if(m.t==='kick'){P.kicked=true;$('#pLook').classList.add('hide');try{P.conn.close()}catch(e){}setWait('已經離線',m.msg)}
-  else if(m.t==='err'){setWait('加入失敗',m.msg)}
+  else if(m.t==='err'){P.kicked=true;try{P.conn&&P.conn.close()}catch(e){}P.conn=null;setWait('加入失敗',m.msg,'<button class="go" id="pBackJoin" style="margin-top:14px">← 回去重新選班級座號</button>');
+    $('#pBackJoin').onclick=()=>{P.kicked=false;$('#pLost').classList.add('hide');buildJoin();show('join');$('#jMsg').textContent='請選自己的班級和座號'}}
 }
 // 題目、選項字太大放不下時自動縮小，避免蓋到答案按鈕
 function fitQ(){const Q=$('#pQ'),t=Q.querySelector('.qt');
