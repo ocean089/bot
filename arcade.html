@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Padlet Arcade 製作步驟</title>
+<meta name="claude:search" content="Padlet Arcade 新版（Wildcard 為預設）的製作步驟頁。依序列出登入、寫描述、附檔、選年級與範本、建立、試玩、用對話修改、分享與開派對，附 55 個模板的玩法與適合領域、提示詞產生器與三到六年級英語遊戲作品連結。馬卡龍粉彩配色。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rubik:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffafc,#231d2b);--ink:light-dark(#3b3350,#f4eefa);--soft:light-dark(#6e6684,#c9c0d8);
+--pink:light-dark(#ffd6e3,#4a2f3f);--mint:light-dark(#d4f3e4,#24413a);--lav:light-dark(#e6defd,#352d4f);--lemon:light-dark(#fff1b8,#47402a);--sky:light-dark(#d5ecff,#253a50);--peach:light-dark(#ffe0cc,#4a3529);
+--card:light-dark(#ffffff,#2d2638);--line:light-dark(#eadff0,#4a4060);--acc:light-dark(#e2588a,#ff9cc0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,48px);font-weight:900;line-height:1.1}
+h2{font-size:clamp(24px,3.2vw,32px);font-weight:900}
+h3{font-size:18px;font-weight:700;margin:0 0 4px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--lav);padding:0 max(5vw,16px)}
+nav .scroll{display:flex;gap:4px;max-width:1100px;margin:0 auto;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:12px;font-weight:700;font-size:15px;border-radius:10px}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:none}
+.hero{background:var(--pink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(20px,4vw,48px);align-items:center}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.flow span{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700}
+.news{background:var(--card);border-radius:14px;padding:10px 14px;font-size:15px;max-width:60ch}
+svg.cab{width:100%;max-width:280px;justify-self:center;height:auto}
+.ui{display:inline-block;font:600 14px Rubik,"Noto Sans TC",sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;padding:1px 9px;margin:0 2px;white-space:nowrap}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.num{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 24px Rubik,sans-serif}
+.steps p{margin:0;color:var(--soft)}
+.steps .time{font:700 13px Rubik,"Noto Sans TC",sans-serif;color:var(--acc);margin-left:6px}
+.steps ul{margin:6px 0 0;padding-left:1.2em;color:var(--soft)}
+.builder{margin-top:12px;background:var(--sky);border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.fields{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fields .full{grid-column:1/-1}
+label{font-weight:700;display:block;margin-bottom:2px;font-size:15px}
+button,select,input{font:inherit;font-size:16px}
+select,input[type=text]{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:light-dark(#fff,#231d2b);padding:8px 16px;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.promptbox{background:var(--card);border-radius:12px;padding:12px;font-size:15.5px;white-space:pre-wrap;margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--soft)}
+.know{background:var(--mint)}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.kg div{background:var(--card);border-radius:16px;padding:14px 16px}
+.kg b{display:block;margin-bottom:2px}
+.kg p{margin:0;color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.chip{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:6px 16px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#231d2b)}
+.tgrp{margin-bottom:20px}.tgrp[hidden]{display:none}
+.thd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}.th{display:inline-block;padding:6px 14px;border-radius:12px;margin:0}.use{color:var(--soft);font-size:15px}.use b{color:var(--ink)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.tc[hidden]{display:none}
+.tc b{font-size:17px}.tc .en{display:block;font:600 13px Rubik,sans-serif;color:var(--soft)}
+.tc p{margin:4px 0 6px;font-size:15px;color:var(--soft)}
+.tt{display:flex;flex-wrap:wrap;gap:4px}.tt i{font-style:normal;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.dcol{display:flex;flex-direction:column;gap:8px}
+.dcol h3{margin:0;padding:8px 14px;border-radius:12px;font-size:17px}
+.dcard{display:block;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:44px}
+.dcard:hover{border-color:var(--acc)}
+.dcard b{display:block;font-size:17px}
+.dcard span{color:var(--soft);font-size:14.5px}
+@media(max-width:960px){.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.dg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero .wrap,.builder{grid-template-columns:minmax(0,1fr)}svg.cab{display:none}}
+@media(max-width:480px){.fields{grid-template-columns:minmax(0,1fr)}.steps>li{grid-template-columns:minmax(0,1fr)}.num{width:40px;height:40px;font-size:19px}}
+</style>
+</head>
+<body>
+<nav aria-label="章節"><div class="scroll">
+<a href="#how">製作步驟</a><a href="#know">要注意的事</a><a href="#tpl">模板介紹</a><a href="#demo">遊戲作品</a>
+</div></nav>
+
+<header class="hero band"><div class="wrap">
+<div>
+<h1>Padlet Arcade：照著做，40 分鐘完成一個課堂遊戲</h1>
+<div class="flow"><span>寫描述</span><span>按 Continue</span><span>試玩修改</span><span>分享</span></div>
+<p class="news"><b>2026 年 12 月 21 日官方改版：</b>Wildcard 變成預設的建立方式。現在只要寫一段描述，範本約 3 分鐘、客製遊戲約 10 分鐘就做好；修改改成用對話跟 AI 說。</p>
+</div>
+<svg class="cab" viewBox="0 0 320 400" role="img" aria-label="粉彩街機">
+<ellipse cx="160" cy="388" rx="118" ry="9" fill="#3b335022"/>
+<path d="M70 40 Q70 20 90 20 H230 Q250 20 250 40 V380 H70Z" fill="#fff6fa"/>
+<path d="M230 20 Q250 20 250 40 V380 H232 V40Z" fill="#f3cfe0"/>
+<rect x="82" y="30" width="156" height="40" rx="10" fill="#e2588a"/>
+<text x="160" y="57" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="20" fill="#fff">ARCADE</text>
+<rect x="86" y="82" width="148" height="128" rx="12" fill="#3b3350"/>
+<rect x="96" y="92" width="128" height="108" rx="8" fill="#e6defd"/>
+<rect x="104" y="102" width="112" height="44" rx="6" fill="#fff"/>
+<rect x="110" y="110" width="80" height="6" rx="3" fill="#c9b8f5"/><rect x="110" y="122" width="60" height="6" rx="3" fill="#c9b8f5"/>
+<rect x="150" y="160" width="66" height="28" rx="8" fill="#e2588a"/>
+<text x="183" y="178" text-anchor="middle" font-family="Rubik,sans-serif" font-size="11" font-weight="700" fill="#fff">Continue</text>
+<path d="M70 222 H250 L262 268 H58Z" fill="#c9b8f5"/>
+<path d="M58 268 H262 V280 H58Z" fill="#a996e6"/>
+<rect x="104" y="234" width="6" height="20" fill="#3b3350"/><circle cx="107" cy="232" r="10" fill="#e2588a"/>
+<circle cx="170" cy="246" r="9" fill="#fff1b8"/><circle cx="196" cy="242" r="9" fill="#d4f3e4"/><circle cx="222" cy="246" r="9" fill="#d5ecff"/>
+<rect x="128" y="300" width="64" height="36" rx="6" fill="#3b3350"/><rect x="152" y="308" width="16" height="20" rx="3" fill="#e2588a"/>
+</svg>
+</div></header>
+
+<section class="band" id="how"><div class="wrap">
+<h2>製作步驟</h2>
+<p class="note">深色小標籤是畫面上的按鈕文字（英文介面）。時間是建議分配，全部約 40 分鐘。</p>
+<ol class="steps">
+<li><div class="num" style="background:var(--pink)">1</div><div><h3>登入<span class="time">2 分</span></h3><p>打開 <a href="https://arcade.padlet.com/create">arcade.padlet.com/create</a>，用 Padlet 帳號登入。</p></div></li>
+<li><div class="num" style="background:var(--lav)">2</div><div><h3>寫描述<span class="time">5 分</span></h3><p>在 <span class="ui">What is your game about?</span> 框裡寫：主題、年級、玩家要做什麼。用中文寫就會做出中文遊戲。不會寫可以用下面的產生器，複製後貼上。</p>
+<div class="builder">
+<div class="fields">
+<div class="full"><label for="f-sub">科目與單元</label><input type="text" id="f-sub" value="英語：天氣與感受"></div>
+<div><label for="f-gr">年級</label><select id="f-gr"><option>國小三年級</option><option>國小四年級</option><option selected>國小五年級</option><option>國小六年級</option><option>國中七年級</option><option>國中八年級</option><option>國中九年級</option></select></div>
+<div><label for="f-len">長度</label><select id="f-len"><option value="5">約 5 分鐘</option><option value="10" selected>約 10 分鐘</option><option value="15">約 15 分鐘</option></select></div>
+<div><label for="f-mech">玩法</label><select id="f-mech"></select></div>
+<div><label for="f-theme">情境</label><select id="f-theme"></select></div>
+</div>
+<div><div class="promptbox" id="prompt"></div><div class="row"><button id="copy">複製描述</button><span id="copied" class="note"></span></div></div>
+</div></div></li>
+<li><div class="num" style="background:var(--mint)">3</div><div><h3>附上教材（可略過）<span class="time">2 分</span></h3><p>按 <span class="ui">Attach</span>，可上傳 PDF、Word、圖片，或選 Google Drive、網址、YouTube 影片。AI 會照你的教材出題。</p></div></li>
+<li><div class="num" style="background:var(--lemon)">4</div><div><h3>選年級、選範本<span class="time">3 分</span></h3><p>按 <span class="ui">Grade</span> 選年級（不確定就用 <span class="ui">Auto</span>）。想要固定玩法就按 <span class="ui">Template</span> 點一個預覽，再按 <span class="ui">Select</span>；不選就讓 AI 自己設計。</p></div></li>
+<li><div class="num" style="background:var(--sky)">5</div><div><h3>按 Continue，等它做好<span class="time">3–10 分</span></h3><p>按 <span class="ui">Continue</span>，若出現幾個遊戲點子，點一個喜歡的。有範本約 3 分鐘、客製約 10 分鐘。可以先離開，做好會出現在 <span class="ui">My games</span>。</p></div></li>
+<li><div class="num" style="background:var(--peach)">6</div><div><h3>試玩，用對話修改<span class="time">10 分</span></h3><p>按 <span class="ui">Play</span> 從頭玩一次，記下問題。再按 <span class="ui">Edit</span>，在 <span class="ui">Chat</span> 打字告訴 AI 要改什麼，例如：</p>
+<ul><li>「開始前加一段簡單的規則說明」</li><li>「第 2 關太難，改成五年級程度」</li><li>「答錯時給提示，不要直接公布答案」</li></ul></div></li>
+<li><div class="num" style="background:var(--pink)">7</div><div><h3>分享給學生<span class="time">3 分</span></h3><p>按 <span class="ui">Share</span>：<span class="ui">Copy</span> 複製連結、下載 QR Code，或分享到 Google Classroom、貼到 Padlet 牆。學生不用帳號，輸入名字就能玩。</p></div></li>
+<li><div class="num" style="background:var(--lav)">8</div><div><h3>全班一起玩：開派對<span class="time">5 分</span></h3><p>按 <span class="ui">Host a party</span> 取得 7 位數代碼。學生到 <b>play.padlet.com</b> 輸入代碼（或掃 QR Code）進入大廳，老師按 <span class="ui">Start game</span> 大家一起開始，結束按 <span class="ui">End game</span> 公布前三名。</p></div></li>
+</ol>
+</div></section>
+
+<section class="band know" id="know"><div class="wrap">
+<h2>要注意的事</h2>
+<div class="kg">
+<div><b>不能手動改題目</b><p>新版遊戲只能在 Chat 用文字請 AI 修改，上課前一定要自己玩一次檢查內容。</p></div>
+<div><b>想做閃卡、記憶翻牌</b><p>新版沒有這兩種範本，請到 arcade.padlet.com/create/classic 做舊版遊戲（開放到 2027 年 7 月 2 日）。</p></div>
+<div><b>看學生表現</b><p>遊戲頁上方的 Insights 會顯示成績與卡關的題目，也能下載 CSV，並用 Follow-up 一鍵做下一個複習遊戲。</p></div>
+<div><b>限制玩幾次</b><p>Settings 的 Leaderboard 區可設定每人可玩 1、2、3 次或不限；也能隱藏排行榜。</p></div>
+<div><b>不能匯出 PDF</b><p>新版遊戲不支援 PDF，需要紙本請用舊版遊戲。</p></div>
+<div><b>派對代碼會過期</b><p>派對閒置一小時代碼就失效；派對進行中不能編輯遊戲。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="tpl"><div class="wrap">
+<h2>55 個模板：玩法與適合領域</h2>
+<p>在建立頁按 <span class="ui">Template</span> 再按「顯示更多」就能看到全部模板，點右上角放大鏡可以先試玩。不知道選哪個？先依下面的分類找，再用領域篩選。「通用」表示任何科目的題目都能套用。</p>
+<div class="chips" role="group" aria-label="依領域篩選"><button type="button" class="chip" data-t="全部" aria-pressed="true">全部</button><button type="button" class="chip" data-t="通用" aria-pressed="false">通用</button><button type="button" class="chip" data-t="國語" aria-pressed="false">國語</button><button type="button" class="chip" data-t="英語" aria-pressed="false">英語</button><button type="button" class="chip" data-t="數學" aria-pressed="false">數學</button><button type="button" class="chip" data-t="自然" aria-pressed="false">自然</button><button type="button" class="chip" data-t="社會" aria-pressed="false">社會</button><button type="button" class="chip" data-t="資訊" aria-pressed="false">資訊</button></div>
+<div class="tgrp"><div class="thd"><h3 class="th" style="background:var(--pink)">冒險闖關與動作遊戲（16）</h3><span class="use"><b>建議用途</b>　任何科目的題目都能套用，適合課堂競賽、分組對抗與複習。</span></div><div class="tg">
+<div class="tc" data-tags="通用"><b>魔王挑戰</b><span class="en">Boss Battle</span><p>答對就攻擊魔王，答錯扣一顆愛心，剩越多愛心加分越多。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>獎勵階梯</b><span class="en">Prize Ladder</span><p>一次一題往上爬，答錯退回上一個安全階，也可以見好就收。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>卡丁車競速</b><span class="en">Kart Race</span><p>答對加速，和對手比誰先衝過終點。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>密室逃脫</b><span class="en">Escape Room</span><p>一題一題解開線索，逃出房間。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>釣魚挑戰</b><span class="en">Fishing</span><p>釣起寫著正確答案的魚。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="英語 國語"><b>抽積木</b><span class="en">Pull the Block</span><p>讀提示，抽出拼字正確的那塊積木，抽錯三次塔就倒。</p><div class="tt"><i>英語</i><i>國語</i></div></div>
+<div class="tc" data-tags="通用"><b>平台跳躍</b><span class="en">Platform Jumper</span><p>跳上正確答案的平台往前走。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>投籃挑戰</b><span class="en">Hoop Shot</span><p>答對就能投籃得分。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>迷宮追逐</b><span class="en">Maze Chase</span><p>在迷宮裡跑向正確答案，同時躲開追兵。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>地底挖寶</b><span class="en">Dig Down</span><p>答對往下挖，挖得越深越接近寶藏。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>熔岩攀登</b><span class="en">Lava Climb</span><p>答對往上爬，別被下面的熔岩追上。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>答題防衛戰</b><span class="en">Answer Defense</span><p>用正確答案擋下來襲的敵人，類似塔防。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>隕石獵人</b><span class="en">Asteroid Hunt</span><p>射下寫著正確答案的隕石。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>荷葉跳跳樂</b><span class="en">Lily Pad Hop</span><p>踩著正確答案的荷葉過河。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>彈珠台</b><span class="en">Pinball</span><p>邊打彈珠邊答題拿分。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>打地鼠</b><span class="en">Whack-a-Mole</span><p>敲下舉著正確答案的地鼠。</p><div class="tt"><i>通用</i></div></div>
+</div></div>
+<div class="tgrp"><div class="thd"><h3 class="th" style="background:var(--peach)">知識理解與快速複習（10）</h3><span class="use"><b>建議用途</b>　課前暖身、立即練習、課末檢核。例如用選擇題在課末以 5 題檢核概念。</span></div><div class="tg">
+<div class="tc" data-tags="通用"><b>選擇題</b><span class="en">Multiple Choice</span><p>經典四選一，最適合課末用 5 題檢核概念。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>知識挑戰題板</b><span class="en">Trivia Board</span><p>從分類和分數格裡選題作答，像電視益智節目。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>泡泡答題</b><span class="en">Bubble Pop</span><p>正確答案藏在泡泡裡，戳破它。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>接住正確答案</b><span class="en">Catch the Answers</span><p>移動角色接住掉下來的正確答案。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>夾娃娃機</b><span class="en">Claw Machine</span><p>操作夾子夾起正確答案。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>圖片揭密</b><span class="en">Picture Reveal</span><p>每答對一題翻開一塊，猜出藏在後面的圖。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>簡答題</b><span class="en">Short Answer</span><p>一次一題，自己打出答案。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>落盤得分</b><span class="en">Drop the Disc</span><p>答對得到一枚圓盤，瞄準投下，落進大格分數高。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>淘汰賽挑戰</b><span class="en">Win the Bracket</span><p>每場和對手比答對題數，連贏三場拿獎盃。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>找出錯誤</b><span class="en">Spot the Error</span><p>找出題目或算式中錯的地方。</p><div class="tt"><i>通用</i></div></div>
+</div></div>
+<div class="tgrp"><div class="thd"><h3 class="th" style="background:var(--lav)">語文與閱讀學習（13）</h3><span class="use"><b>建議用途</b>　生字、單字、拼讀、句型、文章主旨；專有名詞也可應用。</span></div><div class="tg">
+<div class="tc" data-tags="英語"><b>字首與字根組字</b><span class="en">Build a Word (Prefixes and Roots)</span><p>用字首、字根、字尾組合出單字。</p><div class="tt"><i>英語</i></div></div>
+<div class="tc" data-tags="英語"><b>交叉字謎</b><span class="en">Crossword</span><p>依直排、橫排提示填入答案。</p><div class="tt"><i>英語</i></div></div>
+<div class="tc" data-tags="英語 國語"><b>聽寫練習</b><span class="en">Dictation</span><p>聽語音，寫出聽到的字或句子。</p><div class="tt"><i>英語</i><i>國語</i></div></div>
+<div class="tc" data-tags="國語 英語"><b>填空練習</b><span class="en">Fill in the Blank</span><p>把答案放進句子空格。</p><div class="tt"><i>國語</i><i>英語</i></div></div>
+<div class="tc" data-tags="英語 國語"><b>文法小偵探</b><span class="en">Grammar Detective</span><p>找出句子裡的文法錯誤。</p><div class="tt"><i>英語</i><i>國語</i></div></div>
+<div class="tc" data-tags="英語"><b>猜字遊戲</b><span class="en">Hangman</span><p>一個字母一個字母猜出單字，猜錯太多次就輸。</p><div class="tt"><i>英語</i></div></div>
+<div class="tc" data-tags="國語 英語"><b>尋找文章主旨</b><span class="en">Main Idea Finder</span><p>讀短文，選出段落或文章的主旨。</p><div class="tt"><i>國語</i><i>英語</i></div></div>
+<div class="tc" data-tags="英語 國語"><b>句子重組</b><span class="en">Sentence Builder</span><p>把打散的詞語排成正確句子。</p><div class="tt"><i>英語</i><i>國語</i></div></div>
+<div class="tc" data-tags="英語 國語 通用"><b>配對遊戲</b><span class="en">Matching</span><p>把詞語和意思、圖片配成一對。</p><div class="tt"><i>英語</i><i>國語</i><i>通用</i></div></div>
+<div class="tc" data-tags="英語 資訊"><b>打字防衛戰</b><span class="en">Type Defense</span><p>打出畫面上的字擊退敵人。</p><div class="tt"><i>英語</i><i>資訊</i></div></div>
+<div class="tc" data-tags="英語 資訊"><b>打字訓練</b><span class="en">Typing Trainer</span><p>照著題目快速正確地打字。</p><div class="tt"><i>英語</i><i>資訊</i></div></div>
+<div class="tc" data-tags="英語"><b>單字猜謎</b><span class="en">Word Guess</span><p>依提示猜出單字，類似 Wordle。</p><div class="tt"><i>英語</i></div></div>
+<div class="tc" data-tags="英語"><b>尋字遊戲</b><span class="en">Word Search</span><p>在字母方格裡找出單字。</p><div class="tt"><i>英語</i></div></div>
+</div></div>
+<div class="tgrp"><div class="thd"><h3 class="th" style="background:var(--mint)">分類、邏輯與探究（7）</h3><span class="use"><b>建議用途</b>　自然概念分類、社會時間順序、閱讀脈絡與運算思維。</span></div><div class="tg">
+<div class="tc" data-tags="自然 社會 通用"><b>分類遊戲</b><span class="en">Sorting</span><p>把卡片拖進對應類別，例如將自然物品依概念分類。</p><div class="tt"><i>自然</i><i>社會</i><i>通用</i></div></div>
+<div class="tc" data-tags="自然 社會 通用"><b>輸送帶分類</b><span class="en">Conveyor Sort</span><p>把輸送帶送來的物品丟進正確的箱子，有時間壓力。</p><div class="tt"><i>自然</i><i>社會</i><i>通用</i></div></div>
+<div class="tc" data-tags="通用"><b>滑動分類</b><span class="en">Swipe Sort</span><p>卡片往左或往右滑，快速二分法判斷。</p><div class="tt"><i>通用</i></div></div>
+<div class="tc" data-tags="資訊 數學"><b>路徑程式設計</b><span class="en">Code the Path</span><p>排出指令，讓角色走到終點。</p><div class="tt"><i>資訊</i><i>數學</i></div></div>
+<div class="tc" data-tags="英語 國語"><b>組合與探索</b><span class="en">Combine and Discover</span><p>兩張字卡合成一個詞，照提示收集所有詞語。</p><div class="tt"><i>英語</i><i>國語</i></div></div>
+<div class="tc" data-tags="社會 自然"><b>情境決策</b><span class="en">Decision Maker</span><p>每回合做一個選擇，讓各項指標都留在安全範圍，撐過 12 回合。</p><div class="tt"><i>社會</i><i>自然</i></div></div>
+<div class="tc" data-tags="自然 社會 國語"><b>順序排列</b><span class="en">Sequencing</span><p>排出正確順序，例如植物生長過程或歷史事件。</p><div class="tt"><i>自然</i><i>社會</i><i>國語</i></div></div>
+</div></div>
+<div class="tgrp"><div class="thd"><h3 class="th" style="background:var(--lemon)">數學與空間概念（5）</h3><span class="use"><b>建議用途</b>　測量、數感、幾何、邏輯推理。</span></div><div class="tg">
+<div class="tc" data-tags="數學"><b>測量工具</b><span class="en">Measuring Tools</span><p>讀懂尺上的刻度，練習測量。</p><div class="tt"><i>數學</i></div></div>
+<div class="tc" data-tags="數學"><b>非相鄰數字謎題</b><span class="en">No Neighbors Number Puzzle</span><p>把數字放到石頭上，相連的石頭不能放相鄰的數字。</p><div class="tt"><i>數學</i></div></div>
+<div class="tc" data-tags="數學"><b>數字接龍對決</b><span class="en">Number Chain Duel</span><p>和電腦輪流選上一個數的因數或倍數，讓對手無數可選就贏。</p><div class="tt"><i>數學</i></div></div>
+<div class="tc" data-tags="數學 通用"><b>堆疊挑戰</b><span class="en">Stack Up</span><p>只疊符合規則的積木，放錯三次大樓倒塌。</p><div class="tt"><i>數學</i><i>通用</i></div></div>
+<div class="tc" data-tags="數學"><b>七巧板</b><span class="en">Tangram</span><p>組合圖形，建立空間概念。</p><div class="tt"><i>數學</i></div></div>
+</div></div>
+<div class="tgrp"><div class="thd"><h3 class="th" style="background:var(--sky)">地理與世界探索（4）</h3><span class="use"><b>建議用途</b>　臺灣與世界地理、地方文化、跨文化學習。</span></div><div class="tg">
+<div class="tc" data-tags="社會"><b>空白地圖記憶</b><span class="en">Blank Map Recall</span><p>在沒有標示的地圖上填出地名。</p><div class="tt"><i>社會</i></div></div>
+<div class="tc" data-tags="社會"><b>地圖拼圖</b><span class="en">Map Puzzle</span><p>將區域拼回地圖上的正確位置。</p><div class="tt"><i>社會</i></div></div>
+<div class="tc" data-tags="社會"><b>地點定位</b><span class="en">Pin the Place</span><p>在地圖上找到指定地點。</p><div class="tt"><i>社會</i></div></div>
+<div class="tc" data-tags="社會 英語"><b>明信片猜地點</b><span class="en">Postcard Guess</span><p>看明信片找線索，在地圖插針，越接近分數越高。</p><div class="tt"><i>社會</i><i>英語</i></div></div>
+</div></div>
+<p class="note">分類與中文名稱參考研習老師的整理，玩法依官網預覽畫面補充；模板清單查於 2026 年 12 月 23 日。</p>
+</div></section>
+
+<section class="band" id="demo"><div class="wrap">
+<h2>英語 Arcade 遊戲作品</h2>
+<p>三到六年級的實作範例，點卡片直接開始玩。</p>
+<div class="dg">
+<div class="dcol"><h3 style="background:var(--pink)">三年級</h3>
+<a class="dcard" href="https://arcade.padlet.com/game/GpzNkld8pv?link_shared=1" target="_blank" rel="noopener"><b>超級英雄對抗賽</b><span>三-六年級常用語</span></a>
+<a class="dcard" href="https://arcade.padlet.com/game/MjgxNJzVp7?link_shared=1" target="_blank" rel="noopener"><b>我是小裁判</b><span>音韻覺識</span></a>
+<a class="dcard" href="https://arcade.padlet.com/game/RjbBeE6xjy?link_shared=1" target="_blank" rel="noopener"><b>小怪獸</b><span>字母格線</span></a>
+</div>
+<div class="dcol"><h3 style="background:var(--mint)">四年級</h3>
+<a class="dcard" href="https://arcade.padlet.com/game/Gpqxznl3jQ?link_shared=1" target="_blank" rel="noopener"><b>動物小偵探</b><span>This / that / not</span></a>
+<a class="dcard" href="https://arcade.padlet.com/game/xjdvXakyKD?link_shared=1" target="_blank" rel="noopener"><b>馬力歐</b><span>總複習</span></a>
+</div>
+<div class="dcol"><h3 style="background:var(--sky)">五年級</h3>
+<a class="dcard" href="https://arcade.padlet.com/game/GpzNkoy7pv?link_shared=1" target="_blank" rel="noopener"><b>神秘之門與迷宮</b><span>數字、家人、形容詞</span></a>
+<a class="dcard" href="https://arcade.padlet.com/game/xjLZzOGXKO?link_shared=1" target="_blank" rel="noopener"><b>派對佈置</b><span>數字題：年齡、個數、時間</span></a>
+<a class="dcard" href="https://arcade.padlet.com/game/GpzNklqNpv?link_shared=1" target="_blank" rel="noopener"><b>美好的一天</b><span>感受、天氣、食物、飲料</span></a>
+</div>
+<div class="dcol"><h3 style="background:var(--peach)">六年級</h3>
+<a class="dcard" href="https://arcade.padlet.com/game/GjxBDWbMK6?link_shared=1" target="_blank" rel="noopener"><b>偵探破案</b><span>房間、地點、物品</span></a>
+<a class="dcard" href="https://arcade.padlet.com/game/yjNV4830j4?link_shared=1" target="_blank" rel="noopener"><b>一二三木頭人</b><span>動詞、地點</span></a>
+<a class="dcard" href="https://arcade.padlet.com/game/RjbBewxYjy?link_shared=1" target="_blank" rel="noopener"><b>外星人造型師</b><span>學扶：五官、數字</span></a>
+</div>
+</div>
+</div></section>
+
+<footer class="band note" style="padding-top:0">內容依 Padlet 官方 2026 年 12 月 21 日改版說明整理，介面若再更新請以官方為準。</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MECH=['闖關問答','逃脫房間（解題得密碼）','模擬操作（拖拉物件）','角色冒險（選路線）','限時搶答','拼圖解謎'];
+const THEME=['尋寶探險隊','太空任務','偵探破案','校園大冒險','守護森林','穿越時空'];
+const LEN={'5':'約 5 分鐘，共 8 題','10':'約 10 分鐘，3 個關卡、每關 5 題，難度逐關提高','15':'約 15 分鐘，5 個關卡，最後一關綜合挑戰'};
+$('#f-mech').innerHTML=MECH.map(m=>`<option>${m}</option>`).join('');
+$('#f-theme').innerHTML=THEME.map(m=>`<option>${m}</option>`).join('');
+function build(){
+const sub=$('#f-sub').value.trim()||'（請填科目與單元）',gr=$('#f-gr').value;
+$('#prompt').textContent=`請用繁體中文，為${gr}學生設計「${sub}」的學習遊戲。
+玩法：${$('#f-mech').value}。情境：${$('#f-theme').value}，玩家是主角。
+長度：${LEN[$('#f-len').value]}。
+用詞符合${gr}程度。開始前顯示清楚的規則說明，結束時顯示分數與答案解說。`;
+}
+document.querySelectorAll('.fields input,.fields select').forEach(el=>el.addEventListener('input',build));
+$('#copy').addEventListener('click',()=>navigator.clipboard.writeText($('#prompt').textContent).then(()=>$('#copied').textContent='已複製，貼到描述框即可',()=>$('#copied').textContent='請手動選取文字複製'));
+document.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.t;
+document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c==b));
+document.querySelectorAll('.tc').forEach(c=>c.hidden=t!='全部'&&!c.dataset.tags.split(' ').includes(t));
+document.querySelectorAll('.tgrp').forEach(g=>g.hidden=!g.querySelector('.tc:not([hidden])'));});
+build();
+}
+</script>
+</body>
+</html>
