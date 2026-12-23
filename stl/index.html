@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>文字圖片變 3D</title>
+<title>圖片轉STL</title>
 <style>
-:root{color-scheme:light;--ink:#12304a;--soft:#4c6579;--blue:#0b6fb8;--sky:#d5ecfa;--line:#b4cfe0;--hot:#f2600c;--hotd:#c24704}
+:root{color-scheme:light;--ink:#1a1d24;--blue:#0c7580;--sky:#d9f1ef;--line:#b5d6d5;--hot:#e0a800;--hotd:#ffd13b;--page:#eff8f7}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%}
-body{background:#fff;color:var(--ink);font:17px/1.55 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+html{height:100%}body{margin:0;min-height:100%;display:flex;flex-direction:column}main{width:100%}
+footer{margin-top:auto;padding:18px 20px;background:var(--blue);color:#fff;text-align:center;font-size:16px}
+body{background:var(--page);color:var(--ink);font:17px/1.55 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
 [hidden]{display:none!important}
 header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--blue);color:#fff}
 h1{font-size:24px;margin:0;flex:1;line-height:1.2}
@@ -17,16 +18,17 @@ button:hover{border-color:var(--blue)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
-.big{background:var(--hotd);border-color:var(--hotd);color:#fff;font-weight:700;font-size:21px;min-height:58px;padding:8px 26px}
-.big:hover{background:#a53b02;border-color:#a53b02}
+.big{background:var(--hotd);border-color:var(--hotd);color:var(--ink);font-weight:700;font-size:21px;min-height:58px;padding:8px 26px}
+.big:hover{background:#ffc107;border-color:#e0a800}
 header button{color:var(--ink);font-weight:700;border-color:#fff}
 /* 首頁 */
-#home{max-width:980px;margin:auto;padding:28px 20px 48px}
+#home{max-width:980px;margin:0 auto;padding:28px 20px 48px}
 #drop{border:4px dashed var(--blue);border-radius:22px;background:var(--sky);padding:28px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center}
-#drop.over{background:#ffe3d0;border-color:var(--hot)}
+#drop.over{background:#fff0b8;border-color:var(--hot)}
 #drop h2{font-size:clamp(23px,3vw,30px);line-height:1.2;margin:0 0 8px}
 #drop p{margin:0 0 20px}
 .start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#typeCard,.view,#panel{background:#fff}#panel{border:2px solid var(--line);border-radius:14px;padding:16px}
 #typeCard{border:4px solid var(--blue);border-radius:22px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center}
 #typeCard h2{font-size:clamp(23px,3vw,30px);line-height:1.2;margin:0 0 8px}#typeCard p{margin:0 0 20px}
 textarea{font:inherit;font-size:22px;width:100%;height:84px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;color:inherit;background:#fff;resize:vertical;display:block}
@@ -37,23 +39,23 @@ select{font:inherit;width:100%;height:46px;border:2px solid var(--line);border-r
 #fonts .two{margin-bottom:10px}
 #fonts b{display:block;font-size:25px;line-height:1.35;height:34px;overflow:hidden;white-space:nowrap;font-weight:400}
 #fonts small{display:block;font-size:14px;font-weight:400}
-#note{font-size:15px;margin:8px 0 0;color:#a53b02}#note:empty{display:none}
+#note{font-size:15px;margin:8px 0 0;font-weight:700}#note:empty{display:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .mid{justify-content:center}
 #home h3{margin:30px 0 4px;font-size:21px}
 #home ul{margin:0;padding-left:1.3em}
 #home li{margin:5px 0}
 /* 編輯 */
-#edit{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:16px 20px;max-width:1500px;margin:auto}
+#edit{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
 #views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
 .view{border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .view h2{font-size:18px;margin:0;padding:9px 14px 0}
 .view .row{padding:8px 12px;gap:8px}
-.stage{height:min(56vh,540px);display:flex;align-items:center;justify-content:center;background:#f2f7fa}
+.stage{height:min(56vh,540px);display:flex;align-items:center;justify-content:center;background:#f1f7f7}
 #c2{max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:#fff;box-shadow:0 0 0 1px var(--line)}
 #c3{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 #msg{grid-column:1/-1;padding:11px 16px;border-radius:12px;background:var(--sky)}
-#msg.warn{background:#ffe3d0}
+#msg.warn{background:#fff0b8}
 #panel h2{font-size:18px;margin:0 0 8px}
 #panel section{border-bottom:2px solid var(--sky);padding-bottom:14px;margin-bottom:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -66,7 +68,7 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--blue);displ
 input[type=text]{font:inherit;width:100%;height:46px;border:2px solid var(--line);border-radius:10px;padding:0 12px;color:inherit;background:#fff}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--blue)}
 summary::before{content:"＋";margin-right:6px}details[open]>summary::before{content:"－"}
-#save{width:100%;margin-top:12px;position:sticky;bottom:10px;z-index:2;box-shadow:0 0 0 6px #fff}
+#save{width:100%;margin-top:12px;position:sticky;bottom:10px;z-index:2;box-shadow:0 0 0 6px #fff}#save:disabled{opacity:1;background:#ece9dd;border-color:#ece9dd;color:#6b6a63}
 #after{background:var(--sky);border-radius:12px;padding:12px 16px;margin-top:12px}
 #after ol{margin:4px 0 0;padding-left:1.4em}
 @media(max-width:1080px){#edit{grid-template-columns:minmax(0,1fr)}}
@@ -74,7 +76,7 @@ summary::before{content:"＋";margin-right:6px}details[open]>summary::before{con
 </style>
 </head>
 <body>
-<header><h1>文字圖片變 3D</h1><button id="goHome" hidden>🏠 回首頁</button></header>
+<header><h1>圖片轉STL</h1><button id="goHome" hidden>🏠 回首頁</button></header>
 <input type="file" id="file" accept="image/*" hidden>
 
 <main id="home">
@@ -102,7 +104,7 @@ summary::before{content:"＋";margin-right:6px}details[open]>summary::before{con
 <main id="edit" hidden>
   <div id="views">
     <div id="msg" role="status"></div>
-    <div class="view"><h2>橘色的地方會變立體</h2>
+    <div class="view"><h2>黑色的地方會變立體</h2>
       <div class="stage"><canvas id="c2" width="10" height="10"></canvas></div>
       <div class="row"><button id="tErase" aria-pressed="true">橡皮擦</button><button id="tRect" aria-pressed="false">框選留下</button><button id="undo">復原</button></div>
     </div>
@@ -145,6 +147,7 @@ summary::before{content:"＋";margin-right:6px}details[open]>summary::before{con
     <div id="after" hidden><b>下載好了！放進 Tinkercad：</b><ol><li>打開你的 3D 設計</li><li>按右上角的「匯入」</li><li>選剛剛下載的 .stl 檔案，再按「匯入」</li></ol></div>
   </div>
 </main>
+<footer>創意科技。波波魚工作室 | pOpoYu Studio</footer>
 
 <script>
 {
@@ -375,7 +378,7 @@ function compute(){
     if(pts>25000)break;
     const bb=bounds(base||shape),k=S.size/Math.max(bb[2]-bb[0],bb[3]-bb[1]);
     v=build(shape,base,k,(bb[0]+bb[2])/2,(bb[1]+bb[3])/2,S.H,S.B);
-    if(v&&watertight(v)){mesh={v,k,dim:[(bb[2]-bb[0])*k,(bb[3]-bb[1])*k,S.H+(base?S.B:0)]};break}
+    if(v&&watertight(v)){mesh={v,k,base:base?S.B:0,dim:[(bb[2]-bb[0])*k,(bb[3]-bb[1])*k,S.H+(base?S.B:0)]};break}
     v=null;
   }
   draw3();
@@ -383,7 +386,7 @@ function compute(){
   let per=0,ar=0;for(const p of shape){ar+=area(p);for(let i=0,j=p.length-1;i<p.length;j=i++)per+=Math.hypot(p[i][0]-p[j][0],p[i][1]-p[j][1])}
   const thick=2*ar/per*mesh.k,parts=shape.filter(p=>area(p)>0).length,dim=mesh.dim.map(d=>Math.round(d*10)/10).join(' × ');
   mesh.info={thick,parts,tris:mesh.v.length/9};
-  if(!textMode&&cnt>W*HH*.8)return say('幾乎整張圖都變成橘色了。試試「深色的部分」或「淺色的部分」。',1);
+  if(!textMode&&cnt>W*HH*.8)return say('幾乎整張圖都變成黑色了。試試「深色的部分」或「淺色的部分」。',1);
   if(parts>150)return say(`有 ${parts} 個小碎塊，可能是雜點。把「清除小雜點」調大，或選「紙上的畫（照片）」。`,1);
   if(thick<1)return say(`線條平均只有 ${thick.toFixed(1)} 公釐，印出來容易斷。到「更多調整」把線條加粗。`,1);
   if(S.base==='outline'&&rawB.length>1)return say(`可以下載了，但底板分成 ${rawB.length} 塊。想連成一塊，到「更多調整」把「底板多留的邊」調大，或改用長方形底板。`);
@@ -398,13 +401,13 @@ const c2=$('c2'),g2=c2.getContext('2d');let layer=null;
 function paint(F,w,pad){
   layer=document.createElement('canvas');layer.width=W;layer.height=HH;
   if(F){const g=layer.getContext('2d'),d=g.createImageData(W,HH);
-    for(let y=0;y<HH;y++)for(let x=0;x<W;x++)if(F[(y+pad)*w+x+pad]>ISO)d.data.set([242,96,12,235],(y*W+x)*4);g.putImageData(d,0,0)}
+    for(let y=0;y<HH;y++)for(let x=0;x<W;x++)if(F[(y+pad)*w+x+pad]>ISO)d.data.set([18,19,23,255],(y*W+x)*4);g.putImageData(d,0,0)}
   show2();
 }
 function show2(live){
-  g2.clearRect(0,0,W,HH);g2.globalAlpha=.4;g2.drawImage(img,0,0,W,HH);g2.globalAlpha=1;if(layer)g2.drawImage(layer,0,0);
+  g2.clearRect(0,0,W,HH);g2.globalAlpha=.25;g2.drawImage(img,0,0,W,HH);g2.globalAlpha=1;if(layer)g2.drawImage(layer,0,0);
   if(!live)return;
-  if(live.t==='rect'){g2.lineWidth=5;g2.strokeStyle='#0b6fb8';g2.setLineDash([16,10]);g2.strokeRect(live.x,live.y,live.w,live.h);g2.setLineDash([])}
+  if(live.t==='rect'){g2.lineWidth=5;g2.strokeStyle='#0c7580';g2.setLineDash([16,10]);g2.strokeRect(live.x,live.y,live.w,live.h);g2.setLineDash([])}
   else{g2.lineCap=g2.lineJoin='round';g2.strokeStyle='#fff';g2.lineWidth=live.r*2;g2.beginPath();live.p.forEach((p,i)=>i?g2.lineTo(...p):g2.moveTo(...p));if(live.p.length<2)g2.lineTo(live.p[0][0]+.1,live.p[0][1]);g2.stroke()}
 }
 let live=null,start=null;
@@ -420,10 +423,10 @@ let yaw=-.5,pitch=.75,zoom=1,prog,buf,gbuf,U={},upl=null;
 if(gl){
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
   prog=gl.createProgram();
-  gl.attachShader(prog,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;uniform vec4 a;uniform vec4 e;uniform float cz;varying vec3 m;
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;uniform vec4 a;uniform vec4 e;uniform float cz;varying vec3 m;varying float lo;
 vec3 r(vec3 q){vec2 h=vec2(a.x*q.x-a.y*q.y,a.y*q.x+a.x*q.y);return vec3(h.x,h.y*a.w+q.z*a.z,-h.y*a.z+q.z*a.w);}
-void main(){vec3 q=r(p-vec3(0.,0.,cz));m=r(n);float w=e.z-q.z,N=e.z*.05,F=e.z*6.;gl_Position=vec4(q.x*e.x,q.y*e.y,(w*(F+N)-2.*F*N)/(F-N),w);}`));
-  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 m;uniform vec4 col;void main(){float l=col.a>.5?1.:.42+.6*max(0.,dot(normalize(m),normalize(vec3(-.35,.55,.75))));gl_FragColor=vec4(col.rgb*l,1.);}`));
+void main(){lo=e.w-p.z;vec3 q=r(p-vec3(0.,0.,cz));m=r(n);float w=e.z-q.z,N=e.z*.05,F=e.z*6.;gl_Position=vec4(q.x*e.x,q.y*e.y,(w*(F+N)-2.*F*N)/(F-N),w);}`));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 m;varying float lo;uniform vec4 col;void main(){vec3 k=lo>0.&&col.a<.5?vec3(.62,.72,.73):col.rgb;float l=col.a>.5?1.:.42+.6*max(0.,dot(normalize(m),normalize(vec3(-.35,.55,.75))));gl_FragColor=vec4(k*l,1.);}`));
   gl.linkProgram(prog);gl.useProgram(prog);for(const k of ['a','e','cz','col'])U[k]=gl.getUniformLocation(prog,k);
   buf=gl.createBuffer();gbuf=gl.createBuffer();
   const l=[];for(let i=-10;i<=10;i++)l.push(i*10,-100,-.05,0,0,1,i*10,100,-.05,0,0,1,-100,i*10,-.05,0,0,1,100,i*10,-.05,0,0,1);
@@ -433,15 +436,15 @@ function draw3(){
   if(!gl)return;
   const w=c3.clientWidth,h=c3.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;
   if(c3.width!==(w*d|0)||c3.height!==(h*d|0)){c3.width=w*d|0;c3.height=h*d|0}
-  gl.viewport(0,0,c3.width,c3.height);gl.clearColor(.95,.97,.98,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0,0,c3.width,c3.height);gl.clearColor(.945,.969,.969,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if(mesh&&upl!==mesh){const v=mesh.v,o=new Float32Array(v.length*2);
     for(let i=0;i<v.length;i+=9){const a=v[i+3]-v[i],b=v[i+4]-v[i+1],c=v[i+5]-v[i+2],x=v[i+6]-v[i],y=v[i+7]-v[i+1],z=v[i+8]-v[i+2],n=[b*z-c*y,c*x-a*z,a*y-b*x],l=Math.hypot(...n)||1;
       for(let j=0;j<3;j++)o.set([v[i+j*3],v[i+j*3+1],v[i+j*3+2],n[0]/l,n[1]/l,n[2]/l],(i+j*3)*2)}
     gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,o,gl.STATIC_DRAW);upl=mesh}
   const D=mesh?mesh.dim:[80,80,5],rad=Math.hypot(...D)/2,asp=w/h,f=2,dist=rad*2.3/zoom*Math.max(1,1/asp)+D[2]/2;
-  gl.uniform4f(U.a,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));gl.uniform4f(U.e,f/asp,f,dist,0);gl.uniform1f(U.cz,D[2]/2);
+  gl.uniform4f(U.a,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));gl.uniform4f(U.e,f/asp,f,dist,mesh&&mesh.base?mesh.base+.02:-1);gl.uniform1f(U.cz,D[2]/2);
   const go=(b,mode,n,c)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);for(const [i,k] of ['p','n'].entries()){const q=gl.getAttribLocation(prog,k);if(q<0)continue;gl.enableVertexAttribArray(q);gl.vertexAttribPointer(q,3,gl.FLOAT,false,24,i*12)}gl.uniform4f(U.col,...c);gl.drawArrays(mode,0,n)};
-  go(gbuf,gl.LINES,84,[.64,.8,.9,1]);if(mesh)go(buf,gl.TRIANGLES,mesh.v.length/3,[1,.45,.12,0]);
+  go(gbuf,gl.LINES,84,[.62,.83,.82,1]);if(mesh)go(buf,gl.TRIANGLES,mesh.v.length/3,[.2,.21,.24,0]);
 }
 const ptr=new Map();let pinch=0;
 const setZoom=z=>{zoom=Math.min(6,Math.max(.4,z));draw3()};
@@ -519,23 +522,23 @@ $('save').onclick=()=>{
 /* ---------- 打字變立體 ---------- */
 /* n 顯示名稱、f 字型、w 粗細、q Google 字型、en 只有英文數字 */
 const FONTS=[
- {n:'圓體',f:'Huninn',w:400,q:'Huninn'},
- {n:'粗黑體',f:'Noto Sans TC',w:900,q:'Noto+Sans+TC:wght@900'},
+ {n:'圓體',f:'Huninn',w:400,q:'Huninn',file:'Huninn'},
+ {n:'粗黑體',f:'Noto Sans TC',w:900,q:'Noto+Sans+TC:wght@900',file:'NotoSansTC',range:'100 900'},
  {n:'粗圓黑體',f:'Chiron GoRound TC',w:900,q:'Chiron+GoRound+TC:wght@900'},
- {n:'粗宋體',f:'Noto Serif TC',w:900,q:'Noto+Serif+TC:wght@900'},
- {n:'手寫（芫荽）',f:'Iansui',w:400,q:'Iansui'},
- {n:'文楷',f:'LXGW WenKai TC',w:700,q:'LXGW+WenKai+TC:wght@700'},
+ {n:'粗宋體',f:'Noto Serif TC',w:900,q:'Noto+Serif+TC:wght@900',file:'NotoSerifTC',range:'200 900'},
+ {n:'手寫（芫荽）',f:'Iansui',w:400,q:'Iansui',file:'Iansui'},
+ {n:'文楷',f:'LXGW WenKai TC',w:700,q:'LXGW+WenKai+TC:wght@700',file:'LXGWWenKaiTC'},
  {n:'窄標題',f:'WDXL Lubrifont TC',w:400,q:'WDXL+Lubrifont+TC'},
  {n:'古典宋體',f:'Cactus Classical Serif',w:400,q:'Cactus+Classical+Serif'},
  {n:'注音圓體',f:'Bpmf Huninn',w:400,q:'Bpmf+Huninn'},
  {n:'注音楷體',f:'Bpmf Zihi Kai Std',w:400,q:'Bpmf+Zihi+Kai+Std'},
- {n:'Fredoka',f:'Fredoka',w:700,q:'Fredoka:wght@700',en:1},
- {n:'Luckiest Guy',f:'Luckiest Guy',w:400,q:'Luckiest+Guy',en:1},
- {n:'Bungee',f:'Bungee',w:400,q:'Bungee',en:1},
- {n:'Lobster',f:'Lobster',w:400,q:'Lobster',en:1},
- {n:'Pacifico',f:'Pacifico',w:400,q:'Pacifico',en:1},
- {n:'Press Start 2P',f:'Press Start 2P',w:400,q:'Press+Start+2P',en:1},
- {n:'Black Ops One',f:'Black Ops One',w:400,q:'Black+Ops+One',en:1}];
+ {n:'Fredoka',f:'Fredoka',w:700,q:'Fredoka:wght@700',file:'Fredoka',range:'300 700',en:1},
+ {n:'Luckiest Guy',f:'Luckiest Guy',w:400,q:'Luckiest+Guy',file:'LuckiestGuy',en:1},
+ {n:'Bungee',f:'Bungee',w:400,q:'Bungee',file:'Bungee',en:1},
+ {n:'Lobster',f:'Lobster',w:400,q:'Lobster',file:'Lobster',en:1},
+ {n:'Pacifico',f:'Pacifico',w:400,q:'Pacifico',file:'Pacifico',en:1},
+ {n:'Press Start 2P',f:'Press Start 2P',w:400,q:'Press+Start+2P',file:'PressStart2P',en:1},
+ {n:'Black Ops One',f:'Black Ops One',w:400,q:'Black+Ops+One',file:'BlackOpsOne',en:1}];
 const PC=[['微軟正黑體','Microsoft JhengHei',700],['標楷體','DFKai-SB',700],['新細明體','PMingLiU',700],['蘋方','PingFang TC',600],['Arial Black','Arial Black',900,1],['Impact','Impact',400,1],['Comic Sans','Comic Sans MS',700,1]];
 const TX={s:'你好',font:FONTS[0],dir:'h',gap:0};
 let seq=0,netState=0,textTimer=0;
@@ -546,10 +549,23 @@ const chars=s=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('zh').segment(
   const g=document.createElement('canvas').getContext('2d'),m=f=>{g.font='40px '+f;return g.measureText('mmWWiil@09').width};
   for(const [n,f,w,en] of PC)if(['monospace','serif'].every(b=>m(`"${f}",${b}`)!==m(b)))FONTS.push({n,f,w,en,pc:1});
 }
+/* 離線版：直接打開檔案時，用旁邊 fonts 資料夾裡的字型 */
+let hasLocal=false;
+const localReady=(async()=>{
+  if(location.protocol!=='file:')return;
+  const mk=f=>new FontFace(f.f,`url("fonts/${f.file}.ttf")`,{weight:f.range||String(f.w)}),list=FONTS.filter(f=>f.file);
+  try{await mk(list.find(f=>f.file==='LuckiestGuy')).load()}catch{return}
+  for(const f of list){f.local=mk(f);document.fonts.add(f.local)}hasLocal=true;
+})();
+/* 和只用替代字型畫出來一模一樣，表示這個字型沒有這個字 */
+function lacks(f,ch){
+  const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d',{willReadFrequently:true}),d=s=>{g.clearRect(0,0,72,72);g.font=s;g.fillText(ch,8,52);return g.getImageData(0,0,72,72).data};
+  const a=d(spec(f,48)),b=d(`${f.w} 48px ${back}`);return a.every((v,i)=>v===b[i]);
+}
 function netFonts(){
   if(netState)return netReady;netState=1;
   return netReady=new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';
-    l.href='https://fonts.googleapis.com/css2?'+FONTS.filter(f=>f.q).map(f=>'family='+f.q).join('&')+'&display=swap';
+    l.href='https://fonts.googleapis.com/css2?'+FONTS.filter(f=>f.q&&!f.local).map(f=>'family='+f.q).join('&')+'&display=swap';
     const end=v=>{if(netState!==1)return;netState=v;clearTimeout(t);drawFonts();ok()},t=setTimeout(()=>end(3),12000);
     l.onload=()=>end(2);l.onerror=()=>end(3);document.head.append(l)});
 }
@@ -559,12 +575,12 @@ function drawFonts(){
   const add=(title,list)=>{if(!list.length)return;const h=document.createElement('h3');h.textContent=title;const d=document.createElement('div');d.className='two';
     for(const f of list){const b=document.createElement('button'),e=document.createElement('b'),s=document.createElement('small');
       e.textContent=f.en?'Abc 123':'創意 Aa';e.style.fontFamily=`"${f.f}",${back}`;e.style.fontWeight=f.w;s.textContent=f.n;b.append(e,s);
-      b.disabled=!!f.q&&netState===3;b.setAttribute('aria-pressed',f===TX.font);
+      b.disabled=!!f.q&&!f.local&&netState===3;b.setAttribute('aria-pressed',f===TX.font);
       b.onclick=()=>{TX.font=f;$('fSel').value='';drawFonts();renderText()};d.append(b)}
     box.append(h,d)};
   add('我加入的字型',FONTS.filter(f=>f.mine));
-  const pc=()=>add('電腦裡的字型',FONTS.filter(f=>f.pc));if(netState===3)pc();
-  add(netState===3?'網路字型（現在沒有網路）':'中文字型',FONTS.filter(f=>f.q&&!f.en));add('英文和數字',FONTS.filter(f=>f.q&&f.en));if(netState!==3)pc();
+  const pc=()=>add('電腦裡的字型',FONTS.filter(f=>f.pc));const off=netState===3&&!hasLocal;if(off)pc();
+  add(off?'網路字型（現在沒有網路）':'中文字型',FONTS.filter(f=>f.q&&!f.en));add('英文和數字',FONTS.filter(f=>f.q&&f.en));if(!off)pc();
   box.scrollTop=top;
 }
 /* 把文字畫成透明底的圖，再交給同一套轉檔流程 */
@@ -590,7 +606,12 @@ async function renderText(){
   const me=++seq,f=TX.font,uniq=[...new Set(chars(TX.s.replace(/\s/g,'')))];$('note').textContent='';
   if(!uniq.length){clearTimeout(timer);timer=0;mesh=null;img=null;layer=null;ops=[];g2.clearRect(0,0,c2.width,c2.height);draw3();sync();$('after').hidden=true;return say('請先打字。',1)}
   let miss=[];
-  if(f.q||f.mine){
+  await localReady;if(me!==seq)return;
+  if(hasLocal&&!netState){netFonts();drawFonts()}
+  if(f.local||f.mine){
+    if(f.local){say('正在載入字型…');try{await f.local.load()}catch{f.local=null;f.file='';drawFonts();return renderText()}if(me!==seq)return}
+    miss=uniq.filter(ch=>lacks(f,ch));
+  }else if(f.q){
     if(f.q){say('正在下載字型…');await netFonts();if(me!==seq)return}
     if(f.q&&netState===3){
       TX.font=FONTS.find(x=>x.pc&&!x.en)||FONTS.find(x=>x.pc)||f;drawFonts();
@@ -600,7 +621,7 @@ async function renderText(){
       catch{miss=uniq}
       if(me!==seq)return}
   }else if(f.en)miss=uniq.filter(ch=>/[\u2e80-\u9fff\uf900-\ufaff\u3100-\u312f]/.test(ch));
-  if(miss.length)$('note').textContent=miss.length===uniq.length&&!f.en?'字型下載不完整，先用電腦的字型代替。請檢查網路，再選一次字型。':`這個字型沒有「${miss.slice(0,8).join('')}」，這些字會用別的字型代替。`;
+  if(miss.length)$('note').textContent=miss.length===uniq.length&&f.q&&!f.local&&!f.en?'字型下載不完整，先用電腦的字型代替。請檢查網路，再選一次字型。':`這個字型沒有「${miss.slice(0,8).join('')}」，這些字會用別的字型代替。`;
   const c=textCanvas();if(!c)return say('這些字畫不出來，請換一個字型。',1);
   if(!textMode)return;
   use(c,TX.s.trim().replace(/\s+/g,' ').slice(0,20),{text:true,keep:true});
