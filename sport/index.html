@@ -747,7 +747,7 @@ requestAnimationFrame(homeDraw);
 const H={code:null,players:{},CID:{},phase:'lobby',g:null,cfg:Object.assign({mode:"tug",pk:"class",types:["mul"],clk:"hour",banks:[],tables:[2,3,4,5,6,7,8,9],dur:90,groups:4,bank:'apple=蘋果\nbanana=香蕉\ncat=貓\ndog=狗\nbook=書\npencil=鉛筆\nschool=學校\nteacher=老師\nwater=水\nhappy=快樂'},LS.get('ks.cfg',{})),
   peer:null,bc:null,joinN:0,qid:0,wrongs:{},last:null};
 H.cfg.types=H.cfg.types.filter(t=>QTYPES.some(q=>q[0]===t)||t[0]==="u");if(!H.cfg.types.length)H.cfg.types=["mul"];H.cfg.banks=H.cfg.banks||[];
-const MODES={tug:['拔河對決','藍隊 vs 紅隊，答對就用力拉！'],boss:['打倒魔王','全班一起答題攻擊，魔王蓄力時要擋下來'],race:["接力賽跑","分組賽跑，全組答對越多跑越快"],skate:["直排輪接力","在溜冰場一人溜一圈（200 公尺）就交棒，全隊接力溜完 2000 公尺；輪到的人答對加倍"],ride:["陸上行舟","全組一起騎上動物造型的陸上行舟，答對越多跑越快"],hoop:["投籃大賽","答對就投籃，連對 5 題變三分球"],rope:["全班跳大繩","每一圈全班要答對夠多題才跳得過"],swim:["游泳比賽","分組游泳接力，全組答對越多游越快，先游到終點的獲勝"],dodge:["躲避球","藍隊 vs 紅隊！答對累積攻擊力就丟球；球飛過來時全隊要答對夠多題才閃得開，答更多還能接球救隊友"],hockey:["直排輪曲棍球","藍隊 vs 紅隊，答對就把球往對方球門推，推進球門得 1 分"],mara:["個人馬拉松","每個人自己跑！答對一題前進一步，看誰先跑到終點、名次最前面"],leg:["兩人三腳","2～4 人一組綁腳一起跑！同一題的答案選項分散在隊友的平板上，要互相討論才找得到"],pickle:["匹克球","球打到我們這邊時，全隊要答對夠多題才接得回去，先得 7 分獲勝"],land:["攻城爭地","藍隊 vs 紅隊！答對就搶一塊地，也能搶走對方的地；把對方城堡四周都佔領就攻城成功"]};
+const MODES={tug:['拔河對決','藍隊 vs 紅隊，答對就用力拉！'],boss:['打倒魔王','全班一起答題攻擊，魔王蓄力時要擋下來'],race:["接力賽跑","分組接力！一人跑一棒，在交接區把棒子交給下一位；正在跑的人答對加倍，全組一起答題幫忙加速"],skate:["直排輪接力","在溜冰場一人溜一圈（200 公尺）就交棒，全隊接力溜完 2000 公尺；輪到的人答對加倍"],ride:["陸上行舟","全組一起騎上動物造型的陸上行舟，答對越多跑越快"],hoop:["投籃大賽","答對就投籃，連對 5 題變三分球"],rope:["全班跳大繩","每一圈全班要答對夠多題才跳得過"],swim:["游泳比賽","分組游泳接力，全組答對越多游越快，先游到終點的獲勝"],dodge:["躲避球","藍隊 vs 紅隊！答對累積攻擊力就丟球；球飛過來時全隊要答對夠多題才閃得開，答更多還能接球救隊友"],hockey:["直排輪曲棍球","藍隊 vs 紅隊，答對就把球往對方球門推，推進球門得 1 分"],mara:["個人馬拉松","每個人自己跑！答對一題前進一步，看誰先跑到終點、名次最前面"],leg:["兩人三腳","2～4 人一組綁腳一起跑！同一題的答案選項分散在隊友的平板上，要互相討論才找得到"],pickle:["匹克球","球打到我們這邊時，全隊要答對夠多題才接得回去，先得 7 分獲勝"],land:["攻城爭地","藍隊 vs 紅隊！答對就搶一塊地，也能搶走對方的地；把對方城堡四周都佔領就攻城成功"]};
 const isLane=m=>m==="race"||m==="skate"||m==="ride"||m==="swim";
 const solo=m=>m==="boss"||m==="rope"||m==="mara"||m==="leg"||(m==="pickle"&&H.cfg.pk!=="teams");
 const teamCount=()=>H.cfg.mode==='tug'||H.cfg.mode==='hockey'||H.cfg.mode==='dodge'||H.cfg.mode==='land'||(H.cfg.mode==='pickle'&&H.cfg.pk==='teams')?2:solo(H.cfg.mode)?1:H.cfg.groups;
@@ -946,14 +946,20 @@ function effect(p){const g=H.g,t=p.team,now=Date.now(),L=g.last[p.key]||{x:640,y
   else if(g.mode==='pickle'){if(t===g.turn&&g.t0<=g.time)g.sh++;else if(!(g.cpu&&t!==0))g.pre[t]=Math.min(g.pre[t]+1,Math.floor(pkNeed(g,t)*.4))}
   else if(isLane(g.mode)){if(g.fin.includes(t))return;const arr=teamOf(t),size=Math.max(2,arr.length);let K=H.cfg.dur*.21,pow=1+Math.min(p.combo,10)*.03;
     if(g.mode==='skate'){K*=1+1/size;if(skater(g,t)===p){pow*=2;g.fx.push({x:L.x,y:L.y-120,txt:'×2',col:'#ffe066',t0:now})}}
+    if(g.mode==='race'){K*=1+1/size;if(runner(g,t)===p){pow*=2;g.fx.push({x:L.x,y:L.y-110,txt:'×2',col:'#ffe066',t0:now})}}
     g.pos[t]=Math.min(100,g.pos[t]+100/(size*K)*pow);
     if(g.mode==='skate'){const lg=legOf(g,t);if(lg!==g.leg[t]&&g.pos[t]<100){g.leg[t]=lg;const nx=skater(g,t);if(nx){feed(`${TEAMS[t][0]} 交棒給 ${nx.name}！`,TEAMS[t][1]);SFX.pop()}}}
+    if(g.mode==='race'){const lg=rLeg(g,t);if(lg!==g.leg[t]&&g.pos[t]<100){g.leg[t]=lg;const nx=runner(g,t);if(nx){feed(`${TEAMS[t][0]} 交棒給 ${nx.name}！`,TEAMS[t][1]);SFX.pop()}}}
     if(g.pos[t]>=100){g.fin.push(t);g.finT=g.finT||{};g.finT[t]=g.time;feed(`${TEAMS[t][0]} 第 ${g.fin.length} 個衝過終點！`,TEAMS[t][1]);SFX.cheer()}}
 }
 // 直排輪接力：隊上每個人各溜一棒，依進度輪流上場
 
 const LAPS=10,LAPM=200; // 溜冰場一圈 200 公尺，共 10 圈 = 2000 公尺
 const legOf=(g,t)=>Math.min(LAPS-1,Math.floor(g.pos[t]/(100/LAPS)));
+// 接力賽跑：每位隊員跑一棒（最多 10 棒），棒數＝隊伍人數
+const rLegs=t=>Math.max(2,Math.min(10,teamOf(t).length));
+const rLeg=(g,t)=>Math.min(rLegs(t)-1,Math.floor(g.pos[t]/(100/rLegs(t))));
+const runner=(g,t)=>{const a=teamOf(t);return a.length?a[rLeg(g,t)%a.length]:null};
 const skater=(g,t)=>{const a=teamOf(t);return a.length?a[legOf(g,t)%a.length]:null};
 const legsOf=()=>LAPS;
 function feed(txt,col){if(H.g){H.g.feed.push({txt,col,t0:Date.now()});if(H.g.feed.length>5)H.g.feed.shift()}}
@@ -1036,7 +1042,8 @@ function stMsg(p){const g=H.g,m={t:'st',ph:H.phase,c:p.c,w:p.w,combo:p.combo};
   if(g.mode==='hoop')m.v={sc:g.score.map(v=>Math.round(v)),rank:hoopRank(g).indexOf(p.team)+1};
   if(g.mode==='pickle')m.v={sc:g.sc,turn:g.turn,sh:g.sh,nd:g.need,pre:g.pre[p.team]|0,r:g.rally,cpu:g.cpu?1:0,me:p.team,wait:g.time<g.t0?1:0};
   if(g.mode==='rope')m.v={sh:g.cyc.sh,nd:g.cyc.need,j:g.jumps,b:g.best};
-  if(isLane(g.mode)){m.v={pos:g.pos.map(v=>Math.round(v)),rank:raceRank(g).indexOf(p.team)+1};if(g.mode==="skate"){const s=skater(g,p.team);m.v.cur=s?s.name:"";m.v.me=s===p?1:0}}
+  if(isLane(g.mode)){m.v={pos:g.pos.map(v=>Math.round(v)),rank:raceRank(g).indexOf(p.team)+1};if(g.mode==="skate"){const s=skater(g,p.team);m.v.cur=s?s.name:"";m.v.me=s===p?1:0}
+    if(g.mode==="race"){const s=runner(g,p.team),i=teamOf(p.team).indexOf(p);m.v.cur=s?s.name:"";m.v.me=s===p?1:0;m.v.lg=rLeg(g,p.team)+1;m.v.L=rLegs(p.team);m.v.my=i>=0&&i<m.v.L?i+1:0}}
   return m}
 function hoopRank(g){return g.score.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 function raceRank(g){const r=[...g.fin];g.pos.map((v,i)=>[v,i]).filter(x=>!r.includes(x[1])).sort((a,b)=>b[0]-a[0]).forEach(x=>r.push(x[1]));return r}
@@ -1416,10 +1423,23 @@ function drawRace(c,t,g,now){
       drawAnimal(c,[an[0],TEAMS[tm][1],an[2]],x,by-34*sk+10-bob,bw,t,run)}
     else if(g.mode==='swim'){const cy2=330+lh*tm+lh*.55,cur=arr.length?arr[Math.floor(Math.min(99.9,g.pos[tm])/25)%arr.length]:null;arr.forEach(p=>{g.last[p.key]={x,y:cy2}});
       if(cur){drawSwimmer(c,x,cy2,Math.min(1.35,lh/68),cur.av,TEAMS[tm][1],t*8+tm,done);label(c,cur.name,x,cy2-Math.min(40,lh*.42),Math.max(13,Math.min(18,lh*.2)),'#fff')}}
-    else arr.slice(0,5).forEach((p,i)=>{const xx=x-i*30*s;g.last[p.key]={x:xx,y};const st=kidPose(p,now);drawKid(c,xx,y-(i%2)*4,s*(i?.82:1),p.av,TEAMS[tm][1],done?'cheer':'run',t*(done?5:10)+i,1,p.online||p.bot?1:.4,st.dizzy&&!done)});
-    if(g.mode==='race')arr.slice(5).forEach(p=>{g.last[p.key]={x:x-150*s,y}});
+    else{// 接力：跑道上一次只有一個人拿棒子跑；其他人站在自己那一棒的交接區等，跑完的人留在交棒的地方加油
+      const L=rLegs(tm),lg=done?L:rLeg(g,tm),ly=330+lh*tm,X=k=>120+k/L*1040,al=p=>p.online||p.bot?1:.4;
+      for(let k=1;k<L;k++){const zx=X(k);c.fillStyle=k<=lg?'rgba(255,255,255,.10)':'rgba(255,224,102,.30)';c.fillRect(zx-34,ly+3,46,lh-6);
+        c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(zx-34,ly+3);c.lineTo(zx-34,ly+lh-3);c.moveTo(zx+12,ly+3);c.lineTo(zx+12,ly+lh-3);c.stroke();c.setLineDash([])}
+      const items=[];
+      arr.forEach((p,i)=>{if(i>=L){g.last[p.key]={x:1190,y};return}
+        if(i===lg&&!done){const st=kidPose(p,now);items.push(()=>{drawKid(c,x,y,s,p.av,TEAMS[tm][1],'run',t*10+tm,1,al(p),st.dizzy);
+            c.fillStyle='#ffcc33';c.strokeStyle=O;c.lineWidth=2;rr(c,x+12*s,y-58*s,8*s,22*s,3);c.fill();c.stroke();
+            label(c,p.name,x,y-112*s,Math.max(14,19*s),'#fff');label(c,`第 ${i+1}/${L} 棒`,x+30,ly+14,13,'#ffe066','left')});g.last[p.key]={x,y};return}
+        if(i<lg||done){const fx=done&&i===L-1?Math.min(1200,x+10):X(i+1)+24;g.last[p.key]={x:fx,y:y-6};items.unshift(()=>drawKid(c,fx,y-6,s*.72,p.av,TEAMS[tm][1],'cheer',t*5+i,1,al(p)*.9));return}
+        // 還沒輪到：在交接區等；棒子快到時先往前慢跑起步
+        const zx=X(i),d=zx-x,go=i===lg+1&&d<90;let wx=zx-22,pose='idle',dir=-1;
+        if(go){wx=zx-22+(90-Math.max(0,d))*.35;pose='run';dir=1}
+        g.last[p.key]={x:wx,y};items.unshift(()=>drawKid(c,wx,y,s*(go?.95:.8),p.av,TEAMS[tm][1],pose,t*(go?6:2)+i,dir,al(p)))});
+      items.forEach(f=>f())}
     if(done){const r=g.fin.indexOf(tm)+1;c.fillStyle=['#ffd43b','#ced4da','#e8a066'][r-1]||'#fff';c.strokeStyle=O;c.lineWidth=3;c.beginPath();c.arc(1220,330+lh*tm+lh/2,Math.min(24,lh*.35),0,7);c.fill();c.stroke();label(c,String(r),1220,330+lh*tm+lh/2,Math.min(26,lh*.36),O,'center','#fff')}
-    else if(g.mode!=='skate')label(c,Math.floor(g.pos[tm])+'%',x+30,330+lh*tm+16,15,'#fff','left')}
+    else if(g.mode!=='skate'&&g.mode!=='race')label(c,Math.floor(g.pos[tm])+'%',x+30,330+lh*tm+16,15,'#fff','left')}
   // 名次表
   const rk=raceRank(g);c.fillStyle='rgba(255,255,255,.92)';c.strokeStyle=O;c.lineWidth=3;rr(c,20,90,300,40+rk.length*0,40,12);
   label(c,'目前名次：'+rk.map(i=>TEAMS[i][0].slice(0,1)).join(' > '),40,106,22,'#fff','left');
@@ -1759,7 +1779,7 @@ function onSt(m){
   if(m.mode==='pickle'){const mine=v.cpu?0:v.me,nm=i=>v.cpu?(i?'電腦教練':'全班'):TEAMS[i][0],my=v.turn===mine&&!v.wait;st.className=my?'alert':'';
     st.innerHTML=`<div class="stxt" style="font-size:24px">${nm(0)} ${v.sc[0]} : ${v.sc[1]} ${nm(1)}</div>${my?`<div class="bar"><i style="width:${Math.min(100,v.sh/v.nd*100)}%;background:${v.sh>=v.nd?'#40c057':'#fab005'}"></i></div><div class="stxt">球來了！我們要答對 ${v.sh}/${v.nd} 題才接得回去</div>`:`<div class="stxt">${v.wait?'準備發球…':'對方在接球，先答題蓄力（已蓄 '+v.pre+'）'}</div>`}`}
   if(m.mode==='rope'){st.innerHTML=`<div class="bar"><i style="width:${Math.min(100,v.sh/v.nd*100)}%;background:${v.sh>=v.nd?'#40c057':'#fab005'}"></i></div><div class="stxt">這一圈全班答對 ${v.sh}/${v.nd} 題｜連續 ${v.j} 下（最高 ${v.b}）</div>`}
-  if(isLane(m.mode)){st.innerHTML=`<div class="lanes">${v.pos.map((p,i)=>`<div class="lane" style="${i===P.team?'font-size:17px':''}"><span style="color:${TEAMS[i][1]};width:3em">${TEAMS[i][0]}${i===P.team?'★':''}</span><div class="bar"><i style="width:${p}%;background:${TEAMS[i][1]}"></i></div></div>`).join('')}</div><div class="stxt">${m.mode==='skate'?`已溜 ${v.pos[P.team]*20}/2000 公尺｜`:''}${v.me?"輪到你溜了！答對加倍！":v.cur?`現在是 ${esc(v.cur)} 在溜｜`:""}我們目前第 ${v.rank} 名</div>`}
+  if(isLane(m.mode)){st.innerHTML=`<div class="lanes">${v.pos.map((p,i)=>`<div class="lane" style="${i===P.team?'font-size:17px':''}"><span style="color:${TEAMS[i][1]};width:3em">${TEAMS[i][0]}${i===P.team?'★':''}</span><div class="bar"><i style="width:${p}%;background:${TEAMS[i][1]}"></i></div></div>`).join('')}</div><div class="stxt">${m.mode==='skate'?`已溜 ${v.pos[P.team]*20}/2000 公尺｜`:''}${m.mode==='race'?(v.me?"🏃 輪到你跑了！答對加倍！":v.cur?`第 ${v.lg}/${v.L} 棒：${esc(v.cur)} 在跑｜${v.my?(v.my<v.lg?'你已經跑完了，幫隊友加油｜':`你是第 ${v.my} 棒｜`):''}`:""):v.me?"輪到你溜了！答對加倍！":v.cur?`現在是 ${esc(v.cur)} 在溜｜`:""}我們目前第 ${v.rank} 名</div>`}
 }
 function onEnd(m){P.phase='end';P.q=null;clearTimeout(P.fbT);$('#pStat').innerHTML='';$('#pStat').className='';
   setWait(m.head,m.good?'太棒了！':'沒關係，下一場再加油！',`<div class="myStats"><div><b>${m.c}</b>答對</div><div><b>${m.w}</b>答錯</div><div><b>${m.acc}%</b>正確率</div><div><b>${m.best}</b>最高連擊</div></div>${m.aw.map(a=>`<div class="badge">得到「${esc(a)}」</div>`).join('')}`);
