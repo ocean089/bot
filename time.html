@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浮動計時器</title>
+<style id="css">
+*{box-sizing:border-box;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.w{--c1:#14B8A6;--c2:#2563EB;--c3:#7C3AED;--ring:#A7F3D0;--fg:#fff;--chip:#ffffff33;--on:#ffffff80;--sh:0 1px 6px #0009;
+  position:relative;overflow:hidden;width:100%;height:100%;container-type:size;color:var(--fg);user-select:none;-webkit-user-select:none;
+  background:linear-gradient(160deg,#ffffff42,#ffffff0d 42%,#fff0 50%,#ffffff1a),linear-gradient(135deg,var(--c1),var(--c2) 50%,var(--c3));
+  font-family:"Segoe UI",Roboto,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.w.flash{background:var(--alert)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqh}
+.digits{background:none;padding:0;font-weight:600;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:var(--sh);font-size:min(21cqw,72cqh)}
+.open .digits{font-size:min(19cqw,40cqh)}
+.info{font-size:min(6cqw,10cqh);line-height:1.2;text-align:center}
+.row{display:flex;gap:2cqw;align-items:center;justify-content:center}
+.face .row button,.face .row .pal{height:min(12cqw,19cqh);min-width:min(12cqw,19cqh);border-radius:min(3.4cqw,5.5cqh);background:var(--chip);display:grid;place-items:center}
+.face .row .pal{background:none}
+.face .row svg{width:62%;height:62%}.face .row .pal svg{width:100%;height:100%}
+.face .actions button{min-width:min(17cqw,28cqh)}
+.face .row button.on{background:var(--on)}
+.actions .stop{padding:0 5cqw;background:#9A3412!important;color:#fff;font-size:min(6cqw,10cqh)}
+.w:not(.open) .x{display:none!important}
+.edge{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.edge rect{x:3px;y:3px;width:calc(100% - 6px);height:calc(100% - 6px);rx:10px;fill:none;stroke-width:4px;stroke:var(--chip)}
+.edge .p{stroke:var(--ring)}
+.panel{position:absolute;inset:0;padding:3cqh 3cqw;display:flex;flex-direction:column;gap:2cqh;background:var(--panel);font-size:min(5.6cqw,9.5cqh)}
+.panel .r{flex:1;display:flex;gap:1.6cqw;align-items:stretch;min-height:0}
+.panel button{flex:1;background:var(--chip);border-radius:min(3cqw,5cqh);padding:0;min-width:0;white-space:nowrap}
+.panel button.on{background:var(--on);font-weight:700}
+.panel .r>span{align-self:center;white-space:nowrap}
+.panel .big button{font-size:min(9cqw,15cqh);font-weight:600}
+.panel .sw button{background:linear-gradient(135deg,var(--a),var(--b) 50%,var(--c));border:2px solid #ffffff66}
+.panel .sw button.on{border:4px solid var(--fg)}
+.msg{color:var(--fg);font-weight:700}
+[hidden]{display:none!important}
+</style>
+<style>
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:#EEF2FF;color:#1E293B;
+  font-family:"Segoe UI",Roboto,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+h1{font-size:28px}
+#stage{width:min(440px,92vw);aspect-ratio:16/10;border-radius:26px;overflow:hidden;box-shadow:0 18px 40px #312E8140;background:#C7D2FE;display:grid;place-items:center;font-size:18px;text-align:center}
+#float{background:#4F46E5;color:#fff;font-size:22px;font-weight:700;padding:16px 34px;border-radius:16px}
+#float:hover{background:#4338CA}
+#note{max-width:560px;font-size:17px;line-height:1.7}
+#note li{margin:4px 0}
+#warn{max-width:560px;font-size:17px;line-height:1.6;background:#FEF3C7;border-radius:12px;padding:12px 18px}
+</style>
+</head>
+<body>
+<h1>浮動計時器</h1>
+<div id="stage"></div>
+<button id="float">浮動到最上層</button>
+<p id="warn" hidden></p>
+<ul id="note">
+  <li>按上面的按鈕，計時器會變成小視窗，一直顯示在其他視窗上面。</li>
+  <li>拖曳小視窗<b>上方的標題列</b>可以移動，拉邊角可以放大縮小。</li>
+  <li><b>這個分頁要開著</b>（可以縮到最小），關掉分頁計時器也會關掉。</li>
+</ul>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), pad2=n=>String(n).padStart(2,'0');
+const THEMES=[['aurora','極光','#14B8A6','#2563EB','#7C3AED','#A7F3D0'],['ocean','海洋','#0EA5E9','#1D4ED8','#1E3A8A','#7DD3FC'],
+ ['sunset','晚霞','#F97316','#DB2777','#6D28D9','#FDE68A'],['lavender','薰衣草','#A78BFA','#7C3AED','#4338CA','#F5D0FE'],
+ ['mint','薄荷森林','#34D399','#059669','#155E75','#D9F99D'],['berry','莓果','#FB7185','#BE185D','#701A75','#FBCFE8'],
+ ['night','星夜','#475569','#1E1B4B','#0F172A','#FBBF24'],['milk','牛奶白','#FFFFFF','#EEF2FF','#DDD6FE','#6366F1']];
+const line=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const solid=d=>`<svg viewBox="0 0 24 24" fill="currentColor">${d}</svg>`;
+const IC={clock:line('<circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/>'),
+ down:solid('<path d="M6 3h12v2h-1v3c0 2-3 3-3.5 4 .5 1 3.500 2 3.500 4v3h1v2H6v-2h1v-3c0-2 3-3 3.500-4C10 11 7 10 7 8V5H6z"/>'),
+ watch:line('<circle cx="12" cy="14" r="7.500"/><path d="M12 14V9.500M9.500 3h5M12 3v3"/>'),
+ gear:line('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+ play:solid('<path d="M7 4l13 8-13 8z"/>'),pause:solid('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'),
+ reset:line('<path d="M5 5v5h5"/><path d="M5.500 10A7.500 7.500 0 1 1 5 14"/>')};
+// 原創圖案「波波怪」
+const PAL='<svg viewBox="0 0 64 64"><path fill="#2DD4BF" d="M15 20C8 16 6 9 8 3c5 2 12 6 15 12zM49 20c7-4 9-11 7-17-5 2-12 6-15 12z"/><path fill="#E85D4A" d="M14 54h14v6q-7 4-14 0zM36 54h14v6q-7 4-14 0z"/><path fill="#FF8266" d="M32 11c18 0 29 12 29 27 0 14-12 21-29 21S3 52 3 38c0-15 11-27 29-27z"/><ellipse cx="32" cy="48.500" rx="15" ry="9.500" fill="#FFE4D6"/><circle cx="22" cy="28" r="10" fill="#fff"/><circle cx="43.500" cy="28.500" r="7.500" fill="#fff"/><ellipse cx="23.500" cy="29" rx="4.500" ry="5" fill="#3B1D5A"/><ellipse cx="41.500" cy="29" rx="3.500" ry="4" fill="#3B1D5A"/><path d="M20 42q13 9 25-1" fill="none" stroke="#3B1D5A" stroke-width="2.500" stroke-linecap="round"/><path d="M36 46l5-1.500-1 6.500z" fill="#fff" stroke="#3B1D5A"/></svg>';
+
+const W=document.createElement('div'); W.className='w open';
+W.innerHTML=`<svg class="edge" hidden><rect/><rect class="p" pathLength="100"/></svg>
+<div class="face"><button class="digits"></button><div class="info x"></div>
+<div class="row actions x"><button data-a="main"></button><button data-a="reset" title="重設" aria-label="重設">${IC.reset}</button><button class="stop" data-a="stop">停止鬧鐘</button></div>
+<div class="row x"><span class="pal">${PAL}</span><button data-m="0" title="現在時間" aria-label="現在時間">${IC.clock}</button><button data-m="1" title="倒數計時" aria-label="倒數計時">${IC.down}</button><button data-m="2" title="計時" aria-label="計時">${IC.watch}</button><button data-a="gear" title="設定" aria-label="設定">${IC.gear}</button></div></div>
+<div class="panel" hidden></div>`;
+$('#stage').append(W);
+const q=s=>W.querySelector(s), digits=q('.digits'), info=q('.info'), panel=q('.panel'), edge=q('.edge'), prog=q('.p'), mainB=q('[data-a=main]');
+
+// ---- 設定 ----
+let S={theme:'aurora',pal:true,hide:true,secs:300,alarm:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('floatTimer')||'{}'))}catch(e){}
+if(!(S.alarm>Date.now()))S.alarm=0;
+const save=()=>{try{localStorage.setItem('floatTimer',JSON.stringify(S))}catch(e){}};
+function look(){
+  const t=THEMES.find(t=>t[0]===S.theme)||THEMES[0], light=t[0]==='milk', v={c1:t[2],c2:t[3],c3:t[4],ring:t[5],
+    fg:light?'#1E293B':'#fff',chip:light?'#0000001f':'#ffffff33',on:light?'#00000052':'#ffffff80',sh:light?'none':'0 1px 6px #0009',
+    panel:light?t[3]:`color-mix(in srgb,${t[3]} 68%,#000)`};
+  for(const k in v)W.style.setProperty('--'+k,v[k]);
+  q('.pal').hidden=!S.pal;
+}
+
+// ---- 狀態（用實際時間計算，分頁在背景也不會走慢）----
+let mode=0, pip=null, timeUp=0, ringing=0;
+const sw=()=>({acc:0,at:0,get on(){return this.at>0},get ms(){return this.acc+(this.at?Date.now()-this.at:0)},
+  start(){this.at=Date.now()},stop(){this.acc=this.ms;this.at=0},reset(){this.acc=0;this.at=0}});
+const down=sw(), watch=sw();
+const inSetup=()=>!timeUp&&!down.on&&down.acc===0;
+const alerting=()=>mode===0&&ringing||mode===1&&timeUp;
+
+function act(a){
+  if(a==='main'){
+    if(mode===2)watch.on?watch.stop():watch.start();
+    else if(mode===1){ if(down.on)down.stop(); else{timeUp=0;down.start()} }
+  }else if(a==='reset'){ if(mode===2)watch.reset(); else{timeUp=0;down.reset()} }
+  else if(a==='stop')ringing=0;
+  else if(a==='gear')return gearPanel();
+  render();
+}
+
+// ---- 聲音：倒數是單音三連響，鬧鐘是三個不同音 ----
+let ac=null,nextBeep=0;
+function unlock(){ try{ac=ac||new AudioContext(); if(ac.state==='suspended')ac.resume()}catch(e){} }
+function beep(notes,step,len){
+  if(!ac)return;
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.03+i*step;
+    o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.01);g.gain.setValueAtTime(.4,t+len-.02);g.gain.linearRampToValueAtTime(0,t+len);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)});
+}
+
+function tick(){
+  const now=Date.now();
+  if(down.on&&down.ms>=S.secs*1000){down.reset();timeUp=now;nextBeep=0;closePanel();if(!ringing)mode=1}
+  if(S.alarm&&now>=S.alarm){S.alarm=0;save();ringing=now;nextBeep=0;closePanel();mode=0}
+  if(now>=nextBeep){
+    if(ringing&&now-ringing<60000){beep([523,659,784],.28,.26);nextBeep=now+1500}
+    else if(timeUp&&now-timeUp<10000){beep([988,988,988],.2,.12);nextBeep=now+1000}
+  }
+  render();
+}
+
+// ---- 平常只留數字，滑鼠移上去或點一下才展開 ----
+let hover=false,keep=0;
+W.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true;render()});
+W.addEventListener('pointerleave',()=>{hover=false;keep=Math.max(keep,Date.now()+600)});
+W.addEventListener('pointerdown',()=>{unlock();keep=Date.now()+4000;render()});
+
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':':'')+pad2(m)+':'+pad2(Math.floor(s)%60)};
+const day=d=>`${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`;
+const set=(e,k,v)=>{if(e[k]!==v)e[k]=v};
+function render(){
+  const now=new Date(), al=alerting(); let frac=0,run=false,t,i='';
+  W.classList.toggle('open',!pip||!S.hide||hover||al||!panel.hidden||Date.now()<keep);
+  if(mode===0){
+    t=pad2(now.getHours())+':'+pad2(now.getMinutes())+':'+pad2(now.getSeconds()); i=ringing?'鬧鐘時間到！':day(now);
+    if(S.alarm&&!ringing){const a=new Date(S.alarm);i+=`・鬧鐘 ${a.toDateString()===now.toDateString()?'':'明天 '}${pad2(a.getHours())}:${pad2(a.getMinutes())}`}
+  }else if(mode===1){
+    const left=Math.max(0,S.secs*1000-down.ms); run=down.on; t=timeUp?'時間到！':fmt(Math.ceil(left/1000)); frac=timeUp?1:left/(S.secs*1000);
+    if(inSetup())i='點數字可以設定時間';
+  }else{const ms=watch.ms;run=watch.on;t=fmt(ms/1000)+(ms<36e5?'.'+Math.floor(ms%1000/100):'')}
+  set(digits,'textContent',t);set(info,'textContent',i);set(info,'hidden',!i);
+  set(q('.actions'),'hidden',mode===0&&!ringing);set(mainB,'hidden',mode===0);set(q('[data-a=reset]'),'hidden',mode===0);set(q('.stop'),'hidden',mode!==0);
+  const label=run?'暫停':(mode===1?!inSetup()&&!timeUp:watch.ms>0)?'繼續':timeUp&&mode===1?'再計一次':'開始';
+  if(mainB.title!==label){mainB.title=label;mainB.setAttribute('aria-label',label);mainB.innerHTML=run?IC.pause:IC.play}
+  W.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===mode));
+  edge.toggleAttribute('hidden',!(mode===1||al)); prog.setAttribute('stroke-dasharray',al||frac>=1?'none':`${frac*100} 200`);
+  W.style.setProperty('--alert',mode===0?'#EA580C':'#DC2626'); W.classList.toggle('flash',!!al&&now.getMilliseconds()<500);
+  const title=al?(mode===0?'鬧鐘時間到！':'時間到！'):mode===1&&!inSetup()?t+' 倒數':'浮動計時器';
+  set(document,'title',title); if(pip)set(pip.document,'title',title);
+}
+
+// ---- 面板 ----
+let P=null;     // {vals,max,sel,fresh,alarm,day}
+function closePanel(){panel.hidden=true;P=null}
+function gearPanel(){
+  P=null;panel.hidden=false;
+  panel.innerHTML=`<div class="r sw">${THEMES.map(t=>`<button data-t="${t[0]}" title="${t[1]}" aria-label="${t[1]}" class="${t[0]===S.theme?'on':''}" style="--a:${t[2]};--b:${t[3]};--c:${t[4]}"></button>`).join('')}</div>
+  <div class="r"><button data-p="hide" class="${S.hide?'on':''}">${S.hide?'✓ ':''}平常只顯示數字</button><button data-p="pal" class="${S.pal?'on':''}">${S.pal?'✓ ':''}波波怪</button></div>
+  <div class="r"><button data-p="alarm">${S.alarm?'更改鬧鐘':'設定鬧鐘'}</button>${S.alarm?'<button data-p="off">取消鬧鐘</button>':''}</div>
+  <div class="r"><button data-p="close" class="on">完成</button></div>`;
+}
+function openPad(alarm){
+  if(alarm){const d=new Date(S.alarm||Date.now()+6e5);P={alarm:true,vals:[d.getHours(),d.getMinutes()],max:[23,59],sel:0,fresh:true,day:d.toDateString()===new Date().toDateString()?0:1}}
+  else P={vals:[Math.floor(S.secs/3600),Math.floor(S.secs/60)%60,S.secs%60],max:[99,59,59],sel:1,fresh:true};
+  panel.hidden=false;drawPad();
+}
+function drawPad(msg){
+  const u=['時','分','秒'], key=k=>`<button data-k="${k}" class="${k==='確定'?'on':''}">${k}</button>`;
+  panel.innerHTML=`<div class="r big">${P.vals.map((v,i)=>`<button data-f="${i}" class="${i===P.sel?'on':''}">${pad2(v)}</button><span>${u[i]}</span>`).join('')}</div>
+  <div class="r">${msg?`<span class="msg">${msg}</span>`:P.alarm?['今天','明天'].map((d,i)=>`<button data-d="${i}" class="${i===P.day?'on':''}">${d}</button>`).join('')+'<button data-p="close">取消</button>'
+    :[1,3,5,10,40].map(m=>`<button data-q="${m}">${m}分</button>`).join('')}</div>
+  <div class="r">${[1,2,3,4,5,6].map(key).join('')}</div><div class="r">${[7,8,9,0,'清除','確定'].map(key).join('')}</div>`;
+}
+function padKey(k){
+  if(k==='確定'){
+    if(P.alarm){const d=new Date();d.setDate(d.getDate()+P.day);d.setHours(P.vals[0],P.vals[1],0,0);
+      if(d<=Date.now())return drawPad('這個時間已經過了');
+      S.alarm=+d;mode=0}
+    else{const s=P.vals[0]*3600+P.vals[1]*60+P.vals[2];if(!s)return drawPad('請輸入時間');S.secs=s}
+    save();closePanel();return render();
+  }
+  if(k==='清除'){P.vals[P.sel]=0;P.fresh=true}
+  else{P.vals[P.sel]=Math.min(P.max[P.sel],P.fresh?+k:P.vals[P.sel]%10*10+ +k);P.fresh=false}
+  drawPad();
+}
+W.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const d=b.dataset;
+  if(b===digits){if(mode===1&&inSetup()&&W.classList.contains('open'))openPad(false)}
+  else if(d.a)act(d.a);
+  else if(d.m){mode=+d.m;render()}
+  else if(d.t){S.theme=d.t;look();save();gearPanel()}
+  else if(d.k)padKey(d.k);
+  else if(d.f){P.sel=+d.f;P.fresh=true;drawPad()}
+  else if(d.d){P.day=+d.d;drawPad()}
+  else if(d.q){S.secs=d.q*60;save();closePanel();render()}
+  else if(d.p==='hide'||d.p==='pal'){S[d.p]=!S[d.p];look();save();gearPanel()}
+  else if(d.p==='alarm')openPad(true);
+  else if(d.p==='off'){S.alarm=0;save();gearPanel()}
+  else if(d.p==='close'){closePanel();render()}
+});
+function onKey(e){
+  if(P){ if(/^\d$/.test(e.key))padKey(e.key);else if(e.key==='Backspace')padKey('清除');else if(e.key==='Enter')padKey('確定');else if(e.key==='Escape'){closePanel();render()}else return;e.preventDefault() }
+  else if(e.key===' '&&mode&&panel.hidden&&!e.repeat&&e.target.id!=='float'){unlock();act('main');e.preventDefault()}
+}
+document.addEventListener('keydown',onKey);
+
+// ---- 浮動視窗 ----
+const fb=$('#float');
+function warn(t){$('#warn').textContent=t;$('#warn').hidden=false}
+async function float(){
+  unlock();
+  if(pip){pip.close();return}
+  try{pip=await documentPictureInPicture.requestWindow({width:300,height:170})}
+  catch(e){warn('小視窗沒有開成功，請再按一次。（'+e.message+'）');return}
+  $('#warn').hidden=true;
+  const d=pip.document; d.documentElement.lang='zh-Hant';
+  d.head.append($('#css').cloneNode(true));
+  const st=d.createElement('style');st.textContent='html,body{height:100%;margin:0;overflow:hidden}';d.head.append(st);
+  d.body.append(W); d.addEventListener('keydown',onKey);
+  $('#stage').textContent='計時器正在浮動顯示';fb.textContent='收回來';hover=false;keep=Date.now()+3000;
+  pip.addEventListener('pagehide',()=>{pip=null;hover=false;$('#stage').replaceChildren(W);fb.textContent='浮動到最上層';render()});
+  render();
+}
+if('documentPictureInPicture' in window)fb.onclick=float;
+else{fb.hidden=true;warn('這個瀏覽器不支援浮動小視窗，請用 Chromebook 或電腦上的 Chrome（116 版以上）開啟。計時器在這一頁仍然可以使用。')}
+addEventListener('beforeunload',e=>{if(down.on||watch.on||S.alarm)e.preventDefault()});
+
+// 背景分頁的計時器會被瀏覽器放慢，改由 Worker 每 0.1 秒通知一次
+look();render();
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'],{type:'text/javascript'})));w.onmessage=tick;w.onerror=()=>setInterval(tick,100)}
+catch(e){setInterval(tick,100)}
+</script>
+</body>
+</html>
