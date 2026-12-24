@@ -6,31 +6,57 @@
 <title>推車解圍</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:#f3f7fb;color:#213043;text-align:center;line-height:1.7;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:10px 10px 40px}
-h1{font-size:28px;margin:4px 0}h2{font-size:21px;margin:18px 0 8px}
-button{font:inherit;font-size:19px;min-width:52px;min-height:52px;padding:6px 16px;border:2px solid #b9c9da;border-radius:14px;background:#fff;color:inherit;cursor:pointer}
-button.on{background:#2f6fdd;border-color:#2f6fdd;color:#fff}button:disabled{opacity:.4;cursor:default}
-.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0}
-.lamp{display:inline-block;width:16px;height:16px;border-radius:50%;background:#cfd8e3;margin-left:6px;vertical-align:-1px}
-.lamp.lit{background:#ffc928;box-shadow:0 0 8px 3px #ffdc6e}
-#msg{font-size:22px;min-height:2.4em;margin:8px 0;font-weight:bold}
-#board{display:flex;flex-direction:column;align-items:center;gap:10px;--s:min(94vw,58vh,560px)}
-.card{background:#fff;border-radius:16px;padding:12px 16px;max-width:620px;margin:14px auto;text-align:left;font-size:20px;line-height:2}
+html{background:#1b6fb8}
+body{font-family:"jf open 粉圓","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(#8fe3ff 0,#4cc3ee 40%,#2a8fd0 75%,#1b6fb8) fixed;min-height:100vh;color:#17405f;text-align:center;line-height:1.7;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:12px 10px 60px;overflow-x:hidden}
+.bubble{position:fixed;bottom:-60px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 12%,#ffffff55 14%,#ffffff22 70%);z-index:-1;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-120vh)}}
+h1{display:inline-block;font-size:34px;color:#fff;background:#ff8a3d;border:4px solid #fff;border-radius:999px;padding:2px 30px;box-shadow:0 7px 0 #c95a14,0 12px 18px #0003;text-shadow:0 2px 0 #c95a14;margin-bottom:14px}
+h2{display:inline-block;font-size:22px;background:#fff;border-radius:999px;padding:4px 22px;margin:20px 0 6px;box-shadow:0 4px 0 #0002}
+button{font:inherit;font-size:19px;min-width:54px;min-height:54px;padding:6px 18px;border:3px solid #fff;border-radius:18px;background:#fff8e8;color:inherit;cursor:pointer;box-shadow:0 5px 0 #d5b878,0 7px 10px #0002;transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #d5b878}
+button.on{background:#ffd23f;box-shadow:0 5px 0 #d99a00,0 7px 10px #0002}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin:10px 0}
+.lamp{display:inline-block;width:22px;height:22px;margin-left:4px;vertical-align:-4px;background:#c3ccd6;clip-path:polygon(50% 0,63% 33%,98% 35%,70% 57%,80% 92%,50% 72%,20% 92%,30% 57%,2% 35%,37% 33%)}
+.lamp.lit{background:#ff9f0a;animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{50%{transform:scale(1.25) rotate(12deg)}}
+.host{display:flex;align-items:center;justify-content:center;gap:10px;max-width:620px;margin:12px auto}
+.pal{width:92px;flex:none;animation:bob 2.6s ease-in-out infinite}
+.pal.happy{animation:hop .5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes hop{50%{transform:translateY(-18px) rotate(-8deg)}}
+#msg{position:relative;flex:1;background:#fff;border-radius:22px;font-size:22px;padding:10px 16px;min-height:66px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 5px 0 #0002}
+#msg:before{content:'';position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-left:0;border-right:13px solid #fff}
+#board{display:flex;flex-direction:column;align-items:center;gap:12px;--s:min(92vw,56vh,540px);margin:6px 0 10px}
+.card{background:#fffffff0;border-radius:20px;padding:14px 18px;max-width:620px;margin:16px auto;text-align:left;font-size:20px;line-height:2;box-shadow:0 5px 0 #0002}
+.card b.h{color:#e2620f}
 small{font-size:17px;line-height:2}
-.card b.h{color:#2f6fdd}
-#think{display:none;background:#fff6d5}
+#think{display:none;background:#fff3b8;border:4px dashed #ff9f0a}
 .z{display:inline-flex;align-items:center;vertical-align:middle;margin-right:1px}
 .z i{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;font-style:normal;font-size:.42em;line-height:1;width:1.1em;font-weight:normal;position:relative}
 .z i u{text-decoration:none;position:absolute;right:-.45em;top:50%;transform:translateY(-70%)}
 body.nozy .z i{display:none}
-.grid{display:grid;gap:5px;width:var(--s);aspect-ratio:1}
-.cell{min-width:0;min-height:0;padding:0;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.grid{display:grid;gap:8px;width:var(--s);aspect-ratio:1}
+.cell{min-width:0;min-height:0;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.sea{background:#ffe2a8;padding:14px;border-radius:30px;border:5px solid #fff;box-shadow:0 8px 0 #c98f3d,0 16px 24px #0003;width:var(--s)}
+.sea .grid{width:100%}
+.sea .cell{background:linear-gradient(#d9f6ff,#a9e4fa);box-shadow:inset 0 5px 8px #2a8fd055;border:0}
+.sea .cell svg{width:84%;height:84%;animation:pop .35s ease-out}
+.sea .cell.win{background:#ffe14d}.sea .cell.win svg{animation:hop .5s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.2)}}
+.confetti{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.confetti,.bubble{display:none}}
+#tools button{font-size:15px;min-height:44px;padding:2px 10px;border-radius:14px}
+#levels button{min-height:50px;padding:4px 12px}
+h1{font-size:28px;margin-bottom:8px}
+.pal{width:72px}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script>
-const ZY = {"一個人玩":["ㄧ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"下一關":["ㄒㄧㄚˋ","ㄧ","ㄍㄨㄢ"],"你贏了！燈亮了！":["ㄋㄧˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄉㄥ","ㄌㄧㄤˋ","ㄌㄜ˙",""],"先想清楚誰擋住了路，再一步一步排順序。":["ㄒㄧㄢ","ㄒㄧㄤˇ","ㄑㄧㄥ","ㄔㄨˇ","ㄕㄨㄟˊ","ㄉㄤˇ","ㄓㄨˋ","ㄌㄜ˙","ㄌㄨˋ","","ㄗㄞˋ","ㄧ","ㄅㄨˋ","ㄧ","ㄅㄨˋ","ㄆㄞˊ","ㄕㄨㄣˋ","ㄒㄩˋ",""],"先點一台車，再點黃色的格子。":["ㄒㄧㄢ","ㄉㄧㄢˇ","ㄧ","ㄊㄞˊ","ㄔㄜ","","ㄗㄞˋ","ㄉㄧㄢˇ","ㄏㄨㄤˊ","ㄙㄜˋ","ㄉㄜ˙","ㄍㄜˊ","ㄗ˙",""],"兩個人玩":["ㄌㄧㄤˇ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"回上一步":["ㄏㄨㄟˊ","ㄕㄤˋ","ㄧ","ㄅㄨˋ"],"學到什麼":["ㄒㄩㄝˊ","ㄉㄠˋ","ㄕㄣˊ","ㄇㄜ˙"],"平手！":["ㄆㄧㄥˊ","ㄕㄡˇ",""],"怎麼玩":["ㄗㄣˇ","ㄇㄜ˙","ㄨㄢˊ"],"想一想":["ㄒㄧㄤˇ","ㄧ","ㄒㄧㄤˇ"],"推車解圍":["ㄊㄨㄟ","ㄔㄜ","ㄐㄧㄝˇ","ㄨㄟˊ"],"提示":["ㄊㄧˊ","ㄕˋ"],"是哪一台車擋住消防車？你先移開了誰？":["ㄕˋ","ㄋㄚˇ","ㄧ","ㄊㄞˊ","ㄔㄜ","ㄉㄤˇ","ㄓㄨˋ","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","","ㄋㄧˇ","ㄒㄧㄢ","ㄧˊ","ㄎㄞ","ㄌㄜ˙","ㄕㄨㄟˊ",""],"最少":["ㄗㄨㄟˋ","ㄕㄠˇ"],"橫的車只能左右開，直的車只能上下開。":["ㄏㄥˊ","ㄉㄜ˙","ㄔㄜ","ㄓˇ","ㄋㄥˊ","ㄗㄨㄛˇ","ㄧㄡˋ","ㄎㄞ","","ㄓˊ","ㄉㄜ˙","ㄔㄜ","ㄓˇ","ㄋㄥˊ","ㄕㄤˋ","ㄒㄧㄚˋ","ㄎㄞ",""],"步":["ㄅㄨˋ"],"注音 開／關":["ㄓㄨˋ","ㄧㄣ","","ㄎㄞ","","ㄍㄨㄢ"],"消防車出動了！燈亮了！":["ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄔㄨ","ㄉㄨㄥˋ","ㄌㄜ˙","","ㄉㄥ","ㄌㄧㄤˋ","ㄌㄜ˙",""],"獲勝！":["ㄏㄨㄛˋ","ㄕㄥˋ",""],"試試看移動黃框的車。":["ㄕˋ","ㄕˋ","ㄎㄢˋ","ㄧˊ","ㄉㄨㄥˋ","ㄏㄨㄤˊ","ㄎㄨㄤ","ㄉㄜ˙","ㄔㄜ",""],"讓紅色的消防車從右邊開出去。":["ㄖㄤˋ","ㄏㄨㄥˊ","ㄙㄜˋ","ㄉㄜ˙","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄘㄨㄥˊ","ㄧㄡˋ","ㄅㄧㄢ","ㄎㄞ","ㄔㄨ","ㄑㄩˋ",""],"走了":["ㄗㄡˇ","ㄌㄜ˙"],"重新開始":["ㄔㄨㄥˊ","ㄒㄧㄣ","ㄎㄞ","ㄕˇ"],"電腦贏了，再試一次！":["ㄉㄧㄢˋ","ㄋㄠˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄗㄞˋ","ㄕˋ","ㄧ","ㄘˋ",""]};
+const ZY = {"一個人玩":["ㄧ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"下一關":["ㄒㄧㄚˋ","ㄧ","ㄍㄨㄢ"],"你贏了！得到星星！":["ㄋㄧˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄉㄜˊ","ㄉㄠˋ","ㄒㄧㄥ","ㄒㄧㄥ",""],"先想清楚誰擋住了路，再一步一步排順序。":["ㄒㄧㄢ","ㄒㄧㄤˇ","ㄑㄧㄥ","ㄔㄨˇ","ㄕㄨㄟˊ","ㄉㄤˇ","ㄓㄨˋ","ㄌㄜ˙","ㄌㄨˋ","","ㄗㄞˋ","ㄧ","ㄅㄨˋ","ㄧ","ㄅㄨˋ","ㄆㄞˊ","ㄕㄨㄣˋ","ㄒㄩˋ",""],"兩個人玩":["ㄌㄧㄤˇ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"回上一步":["ㄏㄨㄟˊ","ㄕㄤˋ","ㄧ","ㄅㄨˋ"],"學到什麼":["ㄒㄩㄝˊ","ㄉㄠˋ","ㄕㄣˊ","ㄇㄜ˙"],"少走幾步可以拿三顆星！":["ㄕㄠˇ","ㄗㄡˇ","ㄐㄧˇ","ㄅㄨˋ","ㄎㄜˇ","ㄧˇ","ㄋㄚˊ","ㄙㄢ","ㄎㄜ","ㄒㄧㄥ",""],"平手！":["ㄆㄧㄥˊ","ㄕㄡˇ",""],"怎麼玩":["ㄗㄣˇ","ㄇㄜ˙","ㄨㄢˊ"],"想一想":["ㄒㄧㄤˇ","ㄧ","ㄒㄧㄤˇ"],"推車解圍":["ㄊㄨㄟ","ㄔㄜ","ㄐㄧㄝˇ","ㄨㄟˊ"],"提示":["ㄊㄧˊ","ㄕˋ"],"是哪一台車擋住消防車？你先移開了誰？":["ㄕˋ","ㄋㄚˇ","ㄧ","ㄊㄞˊ","ㄔㄜ","ㄉㄤˇ","ㄓㄨˋ","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","","ㄋㄧˇ","ㄒㄧㄢ","ㄧˊ","ㄎㄞ","ㄌㄜ˙","ㄕㄨㄟˊ",""],"最少":["ㄗㄨㄟˋ","ㄕㄠˇ"],"最棒的走法！":["ㄗㄨㄟˋ","ㄅㄤˋ","ㄉㄜ˙","ㄗㄡˇ","ㄈㄚˇ",""],"橫的車只能左右開，直的車只能上下開。":["ㄏㄥˊ","ㄉㄜ˙","ㄔㄜ","ㄓˇ","ㄋㄥˊ","ㄗㄨㄛˇ","ㄧㄡˋ","ㄎㄞ","","ㄓˊ","ㄉㄜ˙","ㄔㄜ","ㄓˇ","ㄋㄥˊ","ㄕㄤˋ","ㄒㄧㄚˋ","ㄎㄞ",""],"步":["ㄅㄨˋ"],"步數越少，得到的星星越多。":["ㄅㄨˋ","ㄕㄨˋ","ㄩㄝˋ","ㄕㄠˇ","","ㄉㄜˊ","ㄉㄠˋ","ㄉㄜ˙","ㄒㄧㄥ","ㄒㄧㄥ","ㄩㄝˋ","ㄉㄨㄛ",""],"注音 開／關":["ㄓㄨˋ","ㄧㄣ","","ㄎㄞ","","ㄍㄨㄢ"],"消防車出動了！":["ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄔㄨ","ㄉㄨㄥˋ","ㄌㄜ˙",""],"獲勝！":["ㄏㄨㄛˋ","ㄕㄥˋ",""],"用手指按住車子，順著車頭的方向滑。":["ㄩㄥˋ","ㄕㄡˇ","ㄓˇ","ㄢˋ","ㄓㄨˋ","ㄔㄜ","ㄗˇ","","ㄕㄨㄣˋ","ㄓㄜ˙","ㄔㄜ","ㄊㄡˊ","ㄉㄜ˙","ㄈㄤ","ㄒㄧㄤˋ","ㄏㄨㄚˊ",""],"聲音：開":["ㄕㄥ","ㄧㄣ","","ㄎㄞ"],"聲音：關":["ㄕㄥ","ㄧㄣ","","ㄍㄨㄢ"],"試試看滑黃色底的車。":["ㄕˋ","ㄕˋ","ㄎㄢˋ","ㄏㄨㄚˊ","ㄏㄨㄤˊ","ㄙㄜˋ","ㄉㄧˇ","ㄉㄜ˙","ㄔㄜ",""],"讓紅色的消防車從右邊開出去救火。":["ㄖㄤˋ","ㄏㄨㄥˊ","ㄙㄜˋ","ㄉㄜ˙","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄘㄨㄥˊ","ㄧㄡˋ","ㄅㄧㄢ","ㄎㄞ","ㄔㄨ","ㄑㄩˋ","ㄐㄧㄡˋ","ㄏㄨㄛˇ",""],"走了":["ㄗㄡˇ","ㄌㄜ˙"],"重新開始":["ㄔㄨㄥˊ","ㄒㄧㄣ","ㄎㄞ","ㄕˇ"],"電腦贏了，再試一次！":["ㄉㄧㄢˋ","ㄋㄠˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄗㄞˋ","ㄕˋ","ㄧ","ㄘˋ",""]};
 /* 九個遊戲的規則與電腦對手（瀏覽器與 node 共用） */
 (function (root) {
 'use strict';
@@ -273,6 +299,30 @@ function T(s) {
     return `<span class="z">${ch}<i>${light ? '<span>˙</span>' : ''}${[...z].map((c) => `<span>${c}</span>`).join('')}${tone ? `<u>${tone}</u>` : ''}</i></span>`;
   }).join('');
 }
+
+/* 自己畫的角色 */
+const face = (x, y, gap) => `<g><circle cx="${x-gap}" cy="${y}" r="7" fill="#fff"/><circle cx="${x+gap}" cy="${y}" r="7" fill="#fff"/><circle cx="${x-gap+1}" cy="${y+1}" r="4" fill="#17405f"/><circle cx="${x+gap+1}" cy="${y+1}" r="4" fill="#17405f"/><path d="M${x-8} ${y+12}q8 9 16 0" stroke="#17405f" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+const ART = {
+  pal: `<svg viewBox="0 0 100 100"><g stroke="#a855c9" stroke-width="11" stroke-linecap="round" fill="none"><path d="M26 62q-4 22-18 20"/><path d="M42 68q0 22-10 27"/><path d="M58 68q0 22 10 27"/><path d="M74 62q4 22 18 20"/></g><ellipse cx="50" cy="44" rx="36" ry="34" fill="#c472e6"/><ellipse cx="36" cy="24" rx="9" ry="6" fill="#fff6"/>${face(50,42,13)}</svg>`,
+  star: `<svg viewBox="0 0 100 100"><path d="M50 6L63 34L95 38L72 60L79 92L50 76L21 92L28 60L5 38L37 34Z" fill="#ffb01f" stroke="#e07b00" stroke-width="5" stroke-linejoin="round"/>${face(50,47,10)}</svg>`,
+  crab: `<svg viewBox="0 0 100 100"><g stroke="#c8372a" stroke-width="7" stroke-linecap="round" fill="none"><path d="M22 66L8 78M30 74L22 90M78 66L92 78M70 74L78 90M24 46L14 30M76 46L86 30"/></g><circle cx="15" cy="23" r="12" fill="#ff6b57"/><circle cx="85" cy="23" r="12" fill="#ff6b57"/><path d="M15 23L12 8M85 23L88 8" stroke="#8fe3ff" stroke-width="6"/><ellipse cx="50" cy="59" rx="34" ry="25" fill="#ff6b57"/>${face(50,54,12)}</svg>`
+};
+/* 音效（用瀏覽器合成，不需下載） */
+let audio;
+const muted = () => { try { return localStorage.getItem('ocean-mute') === '1'; } catch (e) { return false; } };
+function beep(notes, step = .09) {
+  if (muted()) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * step; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .2); });
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', (e) => { if (e.target.closest('button,[data-e]')) beep([520]); });
+for (let i = 0; i < 12; i++) { const b = document.createElement('div'); b.className = 'bubble'; const s = 12 + (i * 17) % 34; b.style.cssText = `left:${(i * 37) % 97}%;width:${s}px;height:${s}px;animation-duration:${9 + i % 6}s;animation-delay:-${i * 1.7}s`; document.body.appendChild(b); }
+function party() {
+  beep([523, 659, 784, 1047, 784, 1047], .12);
+  for (let i = 0; i < 60; i++) { const c = document.createElement('div'); c.className = 'confetti'; c.style.cssText = `left:${Math.random() * 98}%;background:hsl(${Math.random() * 360},90%,60%);animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s`; document.body.appendChild(c); setTimeout(() => c.remove(), 4000); }
+}
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const btn = (html, fn, cls) => { const b = el('button', cls, html); b.onclick = fn; return b; };
 function zyToggle(box) {
@@ -285,11 +335,12 @@ const App = {
   init(c) {
     App.c = c; LOW = !!c.low;
     const root = document.getElementById('app');
-    root.innerHTML = `<h1>${T(c.title)}</h1><div class="row" id="tools"></div><div class="row" id="levels"></div><div id="msg" aria-live="polite"></div><div id="board"></div><div class="row" id="actions"></div><div class="card" id="think"></div><div class="card"><b class="h">${T('怎麼玩')}</b><br>${c.how.map(T).join('<br>')}<br><b class="h">${T('學到什麼')}</b><br>${T(c.learn)}</div>`;
+    root.innerHTML = `<h1>${T(c.title)}</h1><div class="row" id="tools"></div><div class="row" id="levels"></div><div class="host"><div class="pal" id="pal">${ART.pal}</div><div id="msg" aria-live="polite"></div></div><div id="board"></div><div class="row" id="actions"></div><div class="card" id="think"></div><div class="card"><b class="h">${T('怎麼玩')}</b><br>${c.how.map(T).join('<br>')}<br><b class="h">${T('學到什麼')}</b><br>${T(c.learn)}</div>`;
     App.board = document.getElementById('board'); App.actions = document.getElementById('actions');
     const tools = document.getElementById('tools');
     if (c.two) for (const [label, v] of [['一個人玩', false], ['兩個人玩', true]]) { const b = btn(T(label), () => { App.two = v; App.restart(); }); b.dataset.two = v; tools.appendChild(b); }
     if (c.low) zyToggle(tools);
+    tools.appendChild(btn(muted() ? T('聲音：關') : T('聲音：開'), function () { const off = !muted(); try { localStorage.setItem('ocean-mute', off ? '1' : '0'); } catch (e) {} this.innerHTML = off ? T('聲音：關') : T('聲音：開'); }));
     const first = c.levels.findIndex((_, i) => !Store.done(c.id).includes(i));
     App.level = first < 0 ? 0 : first;
     App.restart();
@@ -300,15 +351,16 @@ const App = {
     document.querySelectorAll('[data-two]').forEach((b) => b.classList.toggle('on', b.dataset.two === String(App.two)));
   },
   restart() {
-    App.run++; App.over = false; App.board.innerHTML = ''; App.actions.innerHTML = ''; App.say('');
+    App.run++; App.over = false; document.getElementById('pal').classList.remove('happy'); App.board.innerHTML = ''; App.actions.innerHTML = ''; App.say('');
     document.getElementById('think').style.display = 'none';
     App.lamps(); App.c.start(App.level, App.two);
     App.actions.appendChild(btn(T('重新開始'), App.restart));
   },
-  say(html) { document.getElementById('msg').innerHTML = html; },
+  say(html) { document.getElementById('msg').innerHTML = `<div>${html}</div>`; },
   later(fn, ms = 600) { const id = App.run; setTimeout(() => { if (id === App.run) fn(); }, ms); },
   end(html, pass) {
     App.over = true; App.say(html);
+    if (pass || App.two) { party(); document.getElementById('pal').classList.add('happy'); }
     if (pass && !App.two) { Store.light(App.c.id, App.level); App.lamps(); }
     const t = document.getElementById('think'); t.style.display = 'block';
     t.innerHTML = `<b class="h">${T('想一想')}</b><br>${T(App.c.think)}`;
@@ -317,40 +369,71 @@ const App = {
   result(winner, names) {   // 對戰類：winner 1=玩家, 2=對手, 3=平手
     if (winner === 3) return App.end(T('平手！'), false);
     if (App.two) return App.end(T(winner === 1 ? names[0] : names[1]) + T('獲勝！'), false);
-    App.end(T(winner === 1 ? '你贏了！燈亮了！' : '電腦贏了，再試一次！'), winner === 1);
+    App.end(T(winner === 1 ? '你贏了！得到星星！' : '電腦贏了，再試一次！'), winner === 1);
   }
 };
 
+const WHEEL = (x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="#223"/><circle cx="${x}" cy="${y}" r="4" fill="#cfd8e3"/>`;
+function carArt(i, n, h) {   // 車頭朝右；直的車整張轉 90 度
+  const W = n * 100, color = ['#f0463a','#2f86eb','#27ae72','#9b5bd6','#f29a1f','#e8589a','#14a9b8','#8fae2c','#a9744f','#5f6fd8','#46a84a','#d9b200'][i % 12];
+  const body = i === 0
+    ? `<rect x="6" y="20" width="${W-12}" height="60" rx="14" fill="${color}"/><path d="M14 30H112M14 46H112M30 30V46M52 30V46M74 30V46M96 30V46" stroke="#fff" stroke-width="5"/><rect x="132" y="28" width="46" height="30" rx="7" fill="#d7f3ff"/><rect x="138" y="8" width="24" height="14" rx="6" fill="#ffd23f"/>`
+    : `<rect x="6" y="18" width="${W-12}" height="64" rx="22" fill="${color}"/><rect x="${W-66}" y="28" width="40" height="32" rx="9" fill="#d7f3ff"/><rect x="26" y="28" width="${W-106}" height="32" rx="9" fill="#d7f3ff"/><circle cx="${W-10}" cy="66" r="6" fill="#fff3a0"/>`;
+  const art = body + WHEEL(42, 82) + WHEEL(W - 42, 82);
+  return h ? `<svg viewBox="0 0 ${W} 100" width="100%" height="100%">${art}</svg>`
+           : `<svg viewBox="0 0 100 ${W}" width="100%" height="100%"><g transform="translate(100 0) rotate(90)">${art}</g></svg>`;
+}
 App.init({ id:'rush', title:'推車解圍', low:true, levels:['1','2','3','4','5','6','7','8'],
-  how:['先點一台車，再點黃色的格子。','橫的車只能左右開，直的車只能上下開。','讓紅色的消防車從右邊開出去。'],
+  how:['用手指按住車子，順著車頭的方向滑。','橫的車只能左右開，直的車只能上下開。','讓紅色的消防車從右邊開出去救火。','步數越少，得到的星星越多。'],
   learn:'先想清楚誰擋住了路，再一步一步排順序。',
   think:'是哪一台車擋住消防車？你先移開了誰？',
   start(lv) {
     let cars = L.rush.levels[lv].map((c) => c.slice()), sel = -1, steps = 0; const hist = [];
     const best = L.rush.solve(cars).length;
-    const wrap = el('div'); wrap.style.cssText = 'position:relative;width:calc(var(--s) - 30px);height:calc(var(--s) - 30px);margin-right:22px;background:#dfe7f0;border-radius:12px'; App.board.appendChild(wrap);
-    const color = ['#e0533d','#2f6fdd','#2a9d6f','#8e5bd0','#d98a1f','#4a5d75','#0f97a8','#b8477f','#7a8c2a','#8a6248','#5566c9','#3f8f3f'];
-    const place = (e, r, c, w, h) => { e.style.cssText += `position:absolute;left:${c*100/6}%;top:${r*100/6}%;width:${w*100/6}%;height:${h*100/6}%;min-width:0;min-height:0;padding:0;`; };
+    const sea = el('div','sea'); App.board.appendChild(sea);
+    const wrap = el('div'); wrap.style.cssText = 'position:relative;width:calc(100% - 26px);aspect-ratio:1;background:#8a98ab;border-radius:14px;touch-action:none;background-image:linear-gradient(#ffffff38 2px,transparent 2px),linear-gradient(90deg,#ffffff38 2px,transparent 2px);background-size:calc(100%/6) calc(100%/6)'; sea.appendChild(wrap);
+    const place = (e, r, c, w, h) => { e.style.cssText += `position:absolute;left:${c*100/6}%;top:${r*100/6}%;width:${w*100/6}%;height:${h*100/6}%;`; };
     function draw() {
       wrap.innerHTML = '';
-      const exit = el('div','', '➜'); place(exit, 2, 6, .35, 1); exit.style.cssText += 'font-size:22px;color:#e0533d;display:flex;align-items:center'; wrap.appendChild(exit);
+      const fire = el('div','', '🔥'); place(fire, 2, 6, .5, 1); fire.style.cssText += 'display:flex;align-items:center;justify-content:center;font-size:26px'; wrap.appendChild(fire);
       cars.forEach(([r,c,n,h], i) => {
-        const b = btn(i === 0 ? '🚒' : '', () => { if (!App.over) { sel = i; draw(); } }, 'cell');
-        place(b, r, c, h?n:1, h?1:n); b.style.cssText += `background:${color[i % color.length]};border:4px solid ${sel === i ? '#ffc928' : '#dfe7f0'};font-size:calc(var(--s)/12)`; b.dataset.car = i; wrap.appendChild(b);
+        const car = el('div','', carArt(i, n, h)); place(car, r, c, h?n:1, h?1:n); car.dataset.car = i;
+        car.style.cssText += `cursor:grab;touch-action:none;border-radius:16px;padding:2px;${sel === i ? 'background:#ffe14d;' : ''}`; drag(car, i); wrap.appendChild(car);
       });
       if (sel >= 0) for (const m of L.rush.moves(cars)) if (m[0] === sel) {
         const [r,c,n,h] = cars[sel], d = m[1];
-        const t = btn('', () => go(m), 'cell'); place(t, h ? r : (d < 0 ? r+d : r+n-1+d), h ? (d < 0 ? c+d : c+n-1+d) : c, 1, 1);
-        t.style.cssText += 'background:#ffe69a;border:2px dashed #c99a00'; t.dataset.move = d; wrap.appendChild(t);
+        const t = el('div'); place(t, h ? r : (d < 0 ? r+d : r+n-1+d), h ? (d < 0 ? c+d : c+n-1+d) : c, 1, 1);
+        t.style.cssText += 'background:#ffe14daa;border:3px dashed #fff;border-radius:14px;cursor:pointer'; t.dataset.move = d; t.onclick = () => go(m); wrap.appendChild(t);
       }
+    }
+    function drag(car, i) {
+      car.onpointerdown = (ev) => {
+        if (App.over) return;
+        ev.preventDefault();
+        const h = cars[i][3], cell = wrap.clientWidth / 6, from = h ? ev.clientX : ev.clientY;
+        const range = [0, ...L.rush.moves(cars).filter((m) => m[0] === i).map((m) => m[1])];
+        const lo = Math.min(...range), hi = Math.max(...range); let d = 0, moved = false;
+        try { car.setPointerCapture(ev.pointerId); } catch (e) {}
+        car.onpointermove = (e) => { const px = (h ? e.clientX : e.clientY) - from; if (Math.abs(px) > 8) moved = true; d = Math.max(lo, Math.min(hi, px / cell)); car.style.transform = h ? `translateX(${d*cell}px)` : `translateY(${d*cell}px)`; };
+        car.onpointerup = car.onpointercancel = () => {
+          car.onpointermove = car.onpointerup = car.onpointercancel = null;
+          const s = Math.abs(d) < .3 ? 0 : Math.sign(d) * Math.max(1, Math.round(Math.abs(d)));
+          if (s) return go([i, s]);
+          sel = moved ? -1 : i; draw();
+        };
+      };
     }
     const status = () => App.say(T('走了') + steps + T('步') + '　' + T('最少') + best + T('步'));
     function go(m) {
-      hist.push(cars); cars = L.rush.apply(cars, m); steps++; draw(); status();
-      if (L.rush.won(cars)) App.end(T('消防車出動了！燈亮了！') + '<br>' + T('走了') + steps + T('步'), true);
+      hist.push(cars); cars = L.rush.apply(cars, m); steps++; sel = -1; draw(); status(); beep([392, 523]);
+      if (L.rush.won(cars)) {
+        const truck = wrap.querySelector('[data-car="0"]'); truck.style.transition = 'transform .9s ease-in'; setTimeout(() => { truck.style.transform = 'translateX(90%)'; }, 30);
+        const n = steps <= best ? 3 : steps <= best + 2 ? 2 : 1;
+        App.end(T('消防車出動了！') + `<span style="font-size:32px;color:#ff9f0a">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>` + (n < 3 ? T('少走幾步可以拿三顆星！') : T('最棒的走法！')), true);
+      }
     }
     App.actions.appendChild(btn(T('回上一步'), () => { if (hist.length && !App.over) { cars = hist.pop(); steps--; sel = -1; draw(); status(); } }));
-    App.actions.appendChild(btn(T('提示'), () => { if (App.over) return; const p = L.rush.solve(cars); if (p && p.length) { sel = p[0][0]; draw(); App.say(T('試試看移動黃框的車。')); } }));
+    App.actions.appendChild(btn(T('提示'), () => { if (App.over) return; const p = L.rush.solve(cars); if (p && p.length) { sel = p[0][0]; draw(); App.say(T('試試看滑黃色底的車。')); } }));
     draw(); status();
   } });
 </script>
