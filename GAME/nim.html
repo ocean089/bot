@@ -365,7 +365,7 @@ const App = {
     App.c = c; LOW = !!c.low;
     if (c.sky) { document.body.style.background = `linear-gradient(${c.sky[0]},${c.sky[1]}) fixed`; document.documentElement.style.background = c.sky[1]; }
     const root = document.getElementById('app');
-    root.innerHTML = `<h1>${T(c.title)}</h1><div class="row" id="tools"></div><div class="row" id="levels"></div><div class="host"><div class="pal" id="pal">${ART[c.pal || 'pal']}</div><div id="msg" aria-live="polite"></div></div><div id="board"></div><div class="row" id="actions"></div><div class="card" id="think"></div><div class="card tips" id="tips"></div><div class="card"><b class="h">${T('怎麼玩')}</b><br>${c.how.map(T).join('<br>')}<br><b class="h">${T('這個遊戲在練什麼')}</b><br>${T(c.learn)}</div>`;
+    root.innerHTML = `<h1>${T(c.title)}</h1><div class="row" id="tools"></div><div class="row" id="levels"></div><div class="host"><div class="pal" id="pal">${ART[c.pal || 'pal']}</div><div id="msg" aria-live="polite"></div></div><div id="board"></div><div class="row" id="actions"></div><div class="card" id="think"></div><div class="card"><b class="h">📖 ${T('怎麼玩')}</b><br>${c.how.map(T).join('<br>')}</div><div class="card tips" id="tips"></div><div class="card"><b class="h">${T('這個遊戲在練什麼')}</b><br>${T(c.learn)}</div>`;
     App.board = document.getElementById('board'); App.actions = document.getElementById('actions');
     const tools = document.getElementById('tools');
     if (c.two) for (const [label, v] of [['一個人玩', false], ['兩個人玩', true]]) { const b = btn(T(label), () => { App.two = v; App.restart(); }); b.dataset.two = v; tools.appendChild(b); }
