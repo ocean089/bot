@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>遊戲總表</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:#f3f7fb;color:#213043;text-align:center;line-height:1.7;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:10px 10px 40px}
+h1{font-size:28px;margin:4px 0}h2{font-size:21px;margin:18px 0 8px}
+button{font:inherit;font-size:19px;min-width:52px;min-height:52px;padding:6px 16px;border:2px solid #b9c9da;border-radius:14px;background:#fff;color:inherit;cursor:pointer}
+button.on{background:#2f6fdd;border-color:#2f6fdd;color:#fff}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0}
+.lamp{display:inline-block;width:16px;height:16px;border-radius:50%;background:#cfd8e3;margin-left:6px;vertical-align:-1px}
+.lamp.lit{background:#ffc928;box-shadow:0 0 8px 3px #ffdc6e}
+#msg{font-size:22px;min-height:2.4em;margin:8px 0;font-weight:bold}
+#board{display:flex;flex-direction:column;align-items:center;gap:10px;--s:min(94vw,58vh,560px)}
+.card{background:#fff;border-radius:16px;padding:12px 16px;max-width:620px;margin:14px auto;text-align:left;font-size:20px;line-height:2}
+small{font-size:17px;line-height:2}
+.card b.h{color:#2f6fdd}
+#think{display:none;background:#fff6d5}
+.z{display:inline-flex;align-items:center;vertical-align:middle;margin-right:1px}
+.z i{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;font-style:normal;font-size:.42em;line-height:1;width:1.1em;font-weight:normal;position:relative}
+.z i u{text-decoration:none;position:absolute;right:-.45em;top:50%;transform:translateY(-70%)}
+body.nozy .z i{display:none}
+.grid{display:grid;gap:5px;width:var(--s);aspect-ratio:1}
+.cell{min-width:0;min-height:0;padding:0;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 16px;max-width:620px;margin:10px auto;text-decoration:none;color:inherit;text-align:left;min-height:64px}</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const ZY = {"一個人玩":["ㄧ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"下一關":["ㄒㄧㄚˋ","ㄧ","ㄍㄨㄢ"],"中高年級":["ㄓㄨㄥ","ㄍㄠ","ㄋㄧㄢˊ","ㄐㄧˊ"],"井字棋":["ㄐㄧㄥˇ","ㄗˋ","ㄑㄧˊ"],"低、中年級":["ㄉㄧ","","ㄓㄨㄥ","ㄋㄧㄢˊ","ㄐㄧˊ"],"低年級":["ㄉㄧ","ㄋㄧㄢˊ","ㄐㄧˊ"],"低年級（後面關卡可給中高年級）":["ㄉㄧ","ㄋㄧㄢˊ","ㄐㄧˊ","","ㄏㄡˋ","ㄇㄧㄢˋ","ㄍㄨㄢ","ㄎㄚˇ","ㄎㄜˇ","ㄍㄟˇ","ㄓㄨㄥ","ㄍㄠ","ㄋㄧㄢˊ","ㄐㄧˊ",""],"你贏了！燈亮了！":["ㄋㄧˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄉㄥ","ㄌㄧㄤˋ","ㄌㄜ˙",""],"兩個人玩":["ㄌㄧㄤˇ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"學到什麼":["ㄒㄩㄝˊ","ㄉㄠˋ","ㄕㄣˊ","ㄇㄜ˙"],"平手！":["ㄆㄧㄥˊ","ㄕㄡˇ",""],"怎麼玩":["ㄗㄣˇ","ㄇㄜ˙","ㄨㄢˊ"],"想一想":["ㄒㄧㄤˇ","ㄧ","ㄒㄧㄤˇ"],"想對手的下一步":["ㄒㄧㄤˇ","ㄉㄨㄟˋ","ㄕㄡˇ","ㄉㄜ˙","ㄒㄧㄚˋ","ㄧ","ㄅㄨˋ"],"找必勝規律":["ㄓㄠˇ","ㄅㄧˋ","ㄕㄥˋ","ㄍㄨㄟ","ㄌㄩˋ"],"拿石子":["ㄋㄚˊ","ㄕˊ","ㄗˇ"],"排步驟、倒推":["ㄆㄞˊ","ㄅㄨˋ","ㄓㄡˋ","","ㄉㄠˋ","ㄊㄨㄟ"],"推車解圍":["ㄊㄨㄟ","ㄔㄜ","ㄐㄧㄝˇ","ㄨㄟˊ"],"注音 開／關":["ㄓㄨˋ","ㄧㄣ","","ㄎㄞ","","ㄍㄨㄢ"],"清除全部紀錄（換學生用）":["ㄑㄧㄥ","ㄔㄨˊ","ㄑㄩㄢˊ","ㄅㄨˋ","ㄐㄧˋ","ㄌㄨˋ","","ㄏㄨㄢˋ","ㄒㄩㄝˊ","ㄕㄥ","ㄩㄥˋ",""],"獲勝！":["ㄏㄨㄛˋ","ㄕㄥˋ",""],"確定要清除這台裝置的所有燈號嗎？":["ㄑㄩㄝˋ","ㄉㄧㄥˋ","ㄧㄠˋ","ㄑㄧㄥ","ㄔㄨˊ","ㄓㄜˋ","ㄊㄞˊ","ㄓㄨㄤ","ㄓˋ","ㄉㄜ˙","ㄙㄨㄛˇ","ㄧㄡˇ","ㄉㄥ","ㄏㄠˋ","ㄇㄚ˙",""],"重新開始":["ㄔㄨㄥˊ","ㄒㄧㄣ","ㄎㄞ","ㄕˇ"],"電腦贏了，再試一次！":["ㄉㄧㄢˋ","ㄋㄠˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄗㄞˋ","ㄕˋ","ㄧ","ㄘˋ",""]};
+/* 九個遊戲的規則與電腦對手（瀏覽器與 node 共用） */
+(function (root) {
+'use strict';
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+
+/* ── 井字棋 ── */
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const ttt = {
+  winner(b) { for (const [a,c,d] of LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.every(Boolean) ? 3 : 0; },
+  empty: (b) => b.map((v,i) => v ? -1 : i).filter((i) => i >= 0),
+  score(b, turn) {
+    const w = ttt.winner(b);
+    if (w) return w === 3 ? 0 : -1;           // 上一手的人贏了
+    let best = -2;
+    for (const i of ttt.empty(b)) { b[i] = turn; best = Math.max(best, -ttt.score(b, 3 - turn)); b[i] = 0; }
+    return best;
+  },
+  move(b, me, level) {
+    const free = ttt.empty(b);
+    if (level === 0) return rnd(free);
+    for (const p of [me, 3 - me]) for (const i of free) { b[i] = p; const w = ttt.winner(b) === p; b[i] = 0; if (w) return i; }
+    if (level === 1) return rnd(free);
+    let best = -2, list = [];
+    for (const i of free) { b[i] = me; const s = -ttt.score(b, 3 - me); b[i] = 0; if (s > best) { best = s; list = []; } if (s === best) list.push(i); }
+    return rnd(list);
+  }
+};
+
+/* ── 拿石子（拿到最後一顆的人贏） ── */
+const nim = {
+  levels: [ {piles:[7],max:2,smart:false}, {piles:[10],max:3,smart:true}, {piles:[15],max:3,smart:true},
+            {piles:[3,5],max:0,smart:true}, {piles:[3,4,5],max:0,smart:true} ],
+  randomMove(p, max) { const i = rnd(p.map((v,k) => v ? k : -1).filter((k) => k >= 0)); return [i, 1 + Math.floor(Math.random() * (max ? Math.min(max, p[i]) : p[i]))]; },
+  bestMove(p, max) {                        // 回傳必勝拿法，沒有就回 null
+    if (max) { const r = p[0] % (max + 1); return r ? [0, r] : null; }
+    const x = p.reduce((a,b) => a ^ b, 0);
+    for (let i = 0; i < p.length; i++) if ((p[i] ^ x) < p[i]) return [i, p[i] - (p[i] ^ x)];
+    return null;
+  },
+  move(p, lv) { const L = nim.levels[lv]; return (L.smart && nim.bestMove(p, L.max)) || nim.randomMove(p, L.smart ? 1 : L.max); }
+};
+
+/* ── 推車解圍 6×6；車子 = [列, 欄, 長, 是否橫向]，第 0 台是消防車 ── */
+const rush = {
+  levels: [[[2,1,2,1],[3,1,2,1],[4,1,2,1],[1,5,2,0]],[[2,0,2,1],[3,0,2,1],[1,4,2,0],[4,0,2,1],[0,3,3,1],[4,5,2,0],[3,4,2,0],[2,5,2,0]],[[2,0,2,1],[1,0,3,1],[1,4,2,0],[4,2,2,0],[3,0,2,1],[4,3,3,1],[2,5,2,0],[0,1,3,1],[3,2,2,1],[0,5,2,0]],[[2,1,2,1],[5,1,3,1],[4,4,2,1],[0,3,2,0],[2,3,2,0],[2,4,2,0],[0,4,2,1],[1,5,2,0],[4,2,2,1]],[[2,0,2,1],[4,0,2,0],[2,2,3,0],[3,0,2,1],[0,0,3,1],[4,3,2,1],[5,1,2,1],[1,5,2,0],[5,3,2,1],[1,3,2,0]],[[2,0,2,1],[0,2,2,1],[5,0,2,1],[4,1,3,1],[2,4,2,0],[0,4,2,1],[1,2,2,0],[1,3,2,1],[5,3,2,1],[2,5,2,0],[3,0,2,0],[3,1,2,1],[0,0,2,0]],[[2,0,2,1],[0,0,2,1],[1,2,3,0],[1,3,2,0],[4,1,2,1],[2,4,2,0],[3,0,2,0],[5,2,2,1],[0,5,2,0],[4,4,2,0],[3,3,2,0],[3,5,2,0]],[[2,0,2,1],[0,0,2,1],[4,1,2,1],[3,1,2,1],[5,2,2,1],[1,4,2,0],[0,5,2,0],[3,3,2,1],[3,5,2,0],[1,3,2,0],[3,0,3,0],[0,2,3,1],[5,4,2,1]]],
+  grid(cars) { const g = Array(36).fill(-1); cars.forEach(([r,c,n,h], i) => { for (let k = 0; k < n; k++) g[(r + (h?0:k)) * 6 + c + (h?k:0)] = i; }); return g; },
+  won: (cars) => cars[0][1] === 4,
+  moves(cars) {                             // [車號, 位移]；滑任意距離算一步
+    const g = rush.grid(cars), out = [];
+    cars.forEach(([r,c,n,h], i) => {
+      for (const d of [-1, 1]) for (let s = 1; s < 6; s++) {
+        const at = d < 0 ? (h ? c : r) - s : (h ? c : r) + n - 1 + s;
+        if (at < 0 || at > 5 || g[h ? r*6 + at : at*6 + c] !== -1) break;
+        out.push([i, d * s]);
+      }
+    });
+    return out;
+  },
+  apply(cars, [i, d]) { return cars.map((v, k) => k !== i ? v : (v[3] ? [v[0], v[1]+d, v[2], 1] : [v[0]+d, v[1], v[2], 0])); },
+  solve(start, limit = 200000) {
+    const key = (s) => s.map((v) => v[3] ? v[1] : v[0]).join('');
+    const seen = new Set([key(start)]); let q = [[start, []]];
+    while (q.length && seen.size < limit) {
+      const next = [];
+      for (const [s, path] of q) {
+        if (rush.won(s)) return path;
+        for (const m of rush.moves(s)) { const t = rush.apply(s, m), k = key(t); if (!seen.has(k)) { seen.add(k); next.push([t, [...path, m]]); } }
+      }
+      q = next;
+    }
+    return null;
+  }
+};
+
+/* ── 猜密碼 ── */
+const code = {
+  levels: [ {len:3,digits:'123456',tries:8}, {len:4,digits:'123456',tries:10}, {len:4,digits:'0123456789',tries:10} ],
+  make(L) { const d = L.digits.split(''); let s = ''; while (s.length < L.len) s += d.splice(Math.floor(Math.random()*d.length),1)[0]; return s; },
+  judge(secret, guess) { let a = 0, b = 0; [...guess].forEach((ch,i) => { if (secret[i] === ch) a++; else if (secret.includes(ch)) b++; }); return [a, b]; }
+};
+
+/* ── 點格棋：n×n 個格子 ── */
+const dots = {
+  create(n) {
+    const boxes = [];
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) boxes.push([`h${r}_${c}`, `h${r+1}_${c}`, `v${r}_${c}`, `v${r}_${c+1}`]);
+    return { n, boxes, edges: [...new Set(boxes.flat())] };
+  },
+  sides: (box, used) => box.filter((e) => used.has(e)).length,
+  completes(g, used, e) { return g.boxes.map((b,i) => b.includes(e) && dots.sides(b, used) === 3 ? i : -1).filter((i) => i >= 0); },
+  move(g, used, level) {
+    const free = g.edges.filter((e) => !used.has(e));
+    const take = free.filter((e) => dots.completes(g, used, e).length);
+    if (take.length) return rnd(take);
+    if (level === 0) return rnd(free);
+    const safe = free.filter((e) => g.boxes.every((b) => !b.includes(e) || dots.sides(b, used) < 2));
+    if (safe.length) return rnd(safe);
+    const cost = (e) => { const u = new Set(used).add(e); let got = 0, x;
+      while ((x = g.edges.find((f) => !u.has(f) && dots.completes(g, u, f).length))) { got += dots.completes(g, u, x).length; u.add(x); } return got; };
+    if (level === 1) return rnd(free);
+    const c = free.map((e) => [cost(e), e]); const m = Math.min(...c.map((x) => x[0]));
+    return rnd(c.filter((x) => x[0] === m))[1];
+  }
+};
+
+/* ── 黑白棋 ── */
+const DIR = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const rev = {
+  create(n) { const b = Array(n*n).fill(0), m = n/2; b[(m-1)*n+m-1] = b[m*n+m] = 2; b[(m-1)*n+m] = b[m*n+m-1] = 1; return b; },
+  flips(b, n, i, p) {
+    if (b[i]) return [];
+    const out = [];
+    for (const [dr,dc] of DIR) {
+      let r = Math.floor(i/n) + dr, c = i % n + dc; const run = [];
+      while (r >= 0 && r < n && c >= 0 && c < n && b[r*n+c] === 3-p) { run.push(r*n+c); r += dr; c += dc; }
+      if (run.length && r >= 0 && r < n && c >= 0 && c < n && b[r*n+c] === p) out.push(...run);
+    }
+    return out;
+  },
+  moves: (b, n, p) => b.map((_,i) => rev.flips(b,n,i,p).length ? i : -1).filter((i) => i >= 0),
+  play(b, n, i, p) { const t = b.slice(); for (const k of rev.flips(b,n,i,p)) t[k] = p; t[i] = p; return t; },
+  value(b, n, p) {
+    let s = 0;
+    b.forEach((v,i) => { if (!v) return; const r = Math.floor(i/n), c = i%n, er = r===0||r===n-1, ec = c===0||c===n-1; s += (v===p?1:-1) * (er&&ec ? 25 : er||ec ? 4 : 1); });
+    return s + 2 * (rev.moves(b,n,p).length - rev.moves(b,n,3-p).length);
+  },
+  search(b, n, p, d, a, z) {
+    const ms = rev.moves(b,n,p);
+    if (!d) return rev.value(b,n,p);
+    if (!ms.length) return rev.moves(b,n,3-p).length ? -rev.search(b,n,3-p,d-1,-z,-a) : 100 * b.reduce((s,v) => s + (v===p?1:v?-1:0), 0);
+    for (const m of ms) { a = Math.max(a, -rev.search(rev.play(b,n,m,p), n, 3-p, d-1, -z, -a)); if (a >= z) break; }
+    return a;
+  },
+  move(b, n, p, level) {
+    const ms = rev.moves(b,n,p);
+    if (level === 0) return rnd(ms);
+    let best = -Infinity, pick = ms[0];
+    for (const m of ms) { const s = -rev.search(rev.play(b,n,m,p), n, 3-p, level === 1 ? 0 : 3, -Infinity, -best); if (s > best) { best = s; pick = m; } }
+    return pick;
+  }
+};
+
+/* ── 播棋：0-5 玩家、6 玩家的倉、7-12 對手、13 對手的倉 ── */
+const man = {
+  create: (k) => Array.from({length:14}, (_,i) => i===6||i===13 ? 0 : k),
+  moves: (b, p) => [0,1,2,3,4,5].map((i) => i + p*7).filter((i) => b[i]),
+  play(b, p, i) {
+    const t = b.slice(), store = p*7+6, skip = (1-p)*7+6, path = []; let n = t[i], k = i; t[i] = 0;
+    while (n) { k = (k+1) % 14; if (k === skip) continue; t[k]++; path.push(k); n--; }
+    let again = k === store, captured = false;
+    if (!again && k >= p*7 && k < p*7+6 && t[k] === 1 && t[12-k]) { t[store] += t[12-k] + 1; t[12-k] = 0; t[k] = 0; captured = true; }
+    let over = false;
+    for (const s of [0,1]) if (!man.moves(t, s).length) over = true;
+    if (over) { for (const s of [0,1]) for (let j = s*7; j < s*7+6; j++) { t[s*7+6] += t[j]; t[j] = 0; } again = false; }
+    return { board: t, again, captured, over, path };
+  },
+  search(b, p, d, a, z) {
+    const ms = man.moves(b, p);
+    if (!d || !ms.length) return b[p*7+6] - b[(1-p)*7+6];
+    for (const m of ms) {
+      const r = man.play(b, p, m);
+      const s = r.over ? r.board[p*7+6] - r.board[(1-p)*7+6] : r.again ? man.search(r.board, p, d-1, a, z) : -man.search(r.board, 1-p, d-1, -z, -a);
+      a = Math.max(a, s); if (a >= z) break;
+    }
+    return a;
+  },
+  move(b, p, level) {
+    const ms = man.moves(b, p);
+    if (level === 0) return rnd(ms);
+    const depth = level === 1 ? 3 : 7; let best = -Infinity, pick = ms[0];
+    for (const m of ms) {
+      const r = man.play(b, p, m);
+      const s = r.over ? r.board[p*7+6] - r.board[(1-p)*7+6] : r.again ? man.search(r.board, p, depth, best, Infinity) : -man.search(r.board, 1-p, depth, -Infinity, -best);
+      if (s > best) { best = s; pick = m; }
+    }
+    return pick;
+  }
+};
+
+/* ── 河內塔 ── */
+const hanoi = {
+  levels: [3,4,5,6],
+  create: (n) => [Array.from({length:n}, (_,i) => n-i), [], []],
+  can: (t, a, b) => a !== b && t[a].length > 0 && (!t[b].length || t[b].at(-1) > t[a].at(-1)),
+  won: (t, n) => t[2].length === n,
+  solve(n, a = 0, c = 2, b = 1) { return n ? [...hanoi.solve(n-1, a, b, c), [a, c], ...hanoi.solve(n-1, b, c, a)] : []; }
+};
+
+/* ── 孔明棋：7×7；'o' 棋子、'.' 空洞、' ' 沒有洞 ── */
+const peg = {
+  levels: [['  ...  ', '  ...  ', '.......', '.oo.o..', '.......', '  ...  ', '  ...  '],
+    ['  ...  ', '  .o.  ', '..ooo..', '...o...', '...o...', '  ...  ', '  ...  '],
+    ['  ...  ', '  .o.  ', '...o...', '.ooooo.', '...o...', '  .o.  ', '  ...  '],
+    ['  ooo  ', '  ooo  ', '..ooo..', '..o.o..', '.......', '  ...  ', '  ...  '],
+    ['  ...  ', '  .o.  ', '..ooo..', '.ooooo.', 'ooooooo', '  ...  ', '  ...  '],
+    ['  ooo  ', '  ooo  ', 'ooooooo', 'ooo.ooo', 'ooooooo', '  ooo  ', '  ooo  ']],
+  create: (lv) => peg.levels[lv].join('').split(''),
+  moves(b) {
+    const out = [];
+    for (let i = 0; i < 49; i++) if (b[i] === 'o') for (const [dr,dc] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+      const r = Math.floor(i/7), c = i%7, r2 = r+2*dr, c2 = c+2*dc;
+      if (r2 < 0 || r2 > 6 || c2 < 0 || c2 > 6) continue;
+      const mid = (r+dr)*7+c+dc, to = r2*7+c2;
+      if (b[mid] === 'o' && b[to] === '.') out.push([i, mid, to]);
+    }
+    return out;
+  },
+  play(b, [a, m, t]) { const x = b.slice(); x[a] = x[m] = '.'; x[t] = 'o'; return x; },
+  count: (b) => b.filter((v) => v === 'o').length,
+  solve(b, dead = new Set()) {
+    if (peg.count(b) === 1) return [];
+    const k = b.join(''); if (dead.has(k)) return null;
+    for (const m of peg.moves(b)) { const r = peg.solve(peg.play(b, m), dead); if (r) return [m, ...r]; }
+    dead.add(k); return null;
+  }
+};
+
+const api = { ttt, nim, rush, code, dots, rev, man, hanoi, peg };
+if (typeof module !== 'undefined') module.exports = api; else root.L = api;
+})(this);
+
+/* 共用：注音、關卡燈號、進度（只存在這台裝置，不回傳任何資料） */
+const KEY = 'ocean-game-v1';
+const Store = {
+  all() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
+  done(id) { return Store.all()[id] || []; },
+  light(id, lv) { const d = Store.all(); d[id] = [...new Set([...(d[id] || []), lv])]; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} },
+  clear(id) { const d = Store.all(); delete d[id]; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+};
+let LOW = false;
+window.__missing = [];
+function T(s) {
+  if (!LOW || !/[\u4e00-\u9fff]/.test(s)) return s;
+  const zy = ZY[s];
+  if (!zy) { window.__missing.push(s); return s; }
+  return [...s].map((ch, i) => {
+    let z = zy[i]; if (!z) return ch;
+    const tone = (z.match(/[ˊˇˋ]/) || [''])[0], light = z.includes('˙');
+    z = z.replace(/[ˊˇˋ˙]/g, '');
+    return `<span class="z">${ch}<i>${light ? '<span>˙</span>' : ''}${[...z].map((c) => `<span>${c}</span>`).join('')}${tone ? `<u>${tone}</u>` : ''}</i></span>`;
+  }).join('');
+}
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const btn = (html, fn, cls) => { const b = el('button', cls, html); b.onclick = fn; return b; };
+function zyToggle(box) {
+  const b = btn(T('注音 開／關'), () => { const off = document.body.classList.toggle('nozy'); try { localStorage.setItem('ocean-zy', off ? '0' : '1'); } catch (e) {} });
+  try { if (localStorage.getItem('ocean-zy') === '0') document.body.classList.add('nozy'); } catch (e) {}
+  box.appendChild(b);
+}
+const App = {
+  level: 0, two: false, run: 0,
+  init(c) {
+    App.c = c; LOW = !!c.low;
+    const root = document.getElementById('app');
+    root.innerHTML = `<h1>${T(c.title)}</h1><div class="row" id="tools"></div><div class="row" id="levels"></div><div id="msg" aria-live="polite"></div><div id="board"></div><div class="row" id="actions"></div><div class="card" id="think"></div><div class="card"><b class="h">${T('怎麼玩')}</b><br>${c.how.map(T).join('<br>')}<br><b class="h">${T('學到什麼')}</b><br>${T(c.learn)}</div>`;
+    App.board = document.getElementById('board'); App.actions = document.getElementById('actions');
+    const tools = document.getElementById('tools');
+    if (c.two) for (const [label, v] of [['一個人玩', false], ['兩個人玩', true]]) { const b = btn(T(label), () => { App.two = v; App.restart(); }); b.dataset.two = v; tools.appendChild(b); }
+    if (c.low) zyToggle(tools);
+    const first = c.levels.findIndex((_, i) => !Store.done(c.id).includes(i));
+    App.level = first < 0 ? 0 : first;
+    App.restart();
+  },
+  lamps() {
+    const box = document.getElementById('levels'), done = Store.done(App.c.id); box.innerHTML = '';
+    App.c.levels.forEach((name, i) => { const b = btn(`${T(name)}<span class="lamp${done.includes(i) ? ' lit' : ''}"></span>`, () => { App.level = i; App.restart(); }, i === App.level ? 'on' : ''); box.appendChild(b); });
+    document.querySelectorAll('[data-two]').forEach((b) => b.classList.toggle('on', b.dataset.two === String(App.two)));
+  },
+  restart() {
+    App.run++; App.over = false; App.board.innerHTML = ''; App.actions.innerHTML = ''; App.say('');
+    document.getElementById('think').style.display = 'none';
+    App.lamps(); App.c.start(App.level, App.two);
+    App.actions.appendChild(btn(T('重新開始'), App.restart));
+  },
+  say(html) { document.getElementById('msg').innerHTML = html; },
+  later(fn, ms = 600) { const id = App.run; setTimeout(() => { if (id === App.run) fn(); }, ms); },
+  end(html, pass) {
+    App.over = true; App.say(html);
+    if (pass && !App.two) { Store.light(App.c.id, App.level); App.lamps(); }
+    const t = document.getElementById('think'); t.style.display = 'block';
+    t.innerHTML = `<b class="h">${T('想一想')}</b><br>${T(App.c.think)}`;
+    if (pass && !App.two && App.level + 1 < App.c.levels.length) App.actions.prepend(btn(T('下一關'), () => { App.level++; App.restart(); }, 'on'));
+  },
+  result(winner, names) {   // 對戰類：winner 1=玩家, 2=對手, 3=平手
+    if (winner === 3) return App.end(T('平手！'), false);
+    if (App.two) return App.end(T(winner === 1 ? names[0] : names[1]) + T('獲勝！'), false);
+    App.end(T(winner === 1 ? '你贏了！燈亮了！' : '電腦贏了，再試一次！'), winner === 1);
+  }
+};
+
+const GAMES = [["tictactoe", "井字棋", "低年級", true, "想對手的下一步"], ["nim", "拿石子", "低年級（後面關卡可給中高年級）", true, "找必勝規律"], ["rush", "推車解圍", "低、中年級", true, "排步驟、倒推"], ["code", "猜密碼", "中年級", false, "排除法推理"], ["dots", "點格棋", "中年級", false, "預判與取捨"], ["reversi", "黑白棋", "中、高年級", false, "長遠布局"], ["mancala", "播棋", "中、高年級", false, "計數與多步規劃"], ["hanoi", "河內塔", "高年級", false, "拆解問題"], ["peg", "孔明棋", "高年級", false, "多步推演"]];
+const LV = { tictactoe:3, nim:5, rush:8, code:3, dots:3, reversi:3, mancala:3, hanoi:4, peg:6 };
+const root = document.getElementById('app');
+function render() {
+  root.innerHTML = '<h1>遊戲總表</h1><div class="row" id="tools"></div>';
+  zyToggle(document.getElementById('tools'));
+  for (const low of [true, false]) {
+    LOW = low;
+    root.appendChild(el('h2','', T(low ? '低年級' : '中高年級')));
+    for (const [id, name, grade, isLow, skill] of GAMES.filter((g) => g[3] === low)) {
+      const done = Store.done(id);
+      const a = el('a','item', `<span><b>${T(name)}</b><br><small>${T(grade)}｜${T(skill)}</small></span><span style="white-space:nowrap">${Array.from({length:LV[id]}, (_, i) => `<span class="lamp${done.includes(i) ? ' lit' : ''}"></span>`).join('')}</span>`);
+      a.href = id + '.html'; root.appendChild(a);
+    }
+  }
+  LOW = false;
+  root.appendChild(el('div','row')).appendChild(btn('清除全部紀錄（換學生用）', () => { if (confirm('確定要清除這台裝置的所有燈號嗎？')) { GAMES.forEach((g) => Store.clear(g[0])); render(); } }));
+}
+render();
+window.addEventListener('pageshow', render);
+</script>
+</body>
+</html>
