@@ -51,6 +51,12 @@ body.nozy .z i{display:none}
 #levels button{min-height:50px;padding:4px 12px}
 h1{font-size:28px;margin-bottom:8px}
 .pal{width:72px}
+.target svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffe14d);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tag{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);background:#f0261a;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font-size:15px;line-height:1.9;white-space:nowrap;pointer-events:none;z-index:2}
+.target svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffe14d);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tag{position:absolute;left:50%;bottom:90%;transform:translateX(-50%);background:#f0261a;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font-size:15px;line-height:1.9;white-space:nowrap;pointer-events:none;z-index:2}
 </style>
 </head>
 <body>
@@ -363,7 +369,7 @@ const App = {
     if (pass || App.two) { party(); document.getElementById('pal').classList.add('happy'); }
     if (pass && !App.two) { Store.light(App.c.id, App.level); App.lamps(); }
     const t = document.getElementById('think'); t.style.display = 'block';
-    t.innerHTML = `<b class="h">${T('想一想')}</b><br>${T(App.c.think)}`;
+    t.innerHTML = `<b class="h">💬 ${T('和同學說說看')}</b><br>${T(App.c.think)}<br><small>${T(App.c.hint)}</small>`;
     if (pass && !App.two && App.level + 1 < App.c.levels.length) App.actions.prepend(btn(T('下一關'), () => { App.level++; App.restart(); }, 'on'));
   },
   result(winner, names) {   // 對戰類：winner 1=玩家, 2=對手, 3=平手
@@ -376,7 +382,7 @@ const App = {
 App.init({ id:'dots', title:'點格棋', two:true, levels:['2×2 格','3×3 格','4×4 格'],
   how:['輪流點一條虛線，把兩點連起來。','畫上格子的第四條邊，就得到那一格，並且再走一次。','格子全部佔滿時，比較多的人贏（單人時平手也算過關）。'],
   learn:'預判後果與取捨：有時讓出小的，才能拿到大的。',
-  think:'為什麼盡量不要畫格子的第三條邊？什麼時候反而要畫？',
+  think:'哪一條線畫下去，讓對手拿到格子了？下次可以改畫哪裡？', hint:'可以這樣說：我畫了這裡，結果對手……',
   start(lv, two) {
     const n = lv + 2, G = L.dots.create(n), used = new Set(), own = Array(n*n).fill(0), lines = {}; let turn = 1;
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS,'svg'); svg.setAttribute('viewBox', `-14 -14 ${n*100+28} ${n*100+28}`); svg.style.width = 'var(--s)'; App.board.appendChild(svg);

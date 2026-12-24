@@ -51,12 +51,18 @@ body.nozy .z i{display:none}
 #levels button{min-height:50px;padding:4px 12px}
 h1{font-size:28px;margin-bottom:8px}
 .pal{width:72px}
+.target svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffe14d);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tag{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);background:#f0261a;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font-size:15px;line-height:1.9;white-space:nowrap;pointer-events:none;z-index:2}
+.target svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffe14d);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tag{position:absolute;left:50%;bottom:90%;transform:translateX(-50%);background:#f0261a;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font-size:15px;line-height:1.9;white-space:nowrap;pointer-events:none;z-index:2}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script>
-const ZY = {"一個人玩":["ㄧ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"下一關":["ㄒㄧㄚˋ","ㄧ","ㄍㄨㄢ"],"你贏了！得到星星！":["ㄋㄧˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄉㄜˊ","ㄉㄠˋ","ㄒㄧㄥ","ㄒㄧㄥ",""],"先想清楚誰擋住了路，再一步一步排順序。":["ㄒㄧㄢ","ㄒㄧㄤˇ","ㄑㄧㄥ","ㄔㄨˇ","ㄕㄨㄟˊ","ㄉㄤˇ","ㄓㄨˋ","ㄌㄜ˙","ㄌㄨˋ","","ㄗㄞˋ","ㄧ","ㄅㄨˋ","ㄧ","ㄅㄨˋ","ㄆㄞˊ","ㄕㄨㄣˋ","ㄒㄩˋ",""],"兩個人玩":["ㄌㄧㄤˇ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"回上一步":["ㄏㄨㄟˊ","ㄕㄤˋ","ㄧ","ㄅㄨˋ"],"學到什麼":["ㄒㄩㄝˊ","ㄉㄠˋ","ㄕㄣˊ","ㄇㄜ˙"],"少走幾步可以拿三顆星！":["ㄕㄠˇ","ㄗㄡˇ","ㄐㄧˇ","ㄅㄨˋ","ㄎㄜˇ","ㄧˇ","ㄋㄚˊ","ㄙㄢ","ㄎㄜ","ㄒㄧㄥ",""],"平手！":["ㄆㄧㄥˊ","ㄕㄡˇ",""],"怎麼玩":["ㄗㄣˇ","ㄇㄜ˙","ㄨㄢˊ"],"想一想":["ㄒㄧㄤˇ","ㄧ","ㄒㄧㄤˇ"],"推車解圍":["ㄊㄨㄟ","ㄔㄜ","ㄐㄧㄝˇ","ㄨㄟˊ"],"提示":["ㄊㄧˊ","ㄕˋ"],"是哪一台車擋住消防車？你先移開了誰？":["ㄕˋ","ㄋㄚˇ","ㄧ","ㄊㄞˊ","ㄔㄜ","ㄉㄤˇ","ㄓㄨˋ","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","","ㄋㄧˇ","ㄒㄧㄢ","ㄧˊ","ㄎㄞ","ㄌㄜ˙","ㄕㄨㄟˊ",""],"最少":["ㄗㄨㄟˋ","ㄕㄠˇ"],"最棒的走法！":["ㄗㄨㄟˋ","ㄅㄤˋ","ㄉㄜ˙","ㄗㄡˇ","ㄈㄚˇ",""],"橫的車只能左右開，直的車只能上下開。":["ㄏㄥˊ","ㄉㄜ˙","ㄔㄜ","ㄓˇ","ㄋㄥˊ","ㄗㄨㄛˇ","ㄧㄡˋ","ㄎㄞ","","ㄓˊ","ㄉㄜ˙","ㄔㄜ","ㄓˇ","ㄋㄥˊ","ㄕㄤˋ","ㄒㄧㄚˋ","ㄎㄞ",""],"步":["ㄅㄨˋ"],"步數越少，得到的星星越多。":["ㄅㄨˋ","ㄕㄨˋ","ㄩㄝˋ","ㄕㄠˇ","","ㄉㄜˊ","ㄉㄠˋ","ㄉㄜ˙","ㄒㄧㄥ","ㄒㄧㄥ","ㄩㄝˋ","ㄉㄨㄛ",""],"注音 開／關":["ㄓㄨˋ","ㄧㄣ","","ㄎㄞ","","ㄍㄨㄢ"],"消防車出動了！":["ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄔㄨ","ㄉㄨㄥˋ","ㄌㄜ˙",""],"獲勝！":["ㄏㄨㄛˋ","ㄕㄥˋ",""],"用手指按住車子，順著車頭的方向滑。":["ㄩㄥˋ","ㄕㄡˇ","ㄓˇ","ㄢˋ","ㄓㄨˋ","ㄔㄜ","ㄗˇ","","ㄕㄨㄣˋ","ㄓㄜ˙","ㄔㄜ","ㄊㄡˊ","ㄉㄜ˙","ㄈㄤ","ㄒㄧㄤˋ","ㄏㄨㄚˊ",""],"聲音：開":["ㄕㄥ","ㄧㄣ","","ㄎㄞ"],"聲音：關":["ㄕㄥ","ㄧㄣ","","ㄍㄨㄢ"],"試試看滑黃色底的車。":["ㄕˋ","ㄕˋ","ㄎㄢˋ","ㄏㄨㄚˊ","ㄏㄨㄤˊ","ㄙㄜˋ","ㄉㄧˇ","ㄉㄜ˙","ㄔㄜ",""],"讓紅色的消防車從右邊開出去救火。":["ㄖㄤˋ","ㄏㄨㄥˊ","ㄙㄜˋ","ㄉㄜ˙","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄘㄨㄥˊ","ㄧㄡˋ","ㄅㄧㄢ","ㄎㄞ","ㄔㄨ","ㄑㄩˋ","ㄐㄧㄡˋ","ㄏㄨㄛˇ",""],"走了":["ㄗㄡˇ","ㄌㄜ˙"],"重新開始":["ㄔㄨㄥˊ","ㄒㄧㄣ","ㄎㄞ","ㄕˇ"],"電腦贏了，再試一次！":["ㄉㄧㄢˋ","ㄋㄠˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄗㄞˋ","ㄕˋ","ㄧ","ㄘˋ",""]};
+const ZY = {"一個人玩":["ㄧ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"下一關":["ㄒㄧㄚˋ","ㄧ","ㄍㄨㄢ"],"你贏了！得到星星！":["ㄋㄧˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄉㄜˊ","ㄉㄠˋ","ㄒㄧㄥ","ㄒㄧㄥ",""],"先想清楚誰擋住了路，再一步一步排順序。":["ㄒㄧㄢ","ㄒㄧㄤˇ","ㄑㄧㄥ","ㄔㄨˇ","ㄕㄨㄟˊ","ㄉㄤˇ","ㄓㄨˋ","ㄌㄜ˙","ㄌㄨˋ","","ㄗㄞˋ","ㄧ","ㄅㄨˋ","ㄧ","ㄅㄨˋ","ㄆㄞˊ","ㄕㄨㄣˋ","ㄒㄩˋ",""],"兩個人玩":["ㄌㄧㄤˇ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"出口":["ㄔㄨ","ㄎㄡˇ"],"剛剛是哪一台車擋住消防車？你先移開哪一台，才讓它走開？":["ㄍㄤ","ㄍㄤ","ㄕˋ","ㄋㄚˇ","ㄧ","ㄊㄞˊ","ㄔㄜ","ㄉㄤˇ","ㄓㄨˋ","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","","ㄋㄧˇ","ㄒㄧㄢ","ㄧˊ","ㄎㄞ","ㄋㄚˇ","ㄧ","ㄊㄞˊ","","ㄘㄞˊ","ㄖㄤˋ","ㄊㄚ","ㄗㄡˇ","ㄎㄞ",""],"可以這樣說：我先移開……，再移開……":["ㄎㄜˇ","ㄧˇ","ㄓㄜˋ","ㄧㄤˋ","ㄕㄨㄛ","","ㄨㄛˇ","ㄒㄧㄢ","ㄧˊ","ㄎㄞ","","","","ㄗㄞˋ","ㄧˊ","ㄎㄞ","",""],"和同學說說看":["ㄏㄢˋ","ㄊㄨㄥˊ","ㄒㄩㄝˊ","ㄕㄨㄛ","ㄕㄨㄛ","ㄎㄢˋ"],"回上一步":["ㄏㄨㄟˊ","ㄕㄤˋ","ㄧ","ㄅㄨˋ"],"學到什麼":["ㄒㄩㄝˊ","ㄉㄠˋ","ㄕㄣˊ","ㄇㄜ˙"],"小房子失火了！幫紅色消防車開到出口。":["ㄒㄧㄠˇ","ㄈㄤˊ","ㄗ˙","ㄕ","ㄏㄨㄛˇ","ㄌㄜ˙","","ㄅㄤ","ㄏㄨㄥˊ","ㄙㄜˋ","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄎㄞ","ㄉㄠˋ","ㄔㄨ","ㄎㄡˇ",""],"小房子失火了！紅色消防車被其他車擋住了。":["ㄒㄧㄠˇ","ㄈㄤˊ","ㄗ˙","ㄕ","ㄏㄨㄛˇ","ㄌㄜ˙","","ㄏㄨㄥˊ","ㄙㄜˋ","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄅㄟˋ","ㄑㄧˊ","ㄊㄚ","ㄔㄜ","ㄉㄤˇ","ㄓㄨˋ","ㄌㄜ˙",""],"少走幾步可以拿三顆星！":["ㄕㄠˇ","ㄗㄡˇ","ㄐㄧˇ","ㄅㄨˋ","ㄎㄜˇ","ㄧˇ","ㄋㄚˊ","ㄙㄢ","ㄎㄜ","ㄒㄧㄥ",""],"平手！":["ㄆㄧㄥˊ","ㄕㄡˇ",""],"怎麼玩":["ㄗㄣˇ","ㄇㄜ˙","ㄨㄢˊ"],"推車解圍":["ㄊㄨㄟ","ㄔㄜ","ㄐㄧㄝˇ","ㄨㄟˊ"],"提示":["ㄊㄧˊ","ㄕˋ"],"最少":["ㄗㄨㄟˋ","ㄕㄠˇ"],"最棒的走法！":["ㄗㄨㄟˋ","ㄅㄤˋ","ㄉㄜ˙","ㄗㄡˇ","ㄈㄚˇ",""],"橫的車只能左右開，直的車只能上下開。":["ㄏㄥˊ","ㄉㄜ˙","ㄔㄜ","ㄓˇ","ㄋㄥˊ","ㄗㄨㄛˇ","ㄧㄡˋ","ㄎㄞ","","ㄓˊ","ㄉㄜ˙","ㄔㄜ","ㄓˇ","ㄋㄥˊ","ㄕㄤˋ","ㄒㄧㄚˋ","ㄎㄞ",""],"步":["ㄅㄨˋ"],"步數越少，得到的星星越多。":["ㄅㄨˋ","ㄕㄨˋ","ㄩㄝˋ","ㄕㄠˇ","","ㄉㄜˊ","ㄉㄠˋ","ㄉㄜ˙","ㄒㄧㄥ","ㄒㄧㄥ","ㄩㄝˋ","ㄉㄨㄛ",""],"注音 開／關":["ㄓㄨˋ","ㄧㄣ","","ㄎㄞ","","ㄍㄨㄢ"],"消防車":["ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ"],"火撲滅了！":["ㄏㄨㄛˇ","ㄆㄨ","ㄇㄧㄝˋ","ㄌㄜ˙",""],"獲勝！":["ㄏㄨㄛˋ","ㄕㄥˋ",""],"用手指滑開擋路的車，再把消防車滑到右邊出口。":["ㄩㄥˋ","ㄕㄡˇ","ㄓˇ","ㄏㄨㄚˊ","ㄎㄞ","ㄉㄤˇ","ㄌㄨˋ","ㄉㄜ˙","ㄔㄜ","","ㄗㄞˋ","ㄅㄚˇ","ㄒㄧㄠ","ㄈㄤˊ","ㄔㄜ","ㄏㄨㄚˊ","ㄉㄠˋ","ㄧㄡˋ","ㄅㄧㄢ","ㄔㄨ","ㄎㄡˇ",""],"聲音：開":["ㄕㄥ","ㄧㄣ","","ㄎㄞ"],"聲音：關":["ㄕㄥ","ㄧㄣ","","ㄍㄨㄢ"],"試試看滑黃色底的車。":["ㄕˋ","ㄕˋ","ㄎㄢˋ","ㄏㄨㄚˊ","ㄏㄨㄤˊ","ㄙㄜˋ","ㄉㄧˇ","ㄉㄜ˙","ㄔㄜ",""],"走了":["ㄗㄡˇ","ㄌㄜ˙"],"重新開始":["ㄔㄨㄥˊ","ㄒㄧㄣ","ㄎㄞ","ㄕˇ"],"電腦贏了，再試一次！":["ㄉㄧㄢˋ","ㄋㄠˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄗㄞˋ","ㄕˋ","ㄧ","ㄘˋ",""]};
 /* 九個遊戲的規則與電腦對手（瀏覽器與 node 共用） */
 (function (root) {
 'use strict';
@@ -363,7 +369,7 @@ const App = {
     if (pass || App.two) { party(); document.getElementById('pal').classList.add('happy'); }
     if (pass && !App.two) { Store.light(App.c.id, App.level); App.lamps(); }
     const t = document.getElementById('think'); t.style.display = 'block';
-    t.innerHTML = `<b class="h">${T('想一想')}</b><br>${T(App.c.think)}`;
+    t.innerHTML = `<b class="h">💬 ${T('和同學說說看')}</b><br>${T(App.c.think)}<br><small>${T(App.c.hint)}</small>`;
     if (pass && !App.two && App.level + 1 < App.c.levels.length) App.actions.prepend(btn(T('下一關'), () => { App.level++; App.restart(); }, 'on'));
   },
   result(winner, names) {   // 對戰類：winner 1=玩家, 2=對手, 3=平手
@@ -373,9 +379,12 @@ const App = {
   }
 };
 
+const HOUSE = (safe) => `<svg viewBox="0 0 100 120" width="100%"><path d="M8 62L50 30L92 62Z" fill="#c0563b"/><rect x="18" y="60" width="64" height="52" fill="#ffe9c4"/><rect x="40" y="80" width="20" height="32" fill="#8a5a34"/><rect x="24" y="68" width="14" height="14" fill="#8fd3ff"/><rect x="62" y="68" width="14" height="14" fill="#8fd3ff"/>${safe
+  ? '<g fill="#2f9bff"><path d="M26 8q10 14 0 18q-10-4 0-18M52 2q10 14 0 18q-10-4 0-18M76 10q10 14 0 18q-10-4 0-18"/></g>'
+  : '<path d="M50 2C70 22 80 30 72 46C66 58 34 58 28 46C22 32 36 30 36 16C46 22 46 30 46 34C56 26 46 14 50 2Z" fill="#ff6a1a"/><path d="M50 26C62 38 62 52 50 52C38 52 38 40 50 26Z" fill="#ffd23f"/>'}</svg>`;
 const WHEEL = (x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="#223"/><circle cx="${x}" cy="${y}" r="4" fill="#cfd8e3"/>`;
 function carArt(i, n, h) {   // 車頭朝右；直的車整張轉 90 度
-  const W = n * 100, color = ['#f0463a','#2f86eb','#27ae72','#9b5bd6','#f29a1f','#e8589a','#14a9b8','#8fae2c','#a9744f','#5f6fd8','#46a84a','#d9b200'][i % 12];
+  const W = n * 100, color = i === 0 ? '#f0261a' : ['#8fbce8','#9fd3b4','#c4b2e3','#9fd6dc','#c3d18f','#cdb6a4','#aab4e6','#b9c4d0'][(i - 1) % 8];
   const body = i === 0
     ? `<rect x="6" y="20" width="${W-12}" height="60" rx="14" fill="${color}"/><path d="M14 30H112M14 46H112M30 30V46M52 30V46M74 30V46M96 30V46" stroke="#fff" stroke-width="5"/><rect x="132" y="28" width="46" height="30" rx="7" fill="#d7f3ff"/><rect x="138" y="8" width="24" height="14" rx="6" fill="#ffd23f"/>`
     : `<rect x="6" y="18" width="${W-12}" height="64" rx="22" fill="${color}"/><rect x="${W-66}" y="28" width="40" height="32" rx="9" fill="#d7f3ff"/><rect x="26" y="28" width="${W-106}" height="32" rx="9" fill="#d7f3ff"/><circle cx="${W-10}" cy="66" r="6" fill="#fff3a0"/>`;
@@ -384,21 +393,23 @@ function carArt(i, n, h) {   // 車頭朝右；直的車整張轉 90 度
            : `<svg viewBox="0 0 100 ${W}" width="100%" height="100%"><g transform="translate(100 0) rotate(90)">${art}</g></svg>`;
 }
 App.init({ id:'rush', title:'推車解圍', low:true, levels:['1','2','3','4','5','6','7','8'],
-  how:['用手指按住車子，順著車頭的方向滑。','橫的車只能左右開，直的車只能上下開。','讓紅色的消防車從右邊開出去救火。','步數越少，得到的星星越多。'],
+  how:['小房子失火了！紅色消防車被其他車擋住了。','用手指滑開擋路的車，再把消防車滑到右邊出口。','橫的車只能左右開，直的車只能上下開。','步數越少，得到的星星越多。'],
   learn:'先想清楚誰擋住了路，再一步一步排順序。',
-  think:'是哪一台車擋住消防車？你先移開了誰？',
+  think:'剛剛是哪一台車擋住消防車？你先移開哪一台，才讓它走開？', hint:'可以這樣說：我先移開……，再移開……',
   start(lv) {
     let cars = L.rush.levels[lv].map((c) => c.slice()), sel = -1, steps = 0; const hist = [];
     const best = L.rush.solve(cars).length;
     const sea = el('div','sea'); App.board.appendChild(sea);
-    const wrap = el('div'); wrap.style.cssText = 'position:relative;width:calc(100% - 26px);aspect-ratio:1;background:#8a98ab;border-radius:14px;touch-action:none;background-image:linear-gradient(#ffffff38 2px,transparent 2px),linear-gradient(90deg,#ffffff38 2px,transparent 2px);background-size:calc(100%/6) calc(100%/6)'; sea.appendChild(wrap);
+    const wrap = el('div'); wrap.style.cssText = 'position:relative;width:calc(100% - 96px);margin-bottom:2px;aspect-ratio:1;background:#8a98ab;border-radius:14px;touch-action:none;background-image:linear-gradient(#ffffff38 2px,transparent 2px),linear-gradient(90deg,#ffffff38 2px,transparent 2px);background-size:calc(100%/6) calc(100%/6)'; sea.appendChild(wrap);
     const place = (e, r, c, w, h) => { e.style.cssText += `position:absolute;left:${c*100/6}%;top:${r*100/6}%;width:${w*100/6}%;height:${h*100/6}%;`; };
     function draw() {
       wrap.innerHTML = '';
-      const fire = el('div','', '🔥'); place(fire, 2, 6, .5, 1); fire.style.cssText += 'display:flex;align-items:center;justify-content:center;font-size:26px'; wrap.appendChild(fire);
+      const gate = el('div','', '➜'); place(gate, 2, 5, 1, 1); gate.style.cssText += 'background:#ffe14d88;display:flex;align-items:center;justify-content:flex-end;font-size:30px;color:#c8201a'; wrap.appendChild(gate);
+      const house = el('div','', HOUSE(false) + `<div style="font-size:18px;line-height:2;color:#c8201a;white-space:nowrap">${T('出口')}</div>`); house.id = 'house'; place(house, 1, 6.05, 1.8, 3.4); house.style.cssText += 'display:flex;flex-direction:column;justify-content:center;align-items:center'; wrap.appendChild(house);
       cars.forEach(([r,c,n,h], i) => {
         const car = el('div','', carArt(i, n, h)); place(car, r, c, h?n:1, h?1:n); car.dataset.car = i;
-        car.style.cssText += `cursor:grab;touch-action:none;border-radius:16px;padding:2px;${sel === i ? 'background:#ffe14d;' : ''}`; drag(car, i); wrap.appendChild(car);
+        car.style.cssText += `cursor:grab;touch-action:none;border-radius:16px;padding:2px;${sel === i ? 'background:#ffe14d;' : ''}`; if (i === 0) { car.classList.add('target'); const tag = el('div','', T('消防車')); tag.className = 'tag'; car.appendChild(tag); }
+        drag(car, i); wrap.appendChild(car);
       });
       if (sel >= 0) for (const m of L.rush.moves(cars)) if (m[0] === sel) {
         const [r,c,n,h] = cars[sel], d = m[1];
@@ -427,14 +438,14 @@ App.init({ id:'rush', title:'推車解圍', low:true, levels:['1','2','3','4','5
     function go(m) {
       hist.push(cars); cars = L.rush.apply(cars, m); steps++; sel = -1; draw(); status(); beep([392, 523]);
       if (L.rush.won(cars)) {
-        const truck = wrap.querySelector('[data-car="0"]'); truck.style.transition = 'transform .9s ease-in'; setTimeout(() => { truck.style.transform = 'translateX(90%)'; }, 30);
+        const truck = wrap.querySelector('[data-car="0"]'); truck.style.transition = 'transform .9s ease-in'; setTimeout(() => { truck.style.transform = 'translateX(70%)'; }, 30); setTimeout(() => { const h = wrap.querySelector('#house'); if (h) h.firstElementChild.outerHTML = HOUSE(true); }, 900);
         const n = steps <= best ? 3 : steps <= best + 2 ? 2 : 1;
-        App.end(T('消防車出動了！') + `<span style="font-size:32px;color:#ff9f0a">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>` + (n < 3 ? T('少走幾步可以拿三顆星！') : T('最棒的走法！')), true);
+        App.end(T('火撲滅了！') + `<span style="font-size:32px;color:#ff9f0a">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>` + (n < 3 ? T('少走幾步可以拿三顆星！') : T('最棒的走法！')), true);
       }
     }
     App.actions.appendChild(btn(T('回上一步'), () => { if (hist.length && !App.over) { cars = hist.pop(); steps--; sel = -1; draw(); status(); } }));
     App.actions.appendChild(btn(T('提示'), () => { if (App.over) return; const p = L.rush.solve(cars); if (p && p.length) { sel = p[0][0]; draw(); App.say(T('試試看滑黃色底的車。')); } }));
-    draw(); status();
+    draw(); App.say(T('小房子失火了！幫紅色消防車開到出口。'));
   } });
 </script>
 </body>

@@ -51,12 +51,18 @@ body.nozy .z i{display:none}
 #levels button{min-height:50px;padding:4px 12px}
 h1{font-size:28px;margin-bottom:8px}
 .pal{width:72px}
+.target svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffe14d);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tag{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);background:#f0261a;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font-size:15px;line-height:1.9;white-space:nowrap;pointer-events:none;z-index:2}
+.target svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffe14d);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tag{position:absolute;left:50%;bottom:90%;transform:translateX(-50%);background:#f0261a;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font-size:15px;line-height:1.9;white-space:nowrap;pointer-events:none;z-index:2}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 16px;max-width:620px;margin:10px auto;text-decoration:none;color:inherit;text-align:left;min-height:64px}</style>
 </head>
 <body>
 <main id="app"></main>
 <script>
-const ZY = {"一個人玩":["ㄧ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"下一關":["ㄒㄧㄚˋ","ㄧ","ㄍㄨㄢ"],"中高年級":["ㄓㄨㄥ","ㄍㄠ","ㄋㄧㄢˊ","ㄐㄧˊ"],"井字棋":["ㄐㄧㄥˇ","ㄗˋ","ㄑㄧˊ"],"低、中年級":["ㄉㄧ","","ㄓㄨㄥ","ㄋㄧㄢˊ","ㄐㄧˊ"],"低年級":["ㄉㄧ","ㄋㄧㄢˊ","ㄐㄧˊ"],"低年級（後面關卡可給中高年級）":["ㄉㄧ","ㄋㄧㄢˊ","ㄐㄧˊ","","ㄏㄡˋ","ㄇㄧㄢˋ","ㄍㄨㄢ","ㄎㄚˇ","ㄎㄜˇ","ㄍㄟˇ","ㄓㄨㄥ","ㄍㄠ","ㄋㄧㄢˊ","ㄐㄧˊ",""],"你贏了！得到星星！":["ㄋㄧˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄉㄜˊ","ㄉㄠˋ","ㄒㄧㄥ","ㄒㄧㄥ",""],"兩個人玩":["ㄌㄧㄤˇ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"學到什麼":["ㄒㄩㄝˊ","ㄉㄠˋ","ㄕㄣˊ","ㄇㄜ˙"],"平手！":["ㄆㄧㄥˊ","ㄕㄡˇ",""],"怎麼玩":["ㄗㄣˇ","ㄇㄜ˙","ㄨㄢˊ"],"想一想":["ㄒㄧㄤˇ","ㄧ","ㄒㄧㄤˇ"],"想對手的下一步":["ㄒㄧㄤˇ","ㄉㄨㄟˋ","ㄕㄡˇ","ㄉㄜ˙","ㄒㄧㄚˋ","ㄧ","ㄅㄨˋ"],"找必勝規律":["ㄓㄠˇ","ㄅㄧˋ","ㄕㄥˋ","ㄍㄨㄟ","ㄌㄩˋ"],"拿石子":["ㄋㄚˊ","ㄕˊ","ㄗˇ"],"排步驟、倒推":["ㄆㄞˊ","ㄅㄨˋ","ㄓㄡˋ","","ㄉㄠˋ","ㄊㄨㄟ"],"推車解圍":["ㄊㄨㄟ","ㄔㄜ","ㄐㄧㄝˇ","ㄨㄟˊ"],"注音 開／關":["ㄓㄨˋ","ㄧㄣ","","ㄎㄞ","","ㄍㄨㄢ"],"清除全部紀錄（換學生用）":["ㄑㄧㄥ","ㄔㄨˊ","ㄑㄩㄢˊ","ㄅㄨˋ","ㄐㄧˋ","ㄌㄨˋ","","ㄏㄨㄢˋ","ㄒㄩㄝˊ","ㄕㄥ","ㄩㄥˋ",""],"獲勝！":["ㄏㄨㄛˋ","ㄕㄥˋ",""],"確定要清除這台裝置的所有燈號嗎？":["ㄑㄩㄝˋ","ㄉㄧㄥˋ","ㄧㄠˋ","ㄑㄧㄥ","ㄔㄨˊ","ㄓㄜˋ","ㄊㄞˊ","ㄓㄨㄤ","ㄓˋ","ㄉㄜ˙","ㄙㄨㄛˇ","ㄧㄡˇ","ㄉㄥ","ㄏㄠˋ","ㄇㄚ˙",""],"聲音：開":["ㄕㄥ","ㄧㄣ","","ㄎㄞ"],"聲音：關":["ㄕㄥ","ㄧㄣ","","ㄍㄨㄢ"],"重新開始":["ㄔㄨㄥˊ","ㄒㄧㄣ","ㄎㄞ","ㄕˇ"],"電腦贏了，再試一次！":["ㄉㄧㄢˋ","ㄋㄠˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄗㄞˋ","ㄕˋ","ㄧ","ㄘˋ",""]};
+const ZY = {"一個人玩":["ㄧ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"下一關":["ㄒㄧㄚˋ","ㄧ","ㄍㄨㄢ"],"中高年級":["ㄓㄨㄥ","ㄍㄠ","ㄋㄧㄢˊ","ㄐㄧˊ"],"井字棋":["ㄐㄧㄥˇ","ㄗˋ","ㄑㄧˊ"],"低、中年級":["ㄉㄧ","","ㄓㄨㄥ","ㄋㄧㄢˊ","ㄐㄧˊ"],"低年級":["ㄉㄧ","ㄋㄧㄢˊ","ㄐㄧˊ"],"低年級（後面關卡可給中高年級）":["ㄉㄧ","ㄋㄧㄢˊ","ㄐㄧˊ","","ㄏㄡˋ","ㄇㄧㄢˋ","ㄍㄨㄢ","ㄎㄚˇ","ㄎㄜˇ","ㄍㄟˇ","ㄓㄨㄥ","ㄍㄠ","ㄋㄧㄢˊ","ㄐㄧˊ",""],"你贏了！得到星星！":["ㄋㄧˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄉㄜˊ","ㄉㄠˋ","ㄒㄧㄥ","ㄒㄧㄥ",""],"兩個人玩":["ㄌㄧㄤˇ","ㄍㄜ˙","ㄖㄣˊ","ㄨㄢˊ"],"和同學說說看":["ㄏㄢˋ","ㄊㄨㄥˊ","ㄒㄩㄝˊ","ㄕㄨㄛ","ㄕㄨㄛ","ㄎㄢˋ"],"學到什麼":["ㄒㄩㄝˊ","ㄉㄠˋ","ㄕㄣˊ","ㄇㄜ˙"],"平手！":["ㄆㄧㄥˊ","ㄕㄡˇ",""],"怎麼玩":["ㄗㄣˇ","ㄇㄜ˙","ㄨㄢˊ"],"想對手的下一步":["ㄒㄧㄤˇ","ㄉㄨㄟˋ","ㄕㄡˇ","ㄉㄜ˙","ㄒㄧㄚˋ","ㄧ","ㄅㄨˋ"],"找必勝規律":["ㄓㄠˇ","ㄅㄧˋ","ㄕㄥˋ","ㄍㄨㄟ","ㄌㄩˋ"],"拿石子":["ㄋㄚˊ","ㄕˊ","ㄗˇ"],"排步驟、倒推":["ㄆㄞˊ","ㄅㄨˋ","ㄓㄡˋ","","ㄉㄠˋ","ㄊㄨㄟ"],"推車解圍":["ㄊㄨㄟ","ㄔㄜ","ㄐㄧㄝˇ","ㄨㄟˊ"],"注音 開／關":["ㄓㄨˋ","ㄧㄣ","","ㄎㄞ","","ㄍㄨㄢ"],"清除全部紀錄（換學生用）":["ㄑㄧㄥ","ㄔㄨˊ","ㄑㄩㄢˊ","ㄅㄨˋ","ㄐㄧˋ","ㄌㄨˋ","","ㄏㄨㄢˋ","ㄒㄩㄝˊ","ㄕㄥ","ㄩㄥˋ",""],"獲勝！":["ㄏㄨㄛˋ","ㄕㄥˋ",""],"確定要清除這台裝置的所有燈號嗎？":["ㄑㄩㄝˋ","ㄉㄧㄥˋ","ㄧㄠˋ","ㄑㄧㄥ","ㄔㄨˊ","ㄓㄜˋ","ㄊㄞˊ","ㄓㄨㄤ","ㄓˋ","ㄉㄜ˙","ㄙㄨㄛˇ","ㄧㄡˇ","ㄉㄥ","ㄏㄠˋ","ㄇㄚ˙",""],"聲音：開":["ㄕㄥ","ㄧㄣ","","ㄎㄞ"],"聲音：關":["ㄕㄥ","ㄧㄣ","","ㄍㄨㄢ"],"重新開始":["ㄔㄨㄥˊ","ㄒㄧㄣ","ㄎㄞ","ㄕˇ"],"電腦贏了，再試一次！":["ㄉㄧㄢˋ","ㄋㄠˇ","ㄧㄥˊ","ㄌㄜ˙","","ㄗㄞˋ","ㄕˋ","ㄧ","ㄘˋ",""]};
 /* 九個遊戲的規則與電腦對手（瀏覽器與 node 共用） */
 (function (root) {
 'use strict';
@@ -363,7 +369,7 @@ const App = {
     if (pass || App.two) { party(); document.getElementById('pal').classList.add('happy'); }
     if (pass && !App.two) { Store.light(App.c.id, App.level); App.lamps(); }
     const t = document.getElementById('think'); t.style.display = 'block';
-    t.innerHTML = `<b class="h">${T('想一想')}</b><br>${T(App.c.think)}`;
+    t.innerHTML = `<b class="h">💬 ${T('和同學說說看')}</b><br>${T(App.c.think)}<br><small>${T(App.c.hint)}</small>`;
     if (pass && !App.two && App.level + 1 < App.c.levels.length) App.actions.prepend(btn(T('下一關'), () => { App.level++; App.restart(); }, 'on'));
   },
   result(winner, names) {   // 對戰類：winner 1=玩家, 2=對手, 3=平手

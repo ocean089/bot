@@ -51,6 +51,12 @@ body.nozy .z i{display:none}
 #levels button{min-height:50px;padding:4px 12px}
 h1{font-size:28px;margin-bottom:8px}
 .pal{width:72px}
+.target svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffe14d);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tag{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);background:#f0261a;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font-size:15px;line-height:1.9;white-space:nowrap;pointer-events:none;z-index:2}
+.target svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffe14d);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tag{position:absolute;left:50%;bottom:90%;transform:translateX(-50%);background:#f0261a;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font-size:15px;line-height:1.9;white-space:nowrap;pointer-events:none;z-index:2}
 </style>
 </head>
 <body>
@@ -363,7 +369,7 @@ const App = {
     if (pass || App.two) { party(); document.getElementById('pal').classList.add('happy'); }
     if (pass && !App.two) { Store.light(App.c.id, App.level); App.lamps(); }
     const t = document.getElementById('think'); t.style.display = 'block';
-    t.innerHTML = `<b class="h">${T('想一想')}</b><br>${T(App.c.think)}`;
+    t.innerHTML = `<b class="h">💬 ${T('和同學說說看')}</b><br>${T(App.c.think)}<br><small>${T(App.c.hint)}</small>`;
     if (pass && !App.two && App.level + 1 < App.c.levels.length) App.actions.prepend(btn(T('下一關'), () => { App.level++; App.restart(); }, 'on'));
   },
   result(winner, names) {   // 對戰類：winner 1=玩家, 2=對手, 3=平手
@@ -376,7 +382,7 @@ const App = {
 App.init({ id:'peg', title:'孔明棋', levels:['熱身','十字','大十字','壁爐','金字塔','全盤'],
   how:['點一顆棋子，再點黃色的空洞。','只能直的或橫的跳過旁邊一顆棋子，被跳過的拿走。','最後只剩一顆棋子就過關。'],
   learn:'多步推演：走這一步之後，還有沒有棋子跳得到？',
-  think:'哪些棋子最容易被留下來？下次要先處理哪一邊？',
+  think:'最後剩下的棋子在哪裡？是哪一步讓它跳不到了？', hint:'可以這樣說：這顆棋子剩下來，因為……',
   start(lv) {
     let b = L.peg.create(lv), sel = -1; const hist = [];
     const g = el('div','grid'); g.style.cssText = 'grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr)'; App.board.appendChild(g);
