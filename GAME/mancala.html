@@ -77,6 +77,20 @@ h1{font-size:28px;margin-bottom:8px}
 .gem{color:#fff;background:linear-gradient(hsl(var(--h),85%,62%),hsl(var(--h),70%,45%));box-shadow:0 5px 0 hsl(var(--h),65%,32%);text-shadow:0 2px 2px #0006}
 .card:empty{display:none}
 .item small{display:block;font-size:15px}
+.kalah{position:relative;display:grid;grid-template-columns:1fr 46px 1fr;gap:8px;width:min(92vw,440px);background:linear-gradient(#b9814f,#8a5a34);padding:12px;border-radius:40px;border:4px solid #fff;box-shadow:0 8px 0 #5e3b20}
+.kalah .cell{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:58px;padding:4px 12px;border-radius:999px;border:4px solid transparent;font-size:28px;aspect-ratio:auto}
+.kalah .cell.blue{background:#dbeeff}.kalah .cell.red{background:#ffe0da}
+.kalah .cell.store{min-height:76px;justify-content:center;border-radius:28px}
+.kalah em{font-style:normal;font-size:18px}
+.kalah .gems{max-width:none;flex:1;justify-content:flex-start;gap:3px}.kalah .store .gems{flex:0 1 150px}
+.kalah .gems i{width:14px;height:14px}
+.kalah .cell.can{border-color:#ffb01f}
+.kalah .cell.way{outline:3px dashed #fff;outline-offset:1px}
+.kalah .cell.from{background:#fff}
+.kalah .cell.last{background:#ffe14d;border-color:#ff7a1a}
+.kalah .cell.last::after{content:'★';color:#e8590c;font-size:24px}
+.flow{grid-column:2;grid-row:2 / span 6;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:center;color:#fff;font-size:26px}
+.flow span:nth-child(-n+2){order:0;width:50%;text-align:center}.flow span:nth-child(n+3){width:50%;text-align:center}
 </style>
 </head>
 <body>
@@ -407,28 +421,52 @@ const App = {
 };
 
 App.init({ id:'mancala', sky:['#ffe9b0','#c78a2c'], pal:'turtle', title:'播棋', two:true, levels:['入門','進階','挑戰'],
-  tips:['找一找：哪一洞的最後一顆會進倉庫？可以再走一次。','最後一顆落在自己的空洞，可以吃掉對面的棋子。','走之前看一看：對手下一步能吃到我哪裡？'],
-  how:['點自己下排的一個洞，把裡面的棋子逆時針一洞一顆放下去（跳過對手的倉庫）。','最後一顆落在自己的倉庫，可以再走一次。','最後一顆落在自己的空洞，而且對面有棋子，兩邊的都收進倉庫。','有一方下排空了就結束，剩下的歸各自所有。倉庫多的人贏。'],
+  tips:['先按一下洞，看有「★」的地方：最後一顆如果進自己的倉庫，可以再走一次。','最後一顆落在自己的空洞，可以吃掉對面的棋子。','走之前看一看：對手下一步能吃到我哪裡？'],
+  how:['藍色是我的洞和倉庫，紅色是對手的。','按一下自己的洞：會先看到棋子要放到哪裡，★ 是最後一顆。','再按一次同一個洞：棋子沿著箭頭，一洞放一顆（不放進對手的倉庫）。','最後一顆放進自己的倉庫，可以再走一次。','最後一顆放進自己的空洞，而且正對面有棋子：兩洞的棋子都收進自己的倉庫。','有一邊的洞全空了就結束，剩下的棋子歸那一邊。倉庫比較多的人贏。'],
   learn:'數一數再行動：先算好最後一顆會落在哪裡。',
   think:'哪一步讓你可以再走一次？那個洞裡有幾顆？', hint:'可以這樣說：那個洞有幾顆，最後一顆剛好……',
   start(lv, two) {
-    let b = L.man.create(lv === 0 ? 3 : 4), turn = 0;
-    const wrap = el('div'); wrap.style.cssText = 'display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(96vw,640px);background:linear-gradient(#b9814f,#8a5a34);padding:10px;border-radius:34px;border:4px solid #fff;box-shadow:0 8px 0 #5e3b20'; App.board.appendChild(wrap);
+    let b = L.man.create(lv === 0 ? 3 : 4), turn = 0, sel = -1, busy = false;
+    const wrap = el('div','kalah'); App.board.appendChild(wrap);
     const cells = [];
-    const make = (i, col, row, span) => { const c = btn('', () => { if (!App.over && (two || turn === 0) && L.man.moves(b, turn).includes(i)) play(i); }, 'cell'); c.style.cssText = `grid-column:${col};grid-row:${row} / span ${span};min-height:${span > 1 ? 120 : 60}px;min-width:0;border-radius:30px;font-size:20px;border-width:4px;flex-direction:column;line-height:1.2`; c.dataset.i = i; wrap.appendChild(c); cells[i] = c; };
-    make(13, 1, 1, 2); make(6, 8, 1, 2);
-    for (let k = 0; k < 6; k++) { make(k, k+2, 2, 1); make(12-k, k+2, 1, 1); }
+    const who = (p) => p === 0 ? (two ? '藍色' : '我') : (two ? '紅色' : '電腦');
+    const make = (i, col, row) => { const c = btn('', () => tap(i), 'cell ' + (i < 7 ? 'blue' : 'red') + (i === 6 || i === 13 ? ' store' : '')); c.style.gridColumn = col; c.style.gridRow = row; c.dataset.i = i; wrap.appendChild(c); cells[i] = c; };
+    make(13, '1 / span 3', 1);
+    for (let k = 0; k < 6; k++) { make(k, 1, k + 2); make(12 - k, 3, k + 2); }
+    make(6, '1 / span 3', 8);
+    const flow = el('div','flow', '<span>⬇</span><span>⬆</span><span>⬇</span><span>⬆</span>'); wrap.appendChild(flow);
+    function tap(i) {
+      if (busy || App.over || !(two || turn === 0) || !L.man.moves(b, turn).includes(i)) return;
+      if (sel === i) { sel = -1; return play(i); }
+      sel = i; draw(); const r = L.man.play(b, turn, i), last = r.path[r.path.length - 1];
+      r.path.forEach((k) => cells[k].classList.add('way')); cells[last].classList.add('last'); cells[i].classList.add('from');
+      App.say((last === turn * 7 + 6 ? '★ 在倉庫：可以再走一次！' : r.captured ? '★ 在空洞：可以吃掉對面！' : '看看 ★ 的位置。') + '再按一次就走。');
+    }
+    function show(t) {
+      cells.forEach((c, i) => {
+        const store = i === 6 || i === 13, label = store ? `<em>${who(i === 6 ? 0 : 1)}的倉庫</em>` : '';
+        c.innerHTML = `${label}<b>${t[i]}</b><span class="gems">${'<i></i>'.repeat(Math.min(t[i], store ? 30 : 10))}</span>`;
+        c.classList.remove('way', 'last', 'from');
+        c.classList.toggle('can', !busy && !App.over && (two || turn === 0) && i >= turn * 7 && i < turn * 7 + 6 && t[i] > 0);
+      });
+    }
     function draw(note) {
-      cells.forEach((c, i) => { c.innerHTML = `<span class="gems">${'<i></i>'.repeat(Math.min(b[i], 12))}</span><b>${b[i]}</b>`; const mine = (two || turn === 0) && i >= turn*7 && i < turn*7+6 && b[i] && !App.over; c.style.borderColor = mine ? '#ffc928' : '#d9c3a8'; c.style.background = i >= 7 ? '#f8d9d3' : '#dbe7fd'; });
-      App.say(`${note || ''}${two ? (turn === 0 ? '輪到下排' : '輪到上排') : turn === 0 ? '換你（下排）' : '電腦想一想…'}　下 ${b[6]}：上 ${b[13]}`);
+      show(b);
+      if (sel < 0) App.say(`${note || ''}${two ? `換${who(turn)}` : turn === 0 ? '換你：按一個藍色的洞' : '電腦想一想…'}`);
     }
     function play(i) {
-      const r = L.man.play(b, turn, i); b = r.board;
-      if (r.over) { draw(); App.result(b[6] === b[13] ? 3 : b[6] > b[13] ? 1 : 2, ['下排','上排']); draw(App.over ? '結束　' : ''); App.say(b[6] === b[13] ? `平手 ${b[6]}：${b[13]}` : `${two ? (b[6] > b[13] ? '下排獲勝！' : '上排獲勝！') : b[6] > b[13] ? '你贏了！得到星星！' : '電腦贏了，再試一次！'}　${b[6]}：${b[13]}`); return; }
-      const note = r.again ? '再走一次！ ' : r.captured ? '吃到對面的棋子！ ' : '';
-      if (!r.again) turn = 1 - turn;
-      draw(note);
-      if (!two && turn === 1) App.later(() => play(L.man.move(b, 1, lv)), 1100);
+      const r = L.man.play(b, turn, i), t = b.slice(); let n = 0;
+      busy = true; t[i] = 0; show(t); cells[i].classList.add('from'); App.say(`${who(turn)}拿起 ${b[i]} 顆，一洞放一顆…`);
+      const step = () => {
+        if (n < r.path.length) { const k = r.path[n++]; t[k]++; show(t); cells[k].classList.add('last'); beep(); return App.later(step, 380); }
+        busy = false; b = r.board;
+        if (r.over) { show(b); App.result(b[6] === b[13] ? 3 : b[6] > b[13] ? 1 : 2, ['藍色','紅色']); show(b); return; }
+        const note = r.again ? '再走一次！ ' : r.captured ? '吃到對面的棋子！ ' : '';
+        if (!r.again) turn = 1 - turn;
+        draw(note);
+        if (!two && turn === 1) App.later(() => play(L.man.move(b, 1, lv)), 1000);
+      };
+      App.later(step, 500);
     }
     draw();
   } });
