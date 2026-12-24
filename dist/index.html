@@ -572,6 +572,9 @@ body.kb .sun,body.kb .cloud,body.kb .fence,body.kb .hill,body.kb .decor-layer,bo
 .mg-lang[aria-pressed=true]{background:#ffe27a!important;border-color:#ffb02e!important}
 .mg-play{grid-template-rows:minmax(0,1fr) auto auto}
 body.kb .mg-kb{display:none}
+.opt .won{color:#d18a00!important;font-weight:900!important;font-size:.8rem}
+.opt.legend{background:linear-gradient(160deg,#fff,#fff4c2);border-color:#ffc83d}
+.opt.legend[aria-pressed=true]{background:linear-gradient(160deg,#fff0f6,#ffe27a)}
 </style>
 </head>
 <body data-phase="morning">
@@ -2597,7 +2600,11 @@ const mulLevels = [
   {id:'normal', icon:'🐰', name:'小兔子', note:'普通', time:4500, acc:.9},
   {id:'hard', icon:'🐆', name:'獵豹', note:'困難', time:3000, acc:.95},
   {id:'super', icon:'🚀', name:'火箭', note:'超難', time:1900, acc:.98},
+  {id:'flash', icon:'⚡', name:'閃電', note:'極限・打敗火箭解鎖', time:1450, acc:.98, need:'super'},
+  {id:'light', icon:'🌌', name:'光速', note:'傳說・打敗閃電解鎖', time:1100, acc:.99, need:'flash'},
 ];
+S.mulWins ||= {};   // 每個對手：{wins, best}（best = 贏的那場最快平均秒數）
+const mulOpen = l => !l.need || (S.mulWins[l.need]?.wins > 0);
 const MUL_GOAL = 10;
 const M = {level:'auto', tables:[2,3,4,5,6,7,8,9], me:0, ai:0, a:0, b:0, qStart:0, times:[], missed:[], tries:0, firstRight:0, aiTimer:null, thinkTimer:null, running:false, wrongThis:false};
 function renderMulSetup() {
@@ -2605,11 +2612,17 @@ function renderMulSetup() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'opt';
     b.setAttribute('aria-pressed', String(M.level === l.id));
-    b.innerHTML = '<span class="ic"></span><span class="nm"></span><small></small>';
-    b.querySelector('.ic').textContent = l.icon;
+    const open = mulOpen(l), w = S.mulWins[l.id];
+    b.innerHTML = '<span class="ic"></span><span class="nm"></span><small></small><small class="won"></small>';
+    b.querySelector('.ic').textContent = open ? l.icon : '🔒';
     b.querySelector('.nm').textContent = l.name;
     b.querySelector('small').textContent = l.note;
-    b.addEventListener('click', () => { M.level = l.id; sfx.pop(); renderMulSetup(); });
+    b.querySelector('.won').textContent = w?.wins ? '🏆 贏 ' + w.wins + ' 次・最快 ' + w.best.toFixed(1) + ' 秒' : '';
+    if (l.need) b.classList.add('legend');
+    b.addEventListener('click', () => {
+      if (!open) { toast('🔒 先打敗「' + mulLevels.find(x => x.id === l.need).name + '」才能挑戰' + l.name + '！'); sfx.error(); return; }
+      M.level = l.id; sfx.pop(); renderMulSetup();
+    });
     return b;
   }));
   $('mul-tables').replaceChildren(...[2,3,4,5,6,7,8,9].map(n => {
@@ -2747,15 +2760,25 @@ function finishMul(win) {
   r.done += M.tries; r.first += M.firstRight;
   S.records.mul = r;
   M.missed.forEach(f => { S.review[f] = (S.review[f] || 0) + 1; });
+  let msg = '';
+  if (win) {
+    const w = S.mulWins[M.level] ||= {wins:0, best:99};
+    const firstWin = !w.wins;
+    w.wins++;
+    if (avg && avg < w.best) { if (!firstWin) msg = '⏱️ 新紀錄！'; w.best = avg; }
+    const nx = mulLevels.find(x => x.need === M.level);
+    if (firstWin && nx) msg = '🔓 解鎖新對手：' + nx.icon + ' ' + nx.name + '！';
+    if (firstWin && M.level === 'light') msg = '🌌 你打敗了光速！九九乘法傳說級高手！';
+  }
   save();
   $('mul-coins').textContent = S.coins;
   $('mul-result-icon').textContent = win ? '🏆' : levelOf().icon;
-  $('mul-result-title').textContent = win ? '你贏了！太厲害了！🪙 +' + reward : levelOf().name + '贏了這次…再挑戰一次吧！🪙 +' + reward;
+  $('mul-result-title').textContent = win ? '你贏了！太厲害了！🪙 +' + reward + (msg ? '　' + msg : '') : levelOf().name + '贏了這次…再挑戰一次吧！🪙 +' + reward;
   const tiles = [['答對', M.me + ' 題'], ['一次就對', M.tries ? Math.round(M.firstRight / M.tries * 100) + '%' : '—'], ['平均每題', avg ? avg.toFixed(1) + ' 秒' : '—'], ['對手', levelOf().icon + ' ' + levelOf().name + ' ' + M.ai + ' 題']];
   $('mul-result-tiles').replaceChildren(...tiles.map(([l, v]) => { const d = document.createElement('div'); d.className = 'tile'; const s = document.createElement('strong'); s.textContent = v; d.append(l, s); return d; }));
   $('mul-review').textContent = M.missed.length ? '💪 多練習：' + [...new Set(M.missed)].join('、') : '全部一次就答對，完美！💯';
   mulShow('result');
-  if (win) { banner('你贏了！🏆'); confetti(90); sfx.fanfare(); } else { banner('差一點點！💪', 'purple'); sfx.good(); }
+  if (win) { banner(msg || '你贏了！🏆'); confetti(msg ? 140 : 90); sfx.fanfare(); } else { banner('差一點點！💪', 'purple'); sfx.good(); }
   $('mul-again').focus();
 }
 $('open-mul').addEventListener('click', openMul);
