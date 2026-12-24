@@ -93,6 +93,20 @@ h1{font-size:28px;margin-bottom:8px}
 .flow span:nth-child(-n+2){order:0;width:50%;text-align:center}.flow span:nth-child(n+3){width:50%;text-align:center}
 .kalah .cell.point{background:#ffe14d;border-color:#ff5a1a;animation:hop .7s infinite;position:relative;z-index:2}
 .kalah .cell.point::after{content:'👆';font-size:30px}
+.botmap{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:min(90vw,400px);background:#fff;padding:8px;border-radius:24px;margin:0 auto}
+.tile{aspect-ratio:1;background:#bfe6ff;border-radius:14px;display:flex;align-items:center;justify-content:center}.tile svg{width:92%;height:92%}
+.tile.wall{background:radial-gradient(circle at 35% 30%,#c9c2b8,#857c70)}
+.queue{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px auto;max-width:420px}
+.slot{width:48px;height:48px;border-radius:12px;background:#fff;border:3px solid #9cc9e8;display:flex;align-items:center;justify-content:center;font-size:26px}
+.slot.now{background:#ffe14d;border-color:#ff7a1a}.slot sub{font-size:14px}
+button.arrow{font-size:30px;min-width:68px;min-height:60px}
+button.num{font-size:40px;width:76px;height:104px;border-radius:18px}
+button.op{font-size:34px;width:68px;height:68px;border-radius:50%}
+button.num.picked,button.op.picked{background:#ffe14d;transform:translateY(-6px)}
+.count{background:#fff;border-radius:999px;display:inline-block;padding:4px 16px;margin-bottom:8px}
+.bulb{aspect-ratio:1;background:#2a3058;font-size:34px;min-width:0;padding:0}.bulb.lit{background:#ffe977;box-shadow:0 0 18px #ffe14d}
+.bulb.tip{outline:5px solid #ff5a1a}
+.grid.lamps{width:min(90vw,420px);gap:7px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -317,6 +331,27 @@ const peg = {
 };
 
 const api = { ttt, nim, rush, code, dots, rev, man, hanoi, peg };
+api.bot = {
+  maps: [ ['.....','.....','S...G','.....','.....'], ['S..#.','...#.','.....','.#...','.#..G'], ['.....','.###.','S#G..','.#.#.','.....'],
+          ['S....','####.','.....','.....','G....'], ['....G','.###.','.#...','.#.##','S....'], ['S.#..','..#..','.....','..##.','..#.G'] ],
+  DIR: [[0,-1],[0,1],[-1,0],[1,0]],
+  parse(lv) { const m = api.bot.maps[lv], walls = new Set(); let s, g; m.forEach((r,y) => [...r].forEach((c,x) => { const i = y*5+x; if (c==='#') walls.add(i); if (c==='S') s=i; if (c==='G') g=i; })); return { s, g, walls }; },
+  step(M, p, d) { const x = p%5 + api.bot.DIR[d][0], y = (p/5|0) + api.bot.DIR[d][1], i = y*5+x; return x<0||x>4||y<0||y>4||M.walls.has(i) ? -1 : i; },
+  solve(lv) { const M = api.bot.parse(lv), q = [[M.s, []]], seen = new Set([M.s]);   // 最少指令塊（每塊最多 4 次）
+    while (q.length) { const [p, path] = q.shift(); if (p === M.g) return path;
+      for (let d = 0; d < 4; d++) { let at = p; for (let n = 1; n <= 4; n++) { at = api.bot.step(M, at, d); if (at < 0) break; if (!seen.has(at)) { seen.add(at); q.push([at, [...path, [d, n]]]); } } } } return null; }
+};
+api.g24 = {
+  calc(a, b, op) { const [p,q] = a, [r,s] = b; const v = op==='+' ? [p*s+r*q, q*s] : op==='−' ? [p*s-r*q, q*s] : op==='×' ? [p*r, q*s] : r ? [p*s, q*r] : null;
+    if (!v) return null; let [n,d] = v; if (d<0) { n=-n; d=-d; } let x = Math.abs(n), y = d; while (y) [x,y] = [y, x%y]; return [n/(x||1), d/(x||1)]; },
+  solve(cards, ops) { if (cards.length === 1) return cards[0][0] === 24*cards[0][1] ? [] : null;
+    for (let i = 0; i < cards.length; i++) for (let j = 0; j < cards.length; j++) if (i !== j) for (const op of ops) {
+      const v = api.g24.calc(cards[i], cards[j], op); if (!v || v[0] < 0) continue;
+      const rest = cards.filter((_, k) => k !== i && k !== j), more = api.g24.solve([...rest, v], ops); if (more) return [[cards[i], op, cards[j]], ...more]; } return null; },
+  deal(lv) { for (;;) { const n = lv === 0 ? 3 : 4, a = Array.from({length:n}, () => 1 + Math.floor(Math.random() * (lv === 0 ? 12 : 9))), c = a.map((v) => [v,1]);
+    const easy = api.g24.solve(c, ['+','−']), mid = api.g24.solve(c, ['+','−','×']), all = api.g24.solve(c, ['+','−','×','÷']);
+    if (lv === 0 ? mid : lv === 1 ? mid && !easy : all && !easy) return a; } }
+};
 if (typeof module !== 'undefined') module.exports = api; else root.L = api;
 })(this);
 
