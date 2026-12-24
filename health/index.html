@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>在家練力：居家肌力訓練館</title>
+<meta name="claude:search" content="繁體中文的居家肌力訓練網站，有會動的動作圖鑑、跟練計時器、自動排課、體能自我檢測、訓練紀錄和防跌知識。適合長輩、初學者與帶課的老師，類似運動處方產生器。">
+<style>
+:root{--bg:#f4f7f4;--card:#fff;--ink:#14261f;--mute:#5d6f67;--line:#dbe4de;--main:#0f766e;--on:#fff;--hot:#e8590c;--soft:#e6f2ee;--far:#8fb5ab;--fs:16px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1714;--card:#18231f;--ink:#e8f1ec;--mute:#9db1a8;--line:#2b3b34;--main:#4fd1bd;--on:#08201c;--hot:#ff8a4c;--soft:#1f302a;--far:#3f6b61;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1714;--card:#18231f;--ink:#e8f1ec;--mute:#9db1a8;--line:#2b3b34;--main:#4fd1bd;--on:#08201c;--hot:#ff8a4c;--soft:#1f302a;--far:#3f6b61;color-scheme:dark}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:8px;align-items:center;max-width:1000px;margin:auto;padding:8px 16px}
+.bar b{font-size:1.15rem;margin-right:auto}
+nav{display:flex;overflow-x:auto;max-width:1000px;margin:auto;padding:0 8px;gap:2px}
+nav a{padding:8px 12px;white-space:nowrap;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent;font-weight:700}
+nav a.on{color:var(--main);border-color:var(--main)}
+main{max-width:1000px;margin:auto;padding:16px 16px 80px}
+h1{font-size:1.7rem;line-height:1.3;margin:8px 0}h2{font-size:1.2rem;margin:24px 0 8px}h3{font-size:1rem;margin:0}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button.p,.btn.p{background:var(--main);border-color:var(--main);color:var(--on);font-weight:700}
+button.on{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card svg{background:var(--soft);width:100%;aspect-ratio:1;cursor:pointer}
+.card div{padding:8px 10px}
+.card .row{margin:0;padding:0 8px 8px;margin-top:auto}
+.card .row button{flex:1;padding:5px}
+.tag{font-size:.75rem;background:var(--soft);border-radius:6px;padding:1px 6px;margin-right:4px;white-space:nowrap}
+.warn{border-left:5px solid var(--hot)}
+.big{font-size:3.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--main)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:92vh;padding:16px}
+dialog::backdrop{background:#0008}
+dialog svg,#stage svg{width:100%;max-height:42vh;background:var(--soft);border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats .box{margin:0;text-align:center;padding:10px 4px}.stats b{display:block;font-size:1.6rem;color:var(--main);font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.8rem}.cal i{font-style:normal;border-radius:8px;padding:8px 0;background:var(--soft)}.cal i.d{background:var(--main);color:var(--on);font-weight:700}
+progress{width:100%;accent-color:var(--main)}
+ol,ul{padding-left:1.3em;margin:6px 0}
+label.ck{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;display:none;z-index:9}
+.fig line,.fig polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="bar"><b>💪 在家練力</b><button id="fsb" aria-label="切換字體大小">字 大</button><button id="thb" aria-label="切換深淺色">深／淺</button></div><nav id="nav"></nav></header>
+<main id="app">載入中…</main>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="figure.js"></script>
+<script src="app.js"></script>
+</body></html>
