@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini 台灣先試 12 個免費技巧</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: #f4f6fb;
+    color: #1f2937;
+    margin: 0;
+    padding: 24px 16px 60px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.7rem; margin: 0 0 6px; }
+  .intro { color: #4b5563; margin: 0 0 8px; }
+  .src { font-size: 0.9rem; color: #6b7280; margin-bottom: 24px; }
+  .src a { color: #2563eb; }
+  h2 {
+    font-size: 1.2rem;
+    margin: 32px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid #4285f4;
+  }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .card h3 { font-size: 1.05rem; margin: 0 0 4px; }
+  .meta { font-size: 0.9rem; color: #6b7280; margin: 0 0 10px; }
+  .prompt {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .prompt-text { flex: 1; white-space: pre-wrap; font-size: 0.95rem; }
+  button.copy {
+    flex-shrink: 0;
+    background: #4285f4;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  button.copy:hover { background: #2f6fd6; }
+  button.copy.done { background: #16a34a; }
+  .note { font-size: 0.9rem; color: #92400e; background: #fef3c7; border-radius: 6px; padding: 8px 10px; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #111827; color: #fff; padding: 8px 16px; border-radius: 8px;
+    opacity: 0; transition: opacity 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Gemini 台灣先試 12 個免費技巧</h1>
+  <p class="intro">每段提示詞都有「複製」按鈕，點一下即可貼到 Gemini 使用。方括號或「：」後面的空白請換成你自己的內容。</p>
+  <p class="src">原文來源：<a href="https://www.malilion.com/articles/2026-12-25/google-70-ai-tips-2026" target="_blank" rel="noopener">精選 12 個免費技巧＋中文提示詞</a>（碼力獅整理）；完整 70 個技巧見 <a href="https://www.malilion.com/articles/2026-12-25/google-70-ai-tips-full-list" target="_blank" rel="noopener">完整中文版</a>。</p>
+
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast">已複製</div>
+
+<script>
+const categories = [
+  {
+    title: "工作與學習",
+    items: [
+      {
+        name: "用筆記本收合專案",
+        scene: "把同一個專案的對話、PDF 和筆記放在一起，省去每次重講背景。",
+        prompts: [
+          "這本筆記本是我的 AWS 證照準備。",
+          "我每天能讀 1 小時，考試在 3 月。",
+          "回答請用繁體中文，專有名詞保留英文。",
+          "先根據我上傳的資料回答，資料裡沒有的，請說明是你另外補充的。"
+        ]
+      },
+      {
+        name: "零散紀錄改成履歷",
+        scene: "把沒整理過的工作紀錄和職缺說明，整理成履歷重點。",
+        prompts: [
+          "你是專業履歷顧問。\n下面是我沒整理過的工作紀錄，以及我要應徵的職缺說明。\n請改寫成 4 點履歷重點，每點用動詞開頭，語氣專業、清楚。\n只能用我提供的數字。缺數字的地方標「待補」，並問我可以去哪裡找。\n\n工作紀錄：\n\n職缺說明："
+        ]
+      },
+      {
+        name: "講義變互動測驗",
+        scene: "上傳講義，用 Gemini Canvas 做成互動測驗。",
+        prompts: [
+          "把這份講義做成 10 題選擇題的互動測驗。\n每題作答後顯示解析，並註明出自講義哪一段。\n最後列出我答錯的主題。"
+        ]
+      }
+    ]
+  },
+  {
+    title: "做網頁與圖片、影片",
+    items: [
+      {
+        name: "手繪草圖變網頁 App",
+        scene: "拍下手繪畫面，用 Gemini Canvas 做成可操作的網頁。",
+        prompts: [
+          "照這張草圖做一個可以操作的網頁 App，保留我畫的版面。\n按鈕都要有作用，資料先存在瀏覽器裡。\n看不懂的地方先問我，不要自己猜。"
+        ]
+      },
+      {
+        name: "看懂抽象觀念的互動模型",
+        scene: "把月相之類的概念做成可旋轉的互動模型。",
+        prompts: [
+          "做一個可以旋轉的互動模型，說明月相為什麼會變化。\n加一個滑桿，讓我拖動月球的位置。"
+        ]
+      },
+      {
+        name: "只改圖片的一小塊",
+        scene: "用 Nano Banana 3 只修改圖片的指定部分。",
+        prompts: [
+          "只把外套改成 #FF6B00，人物、背景和光線都維持原樣。"
+        ]
+      },
+      {
+        name: "免費做 AI 短片",
+        scene: "用 Google Vids 生成影片，每月免費額度 25 支，優惠到 2027 年 1 月 31 日。",
+        prompts: [],
+        note: "文章沒有附提示詞，請直接在 Google Vids 中操作。"
+      }
+    ]
+  },
+  {
+    title: "日常與旅行",
+    items: [
+      {
+        name: "請 Chrome 讀網頁",
+        scene: "點工具列的 Gemini 圖示，讓側邊欄讀取目前頁面並整理重點。",
+        prompts: [
+          "整理這頁的退貨規定，列出期限、費用和不能退的情況。\n頁面上沒寫的，請直接說沒寫。"
+        ]
+      },
+      {
+        name: "找便宜機票",
+        scene: "日期和地點有彈性時，用 Flight Deals 依描述找票。",
+        prompts: [
+          "2 月從台北出發，玩 5 天，想去吃東西方便的城市，只要直飛。"
+        ]
+      },
+      {
+        name: "追蹤機票價格",
+        scene: "確定地點和日期後，在 Google 搜尋的 AI 模式中請它追蹤價格。",
+        prompts: [
+          "幫我追蹤這些機票的價格。"
+        ]
+      }
+    ]
+  },
+  {
+    title: "帳號安全",
+    items: [
+      {
+        name: "設定備援聯絡人",
+        scene: "指定可信任的家人或朋友，協助找回 Google 帳號。建議順便做安全設定檢查。",
+        prompts: [],
+        note: "文章沒有附提示詞，請到 Google 帳戶的安全設定中操作。作者認為這是最值得先做的一項。"
+      }
+    ]
+  }
+];
+
+function copyText(text, btn) {
+  const done = () => {
+    btn.classList.add("done");
+    btn.textContent = "已複製";
+    const toast = document.getElementById("toast");
+    toast.classList.add("show");
+    setTimeout(() => { toast.classList.remove("show"); btn.classList.remove("done"); btn.textContent = "複製"; }, 1200);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done);
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    done();
+  }
+}
+
+function render() {
+  const app = document.getElementById("app");
+  categories.forEach(cat => {
+    const h2 = document.createElement("h2");
+    h2.textContent = cat.title;
+    app.appendChild(h2);
+    cat.items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const h3 = document.createElement("h3");
+      h3.textContent = item.name;
+      const meta = document.createElement("p");
+      meta.className = "meta";
+      meta.textContent = item.scene;
+      card.appendChild(h3);
+      card.appendChild(meta);
+      item.prompts.forEach(p => {
+        const row = document.createElement("div");
+        row.className = "prompt";
+        const txt = document.createElement("div");
+        txt.className = "prompt-text";
+        txt.textContent = p;
+        const btn = document.createElement("button");
+        btn.className = "copy";
+        btn.textContent = "複製";
+        btn.addEventListener("click", () => copyText(p, btn));
+        row.appendChild(txt);
+        row.appendChild(btn);
+        card.appendChild(row);
+      });
+      if (item.note) {
+        const n = document.createElement("div");
+        n.className = "note";
+        n.textContent = item.note;
+        card.appendChild(n);
+      }
+      app.appendChild(card);
+    });
+  });
+}
+render();
+</script>
+</body>
+</html>
