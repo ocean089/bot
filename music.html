@@ -603,12 +603,18 @@ function composeHead(lv){
   return list;
 }
 const MODES = { hand: ['動動手', KINDS, '左手', '右手'], feet: ['動動腳', FEET, '左腳', '右腳'], head: ['動動頭', HEADK, '左邊', '右邊'] };
-const LV = () => ({ feet: LEVELS_F, head: LEVELS_H })[mode] || (pickd.one ? LEVELS.slice(0, 3) : LEVELS);   // 一隻手時沒有「兩手不一樣」
+// 一隻手時沒有「兩手不一樣」；一隻腳時沒有「雙腳踮腳」
+const LEVELS_F1 = LEVELS_F.map(l => ({ ...l, info: l.info.replace('踮腳、', '') }));
+const LV = () => mode === 'head' ? LEVELS_H : mode === 'feet' ? (pickd.feet.one ? LEVELS_F1 : LEVELS_F) : pickd.one ? LEVELS.slice(0, 3) : LEVELS;
 function composeFeet(lv){
   const { n, kinds, each } = LEVELS_F[lv], one = FEET.slice(0, Math.min(kinds, 3)), list = []; let g = null, both = 0;
   for (let i = 0; i < n; i++){
-    if (kinds > 3 && i % 4 === 3){ const b = both++ % 2 ? 'cl' : 'ti'; list.push({ L: b, R: b }); continue; }
+    if (kinds > 3 && i % 4 === 3){
+      if (pickd.feet.one){ list.push({ O: 'cl' }); continue; }       // 一隻腳：只有拍手，沒有雙腳踮腳
+      const b = both++ % 2 ? 'cl' : 'ti'; list.push({ L: b, R: b }); continue;
+    }
     if (i % each === 0) g = any(one.filter(k => k !== g));
+    if (pickd.feet.one){ list.push({ O: g }); continue; }          // 一隻腳：哪一隻腳都可以
     list.push({ [i % 2 ? 'R' : 'L']: g });
   }
   return list;
@@ -706,14 +712,14 @@ function act(n){
     else { kid.querySelector('.head').animate(HEADMOVE[g][0], o); kid.querySelector('.face').animate(HEADMOVE[g][1], o); }
     return;
   }
-  for (const k of n.need){ if (n[k] === 'cl') continue; kid.querySelector('.leg.' + k).animate(MOVE[n[k]](k), { duration: DUR * 1000, easing: 'ease-in-out' }); }
-  if (n.L === 'cl'){ setTimeout(() => kid.classList.add('clap'), DUR * 250); setTimeout(() => kid.classList.remove('clap'), DUR * 750); }
+  for (const k of n.need){ if (n[k] === 'cl') continue; const s = k === 'O' ? 'R' : k; kid.querySelector('.leg.' + s).animate(MOVE[n[k]](s), { duration: DUR * 1000, easing: 'ease-in-out' }); }   // 一隻腳時用右腳示範
+  if (n.L === 'cl' || n.O === 'cl'){ setTimeout(() => kid.classList.add('clap'), DUR * 250); setTimeout(() => kid.classList.remove('clap'), DUR * 750); }
 }
 /** 上面的字：下一個要做什麼 */
 function tell(n){
   if (!n){ set($('#demoT'), '🎉'); $('.bigIcon').innerHTML = ''; return; }
   const both = n.L && n.R;
-  set($('#demoT'), mode === 'head' ? (both ? NAME[n.L] : '向' + NAME[n.L || n.R]) : both ? (n.L === 'cl' ? '拍手' : '雙腳' + NAME[n.L]) : (n.L ? '左腳' : '右腳') + NAME[n.L || n.R]);
+  if (n.O) set($('#demoT'), NAME[n.O]); else set($('#demoT'), mode === 'head' ? (both ? NAME[n.L] : '向' + NAME[n.L || n.R]) : both ? (n.L === 'cl' ? '拍手' : '雙腳' + NAME[n.L]) : (n.L ? '左腳' : '右腳') + NAME[n.L || n.R]);
   $('.bigIcon').innerHTML = n.need.map(k => icon(n[k], k)).join('');
 }
 function cheer(){
@@ -842,7 +848,7 @@ try {
 const save = () => { try { localStorage.handParty = JSON.stringify(pickd); } catch (x){} };
 function options(){
   onHands = () => {}; $('#rewarm').style.display = follow ? 'none' : ''; $('#demoBtn').style.display = mode === 'hand' ? 'none' : '';
-  $('#oneBtn').style.display = mode === 'hand' ? '' : 'none'; set($('#oneBtn'), pickd.one ? '☝️ 一隻手' : '🙌 兩隻手');
+  $('#oneBtn').style.display = mode === 'head' ? 'none' : ''; set($('#oneBtn'), mode === 'feet' ? (pickd.feet.one ? '🦶 一隻腳' : '👣 兩隻腳') : pickd.one ? '☝️ 一隻手' : '🙌 兩隻手');
   set($('#rewarm'), mode === 'hand' ? '✋ 再暖身' : '📷 再對準');
   if (P().lv >= LV().length) P().lv = 0; if (P().tune >= TUNES.length) P().tune = 0;
   set($('#demoBtn'), pickd.demo ? '👀 示範：開' : '🙈 示範：關');
@@ -885,7 +891,7 @@ let G = null;
 function play(){ const list = mode !== 'hand' ? [] : KINDS.slice(0, LEVELS[P().lv].kinds).filter(k => !learned.has(k)); audio(); newBus(); if (follow || !list.length) startGame(); else warm(list, startGame); }
 function startGame(){
   audio(); stopGame(); newBus(); theme(TUNES[P().tune]); $('#lanes').classList.remove('fever');
-  active = MODES[mode][1].slice(0, LV()[P().lv].kinds); seen.L = seen.R = null; $('.gh').innerHTML = active.map(k => `<div>${icon(k)}<span>${NAME[k]}</span></div>`).join(''); addZhuyin($('.gh'));
+  active = MODES[mode][1].slice(0, LV()[P().lv].kinds).filter(k => !(mode === 'feet' && pickd.feet.one && k === 'ti')); seen.L = seen.R = null; $('.gh').innerHTML = active.map(k => `<div>${icon(k)}<span>${NAME[k]}</span></div>`).join(''); addZhuyin($('.gh'));
   const beat = 60 / SPEEDS[P().sp][1], t0 = ac.currentTime + .4, first = t0 + beat * 8;
   G = { beat, t0, next: 0, pts: 0, combo: 0, best: 0, paused: false, tally: Object.fromEntries([...KINDS, ...FEET, ...HEADK].map(k => [k, [0, 0]])), count: -1 };
   G.notes = compose(P().lv).map((n, i) => ({ ...n, t: first + i * beat * 2, need: ['L', 'R', 'O'].filter(k => n[k]), near: {}, els: [] }));
@@ -921,7 +927,7 @@ function judge(){
     if (t > n.t + AFTER) continue;
     for (const k of n.need){
       if (k === 'O' ? seen.L === n.O || seen.R === n.O : seen[k] === n[k]){ n.near[k] = Math.min(n.near[k] ?? 9, Math.abs(t - n.t)); hit += k; }
-      else if (seen.mv[k] && mode !== 'hand'){ (n.moved = n.moved || {})[k] = 1; }      // 動腳、動頭比較寬鬆：對的時間有動就算
+      else if ((k === 'O' ? seen.mv.L || seen.mv.R : seen.mv[k]) && mode !== 'hand'){ (n.moved = n.moved || {})[k] = 1; }      // 動腳、動頭比較寬鬆：對的時間有動就算
     }
   }
   drawSeen(hit);
@@ -986,7 +992,7 @@ $('#goHand').onclick = () => showMode('hand'); $('#goFeet').onclick = () => show
 $('#goHand .art').innerHTML = ['pa', 'ya', 'th'].map(k => hand(k)).join(''); $('#goFeet .art').innerHTML = KID; $('#goHead .art').innerHTML = icon('lk');
 $('#readyGo').onclick = () => { follow = false; options(); };
 $('#demoBtn').onclick = () => { pickd.demo = pickd.demo ? 0 : 1; save(); options(); };
-$('#oneBtn').onclick = () => { pickd.one = pickd.one ? 0 : 1; save(); options(); };
+$('#oneBtn').onclick = () => { P().one = P().one ? 0 : 1; save(); options(); };
 $('#demo').onclick = cheer;
 // 簡報筆的「下一頁」、方向鍵、空白鍵：示範的小朋友比讚
 addEventListener('keydown', e => { if (page === 'play' && mode !== 'hand' && ['PageDown', 'ArrowRight', 'ArrowDown', ' '].includes(e.key)){ e.preventDefault(); cheer(); } });
