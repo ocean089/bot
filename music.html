@@ -90,6 +90,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
 .note{position:absolute;top:0;left:0;height:96px;width:276px;border-radius:26px;border:5px solid #fff;display:none;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:44px;will-change:transform}
 .note .hand,.seen .hand{width:74px;height:82px;flex:none}
 .note span{white-space:nowrap}.note.L{background:var(--L)}.note.R{background:var(--R)}.note.B{background:var(--B);width:566px;gap:34px}
+.note.one{background:var(--go)}
 .note.hit{background:#fff;color:var(--go);border-color:#ffcf3f}.note.miss{opacity:.35}
 .seen{position:absolute;bottom:0;height:104px;width:284px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:34px;color:#fff;background:var(--Ld)}
 .seen.l{left:14px}.seen.r{right:14px;background:var(--Rd)}.seen.good{background:var(--go)}
@@ -174,7 +175,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
     </div>
   </section>
   <section class="pg" id="setup">
-    <div class="bar"><button class="btn home">🏠 回首頁</button><h1>選一首歌</h1><button class="btn" id="rewarm">✋ 再暖身</button><button class="btn" id="demoBtn"></button></div>
+    <div class="bar"><button class="btn home">🏠 回首頁</button><h1>選一首歌</h1><button class="btn" id="rewarm">✋ 再暖身</button><button class="btn" id="demoBtn"></button><button class="btn" id="oneBtn"></button></div>
     <div class="opts"></div>
     <div class="row"><button class="btn go big" id="start">▶ 開始</button></div>
   </section>
@@ -602,7 +603,7 @@ function composeHead(lv){
   return list;
 }
 const MODES = { hand: ['動動手', KINDS, '左手', '右手'], feet: ['動動腳', FEET, '左腳', '右腳'], head: ['動動頭', HEADK, '左邊', '右邊'] };
-const LV = () => ({ feet: LEVELS_F, head: LEVELS_H })[mode] || LEVELS;
+const LV = () => ({ feet: LEVELS_F, head: LEVELS_H })[mode] || (pickd.one ? LEVELS.slice(0, 3) : LEVELS);   // 一隻手時沒有「兩手不一樣」
 function composeFeet(lv){
   const { n, kinds, each } = LEVELS_F[lv], one = FEET.slice(0, Math.min(kinds, 3)), list = []; let g = null, both = 0;
   for (let i = 0; i < n; i++){
@@ -612,7 +613,7 @@ function composeFeet(lv){
   }
   return list;
 }
-const SPEEDS = [['🐢 慢', 68], ['🐰 一般', 88], ['🐆 快', 108]];   // 每分鐘幾拍；每兩拍做一個動作
+const SPEEDS = [['🐌 很慢', 50], ['🐢 慢', 68], ['🐰 一般', 88], ['🐆 快', 108]];   // 每分鐘幾拍；每兩拍做一個動作
 const LATE = .09;                                // 鏡頭和辨識的延遲（秒）
 const EARLY = .4, AFTER = .45, SHARP = .16;      // 提早、太晚、完美的範圍（秒）
 
@@ -831,16 +832,22 @@ function warmHands(s){
 }
 
 // ---------- 選歌 ----------
-let pickd = { lv: 0, tune: 0, sp: 0, demo: 1, feet: { lv: 0, tune: 3, sp: 0 }, head: { lv: 0, tune: 10, sp: 0 } };
+let pickd = { v: 2, lv: 0, tune: 0, sp: 1, demo: 1, one: 0, feet: { lv: 0, tune: 3, sp: 1 }, head: { lv: 0, tune: 10, sp: 1 } };
 const P = () => pickd[mode] || pickd;    // 動手、動腳、動頭各記各的選擇
-try { pickd = { ...pickd, ...JSON.parse(localStorage.handParty || '{}') }; } catch (e){}
+try {
+  const old = JSON.parse(localStorage.handParty || '{}');
+  if (!old.v) [old, old.feet, old.head].forEach(o => { if (o && typeof o.sp === 'number') o.sp++; });   // 舊的記錄：前面多了「很慢」
+  pickd = { ...pickd, ...old, v: 2 };
+} catch (e){}
+const save = () => { try { localStorage.handParty = JSON.stringify(pickd); } catch (x){} };
 function options(){
   onHands = () => {}; $('#rewarm').style.display = follow ? 'none' : ''; $('#demoBtn').style.display = mode === 'hand' ? 'none' : '';
+  $('#oneBtn').style.display = mode === 'hand' ? '' : 'none'; set($('#oneBtn'), pickd.one ? '☝️ 一隻手' : '🙌 兩隻手');
   set($('#rewarm'), mode === 'hand' ? '✋ 再暖身' : '📷 再對準');
   if (P().lv >= LV().length) P().lv = 0; if (P().tune >= TUNES.length) P().tune = 0;
   set($('#demoBtn'), pickd.demo ? '👀 示範：開' : '🙈 示範：關');
   const row = (t, k, cols, list) => `<div><h2>${t}</h2><div class="list" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(([a, b], i) => `<button class="btn ${P()[k] === i ? 'on' : ''}" aria-pressed="${P()[k] === i}" data-k="${k}" data-i="${i}"><span>${a}</span>${b ? `<small>${b}</small>` : ''}</button>`).join('')}</div></div>`;
-  set($('.opts'), row('難度', 'lv', LV().length, LV().map(l => [l.name, l.info])) + row('音樂', 'tune', 6, TUNES.map(t => [t[0]])) + row('速度', 'sp', 3, SPEEDS.map(s => [s[0]])));
+  set($('.opts'), row('難度', 'lv', LV().length, LV().map(l => [l.name, l.info])) + row('音樂', 'tune', 6, TUNES.map(t => [t[0]])) + row('速度', 'sp', 4, SPEEDS.map(s => [s[0]])));
   theme(TUNES[P().tune]);
   go('setup');
 }
@@ -863,6 +870,7 @@ function compose(lv){
   };
   for (let i = 0; i < n; i++){
     if (i % each === 0) g = draw();
+    if (pickd.one){ list.push({ O: g }); continue; }      // 一隻手：哪一隻手都可以
     if (two === 2 && i % 4 === 1) list.push({ L: g, R: any(set.filter(k => k !== g)) });
     else if (two && i % 4 === 3) list.push({ L: g, R: g });
     else list.push({ [i % 2 ? 'R' : 'L']: g });
@@ -880,11 +888,12 @@ function startGame(){
   active = MODES[mode][1].slice(0, LV()[P().lv].kinds); seen.L = seen.R = null; $('.gh').innerHTML = active.map(k => `<div>${icon(k)}<span>${NAME[k]}</span></div>`).join(''); addZhuyin($('.gh'));
   const beat = 60 / SPEEDS[P().sp][1], t0 = ac.currentTime + .4, first = t0 + beat * 8;
   G = { beat, t0, next: 0, pts: 0, combo: 0, best: 0, paused: false, tally: Object.fromEntries([...KINDS, ...FEET, ...HEADK].map(k => [k, [0, 0]])), count: -1 };
-  G.notes = compose(P().lv).map((n, i) => ({ ...n, t: first + i * beat * 2, need: ['L', 'R'].filter(k => n[k]), near: {}, els: [] }));
+  G.notes = compose(P().lv).map((n, i) => ({ ...n, t: first + i * beat * 2, need: ['L', 'R', 'O'].filter(k => n[k]), near: {}, els: [] }));
   G.beats = 8 + G.notes.length * 2 + 2;
   $('#notes').innerHTML = '';
   for (const n of G.notes){
     const same = n.L && n.L === n.R;
+    if (n.O){ const e = document.createElement('div'); e.className = 'note B one'; e.x = 20; set(e, `${icon(n.O)}<span>${NAME[n.O]}</span>`); $('#notes').append(e); n.els.push(e); continue; }
     for (const k of same ? ['B'] : n.need){
       const e = document.createElement('div'), g = n[k] || n.L; e.className = 'note ' + k; e.x = k === 'R' ? 312 : 20;
       set(e, same ? `${icon(g, 'L')}<span>${mode === 'hand' ? '雙手' : ''}${NAME[g]}</span>${icon(g, 'R')}` : `${icon(g, k)}<span>${NAME[g]}</span>`);
@@ -900,9 +909,9 @@ function stopGame(){ if (G){ cancelAnimationFrame(G.raf); ac.resume(); } G = nul
 function say(html, cls = ''){ const e = $('#say'); e.className = cls; set(e, html); void e.offsetWidth; e.classList.add('pop'); }
 function drawSeen(hit = ''){
   const key = `${seen.L} ${seen.R} ${hit}`; if (drawSeen.last === key) return; drawSeen.last = key;
-  for (const k of ['L', 'R']){ const e = $('.seen.' + k.toLowerCase()); set(e, seen[k] ? `${icon(seen[k], k)}<span>${NAME[seen[k]]}</span>` : `<span>${MODES[mode][k === 'L' ? 2 : 3]}</span>`); e.classList.toggle('good', hit.includes(k)); }
+  for (const k of ['L', 'R']){ const e = $('.seen.' + k.toLowerCase()); set(e, seen[k] ? `${icon(seen[k], k)}<span>${NAME[seen[k]]}</span>` : `<span>${MODES[mode][k === 'L' ? 2 : 3]}</span>`); e.classList.toggle('good', hit.includes(k) || hit.includes('O')); }
 }
-function zap(n){ for (const k of n.need){ const e = $('.lane.' + k.toLowerCase()); e.classList.remove('zap'); void e.offsetWidth; e.classList.add('zap'); } }
+function zap(n){ for (const k of n.need.includes('O') ? ['L', 'R'] : n.need){ const e = $('.lane.' + k.toLowerCase()); e.classList.remove('zap'); void e.offsetWidth; e.classList.add('zap'); } }
 /** 每次辨識完就比對：在判定範圍內，手勢對了就記下最接近的時間 */
 function judge(){
   if (!G || G.paused) return;
@@ -911,7 +920,7 @@ function judge(){
     if (t < n.t - EARLY) break;
     if (t > n.t + AFTER) continue;
     for (const k of n.need){
-      if (seen[k] === n[k]){ n.near[k] = Math.min(n.near[k] ?? 9, Math.abs(t - n.t)); hit += k; }
+      if (k === 'O' ? seen.L === n.O || seen.R === n.O : seen[k] === n[k]){ n.near[k] = Math.min(n.near[k] ?? 9, Math.abs(t - n.t)); hit += k; }
       else if (seen.mv[k] && mode !== 'hand'){ (n.moved = n.moved || {})[k] = 1; }      // 動腳、動頭比較寬鬆：對的時間有動就算
     }
   }
@@ -976,7 +985,8 @@ function showMode(m){
 $('#goHand').onclick = () => showMode('hand'); $('#goFeet').onclick = () => showMode('feet'); $('#goHead').onclick = () => showMode('head');
 $('#goHand .art').innerHTML = ['pa', 'ya', 'th'].map(k => hand(k)).join(''); $('#goFeet .art').innerHTML = KID; $('#goHead .art').innerHTML = icon('lk');
 $('#readyGo').onclick = () => { follow = false; options(); };
-$('#demoBtn').onclick = () => { pickd.demo = pickd.demo ? 0 : 1; try { localStorage.handParty = JSON.stringify(pickd); } catch (x){} options(); };
+$('#demoBtn').onclick = () => { pickd.demo = pickd.demo ? 0 : 1; save(); options(); };
+$('#oneBtn').onclick = () => { pickd.one = pickd.one ? 0 : 1; save(); options(); };
 $('#demo').onclick = cheer;
 // 簡報筆的「下一頁」、方向鍵、空白鍵：示範的小朋友比讚
 addEventListener('keydown', e => { if (page === 'play' && mode !== 'hand' && ['PageDown', 'ArrowRight', 'ArrowDown', ' '].includes(e.key)){ e.preventDefault(); cheer(); } });
