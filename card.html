@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>綜藝字卡機</title>
-<meta name="claude:search" content="綜藝字卡產生器：輸入文字，從 40 種綜藝風格（金屬、熱血、可愛、恐怖、優雅、特效）挑一款，調整顏色、描邊、傾斜、直排與動態，下載可疊在影片上的透明動態 GIF、去背影片、透明背景 PNG 或 PNG 序列，頁尾附可複製的製作指令。畫面是紅黃放射線舞台。Variety-show title card and subtitle text effect maker for YouTube, like a WordArt generator.">
+<meta name="claude:search" content="綜藝字卡產生器：輸入文字，從 64 種綜藝風格（金屬、熱血、可愛、恐怖、優雅、節慶、自然、校園、特效）挑一款，調整顏色、描邊、傾斜、直排與動態，下載可疊在影片上的透明動態 GIF、去背影片、透明背景 PNG 或 PNG 序列，頁尾附可複製的製作指令。畫面是紅黃放射線舞台。Variety-show title card and subtitle text effect maker for YouTube, like a WordArt generator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chiron-goround-tc@5.3.2/900.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chiron-goround-tc@5.3.2/500.css">
@@ -77,14 +77,18 @@ select{min-height:44px;width:100%;border:2px solid var(--line);border-radius:10p
 - 再下方是風格圖庫：每格都用使用者輸入的字即時預覽，可依分類篩選，也有「隨機來一款」。
 - 最下方三欄：微調、動態、預覽底圖與匯出。
 
-【40 款風格，原創設計，不要複製現成字卡包】
+【64 款風格，原創設計，不要複製現成字卡包】
 - 綜藝：招牌黃、主持人藍、大爆笑、白字黑框、雙色切半、立體積木、網點漫畫、斜紋警示
 - 金屬：黃金、鋼鐵、黑金、玫瑰金、刮痕鐵、冰霜玻璃
 - 熱血：熱血、激燃、緊急危險、攻略對戰、震撼、超速
 - 可愛：軟彈、草莓牛奶、薄荷汽水、貓掌、彩虹糖、喫茶
 - 恐怖：血滴、詭異、陰森、邪氣、毒液、幽魅
 - 優雅：優雅、凜美、霧柔、極品
-- 特效：霓虹、電波故障、像素、啤酒
+- 特效：霓虹、電波故障、像素、啤酒、銀河、復古海報
+- 節慶：春聯紅金、聖誕快樂、萬聖南瓜、生日派對、情人節、中秋月光
+- 自然：森林、海洋、火山熔岩、夕陽、櫻花、星空
+- 校園：黑板粉筆、螢光筆、金榜題名、運動會、便利貼、蠟筆
+- 另外：綜藝加「爆裂紫」，可愛加「西瓜、格子餐巾、糖果條紋」
 
 【繪製方式】
 - 用 Canvas 2D 分層畫，每款風格是一組資料，由下往上疊：外框描邊（可位移當陰影）→ 白邊 → 色邊 → 立體厚度 → 字身漸層 → 內描邊 → 材質（亮面、網點、斜紋、刮痕、裂紋、氣泡、掃描線）→ 光暈。
@@ -105,7 +109,7 @@ select{min-height:44px;width:100%;border:2px solid var(--line);border-radius:10p
 - 記住上次的設定。使用者開啟「減少動態效果」時，預設為靜態。
 
 【完成前檢查】
-- 40 款都用同一句繁中測試，確認沒有缺字、描邊沒有被切掉。
+- 64 款都用同一句繁中測試，確認沒有缺字、描邊沒有被切掉。
 - 8 種動態各看 5 個時間點。
 - 390px 寬的手機畫面不能左右捲動。
 - 匯出的 PNG 背景確實透明，zip 可以正常解壓縮。</pre></div></section>
@@ -157,6 +161,30 @@ const S=[
 ['電波故障','特效',G,'#20232e',[{s:.05,c:'#00f0ff',o:[-.045,0]},{s:.05,c:'#ff0a54',o:[.045,.01]},{s:.06,c:'#0b0c12'},{b:1,g:['#fff','#fff'],p:'scan'}]],
 ['像素','特效',G,'#3657a8',[{s:.34,c:'#101010'},{s:.2,c:'#fff'},{b:1,g:[[0,'#ffe34a'],[.5,'#ffe34a'],[.5,'#ff8a00'],[1,'#ff8a00']]}],{px:26}],
 ['啤酒','特效',R,'#8a4a1c',[{s:.3,c:'#5a2a00',o:[.01,.045]},{s:.2,c:'#fffdf0'},{b:1,g:[[0,'#fff'],[.24,'#fff6dc'],[.3,'#ffcf3d'],[1,'#e88a00']],p:'bubble'}]]
+,['春聯紅金','節慶',K,'#f6e3c0',[{s:.34,c:'#5c0000',o:[.015,.04]},{s:.25,c:['#fff3b0','#d99a1c','#fff0a0']},{s:.13,c:'#b30000'},{b:1,g:['#fff6b8','#ffd23f','#e59a00'],p:'gloss'}]]
+,['聖誕快樂','節慶',P,'#123f2e',[{s:.34,c:'#0b5c33',o:[0,.045]},{s:.26,c:'#fff'},{s:.1,c:'#8e0b16'},{b:1,g:['#ff5c5c','#d3121f'],p:'flake'}],{jump:30}]
+,['萬聖南瓜','節慶',P,'#3b1f5c',[{s:.34,c:'#12061f',o:[.02,.05]},{s:.24,c:'#8a3fd1'},{s:.11,c:'#1c0a00'},{b:1,g:['#ffc14a','#ff7a00','#d94f00'],drip:'#c24600'}],{jump:40}]
+,['生日派對','節慶',R,'#7fd4ff',[{s:.36,c:'#2b2b6b',o:[0,.045]},{s:.3,c:'#fff'},{s:.08,c:'#2b2b6b'},{b:1,cy:[['#ff7bac','#ff3d81'],['#ffe066','#ffb300'],['#7ee8a2','#1fb866'],['#8ec5ff','#2f7bff']],p:'star'}],{jump:50}]
+,['情人節','節慶',P,'#ffd1dc',[{s:.34,c:'#8c1038',o:[.01,.045]},{s:.28,c:'#fff'},{s:.12,c:'#e0245e'},{b:1,g:['#ff9ebb','#ff3d71','#c9184a'],p:'heart'}]]
+,['中秋月光','節慶',M,'#1d2a55',[{s:.22,c:'#1a1440',glow:['#ffe9a0',.34]},{s:.1,c:'#fff8d8'},{b:1,g:['#fffbe6','#ffe27a','#f0b429']}]]
+,['森林','自然',R,'#cfe8b0',[{s:.34,c:'#1f3d14',o:[0,.045]},{s:.25,c:'#f4ffe0'},{s:.11,c:'#3c6e1f'},{b:1,g:['#c9f26b','#5cb82c','#2f7d1c'],p:'gloss'}]]
+,['海洋','自然',R,'#8fe0e8',[{s:.34,c:'#063a6b',o:[0,.045]},{s:.26,c:'#fff'},{s:.11,c:'#0a5fa8'},{b:1,g:['#b8fbff','#27c4e8','#0868c9'],p:'bubble'}],{jump:30}]
+,['火山熔岩','自然',D,'#2b1410',[{s:.3,c:'#160500',glow:['#ff5a00',.3]},{s:.14,c:'#ff7b00'},{b:1,g:['#5a1a0a','#2a0a04','#7a1c00'],p:'crack',in:[{s:.035,c:'#ffb020'}]}]]
+,['夕陽','自然',G,'#3b2a63',[{s:.3,c:'#3a1450',o:[.02,.045]},{s:.19,c:'#fff3e0'},{b:1,g:['#ffe066','#ff8a3d','#e8368f','#7b2ff7']}]]
+,['櫻花','自然',K,'#a9d8f0',[{s:.34,c:'#a8456b',o:[0,.04]},{s:.28,c:'#fff'},{s:.09,c:'#d96a92'},{b:1,g:['#fff0f5','#ffb7cf','#ff86ab'],p:'flake'}]]
+,['星空','自然',G,'#e9d9ff',[{s:.32,c:'#fff'},{s:.22,c:'#141040'},{b:1,g:['#141a5c','#3b2a8c','#6b2f9e'],p:'star'}]]
+,['黑板粉筆','校園',K,'#27533f',[{s:.2,c:'#14301f',o:[.015,.03]},{b:1,g:['#fff','#f2f2e8'],p:'scratch'}]]
+,['螢光筆','校園',G,'#f5f5f0',[{s:.34,c:'#111',o:[.02,.035]},{s:.26,c:'#e8ff00'},{s:.1,c:'#111'},{b:1,g:['#fff','#fff']}],{skew:8}]
+,['金榜題名','校園',M,'#8b0f14',[{x:[9,.004,.012],s:.22,c:'#5a0000'},{s:.22,c:'#ffd76a'},{s:.12,c:'#7a0000'},{b:1,g:['#fffbe0','#ffd43b','#c98a00'],p:'star'}]]
+,['運動會','校園',D,'#ffe14a',[{x:[12,-.008,.01],s:.2,c:'#0a2a7a'},{s:.22,c:'#fff'},{s:.09,c:'#0a2a7a'},{b:1,g:['#ff6a3d','#e8161f'],p:'speed'}],{skew:14}]
+,['便利貼','校園',R,'#fff07a',[{s:.34,c:'#4a4a4a',o:[.035,.045]},{s:.28,c:'#fff'},{b:1,g:['#444','#1f1f1f']}],{jump:35}]
+,['蠟筆','校園',P,'#fff6e0',[{s:.3,c:'#333'},{s:.21,c:'#fff'},{b:1,cy:[['#ff6b6b','#e63946'],['#4dabf7','#1c7ed6'],['#69db7c','#2b8a3e'],['#ffa94d','#e8590c'],['#b197fc','#7048e8']],p:'scratch'}],{jump:45}]
+,['爆裂紫','綜藝',D,'#ffe34a',[{x:[10,.007,.012],s:.3,c:'#1d0038'},{s:.3,c:'#fff'},{s:.15,c:'#4b0a8f'},{b:1,g:['#f3c4ff','#c04dff','#7a12d4'],p:'gloss'}]]
+,['西瓜','可愛',P,'#bfeeff',[{s:.34,c:'#14532d',o:[0,.045]},{s:.27,c:'#7ed957'},{s:.12,c:'#f4ffe8'},{b:1,g:['#ff7a85','#f2293f'],p:'seed'}]]
+,['格子餐巾','可愛',R,'#ffe8c2',[{s:.34,c:'#7a1f1f',o:[0,.045]},{s:.28,c:'#fff'},{s:.09,c:'#7a1f1f'},{b:1,g:['#ff6b6b','#e03131'],p:'check'}]]
+,['糖果條紋','可愛',P,'#c9b6ff',[{s:.34,c:'#8a1c52',o:[0,.045]},{s:.28,c:'#fff'},{s:.1,c:'#d6336c'},{b:1,g:['#fff','#ffdeeb'],p:'candy'}],{jump:35}]
+,['銀河','特效',G,'#0f0c24',[{s:.2,c:'#00e5ff',glow:['#00e5ff',.3]},{s:.1,c:'#180a3a'},{b:1,g:['#7df9ff','#8a5bff','#ff4fd8'],p:'star'}]]
+,['復古海報','特效',L,'#2f6f73',[{x:[14,.008,.01],s:.12,c:'#3d1f10'},{s:.2,c:'#f7ead0'},{s:.08,c:'#3d1f10'},{b:1,g:['#f4a259','#d1495b'],p:'dots'}]]
 ].map((a,i)=>({i,n:a[0],cat:a[1],f:a[2],bg:a[3],l:a[4],...a[5]}));
 const SL=[['hue','色相',-180,180,0,'°'],['out','描邊',40,170,100,'%'],['skew','傾斜',-25,25,0,'°'],['gap','字距',-20,50,0,''],['jump','跳動',0,100,0,'']];
 const AN=[['none','靜態',0],['pop','逐字彈出',.35],['slam','重砸登場',.9],['spin','旋轉入場',.5],['type','打字機',0],['shake','驚嚇抖動',.15],['wave','波浪',.3],['beat','心跳',.35],['shine','掃光',0]];
@@ -185,7 +213,10 @@ function pattern(x,p,e,W0,H0,d,o,each){x.globalCompositeOperation='source-atop';
  if(p=='gloss')each((g,i)=>{const l=x.createLinearGradient(0,-.5*e,0,.02*e);l.addColorStop(0,'rgba(255,255,255,.85)');l.addColorStop(1,'rgba(255,255,255,.22)');x.fillStyle=l;x.beginPath();x.ellipse(0,-.42*e,.72*e,.42*e,0,0,7);x.fill()});
  else if(p=='bubble')each((g,i)=>{x.fillStyle='rgba(255,255,255,.75)';for(let k=0;k<16;k++){x.beginPath();x.arc((rnd(i*31+k)-.5)*e,(rnd(i*17+k+9)*.66-.14)*e,(.012+rnd(k+i)*.022)*e,0,7);x.fill()}});
  else if(p=='crack'||p=='scratch')each((g,i)=>{for(let k=0;k<(p=='crack'?5:22);k++){let a=(rnd(i*13+k)-.5)*e,b=(rnd(i*7+k+3)-.5)*e;x.beginPath();x.moveTo(a,b);if(p=='crack')for(let m=0;m<4;m++)x.lineTo(a+=(rnd(i+k*5+m)-.35)*.3*e,b+=(rnd(i*3+k*2+m)-.35)*.3*e);else x.lineTo(a+(.15+rnd(k)*.3)*e,b-(.08+rnd(k+4)*.12)*e);x.lineWidth=(p=='crack'?.016:.007+.01*rnd(k+i))*e;x.strokeStyle=p=='crack'?hue('#5a2600',d):k%2?'rgba(255,255,255,.7)':'rgba(20,10,5,.55)';x.stroke()}});
+ else if(p=='star'||p=='heart'||p=='flake'||p=='seed')each((g,i)=>{for(let k=0;k<(p=='seed'?9:11);k++){const a=(rnd(i*23+k)-.5)*.9*e,b=(rnd(i*11+k+5)-.5)*.8*e,r=(.035+rnd(k+i*3)*.035)*e;x.fillStyle=p=='seed'?'#240808':'rgba(255,255,255,.92)';x.beginPath();if(p=='star'){x.moveTo(a,b-r*1.4);x.quadraticCurveTo(a,b,a+r*1.4,b);x.quadraticCurveTo(a,b,a,b+r*1.4);x.quadraticCurveTo(a,b,a-r*1.4,b);x.quadraticCurveTo(a,b,a,b-r*1.4)}else if(p=='heart'){x.moveTo(a,b+r);x.bezierCurveTo(a-r*1.8,b-r*.2,a-r*.6,b-r*1.4,a,b-r*.4);x.bezierCurveTo(a+r*.6,b-r*1.4,a+r*1.8,b-r*.2,a,b+r)}else if(p=='seed')x.ellipse(a,b,r*.4,r*.7,(rnd(k)-.5),0,7);else x.arc(a,b,r*.65,0,7);x.fill()}});
  else{x.save();x.setTransform(1,0,0,1,0,0);if(p=='dots'){x.fillStyle='rgba(255,255,255,.6)';const s=.085*e;for(let r=0,y=0;y<H0;y+=s,r++)for(let a=(r%2)*s/2+0;a<W0;a+=s){x.beginPath();x.arc(a,y,s*.26,0,7);x.fill()}}
+  if(p=='check'){x.fillStyle='rgba(255,255,255,.42)';const s=.11*e;for(let a=0;a<W0;a+=s*2)x.fillRect(a,0,s,H0);for(let y=0;y<H0;y+=s*2)x.fillRect(0,y,W0,s)}
+  if(p=='candy'){x.strokeStyle='#ff4d8d';x.lineWidth=.09*e;for(let a=-H0;a<W0;a+=.24*e){x.beginPath();x.moveTo(a,H0);x.lineTo(a+H0,0);x.stroke()}}
   if(p=='stripe'){x.strokeStyle='#141414';x.lineWidth=.1*e;for(let a=-H0;a<W0;a+=.3*e){x.beginPath();x.moveTo(a,H0);x.lineTo(a+H0,0);x.stroke()}}
   if(p=='scan'){x.fillStyle='rgba(20,30,60,.35)';for(let y=0;y<H0;y+=.06*e)x.fillRect(0,y,W0,.025*e)}
   if(p=='speed'){for(let k=0;k<H0/e*16;k++){x.fillStyle=k%3?'rgba(255,255,255,.6)':'rgba(0,30,110,.4)';x.fillRect(rnd(k)*W0-.5*e,rnd(k+70)*H0,(.4+rnd(k+5)*1.1)*e,(.008+.018*rnd(k+8))*e)}}x.restore()}
