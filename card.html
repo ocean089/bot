@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>綜藝字卡機</title>
+<meta name="claude:search" content="綜藝字卡產生器：輸入文字，從 40 種綜藝風格（金屬、熱血、可愛、恐怖、優雅、特效）挑一款，調整顏色、描邊、傾斜、直排與動態，下載可疊在影片上的透明動態 GIF、去背影片、透明背景 PNG 或 PNG 序列，頁尾附可複製的製作指令。畫面是紅黃放射線舞台。Variety-show title card and subtitle text effect maker for YouTube, like a WordArt generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chiron-goround-tc@5.3.2/900.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/chiron-goround-tc@5.3.2/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.3.2/900.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc@5.3.2/900.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mochiy-pop-one@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lxgw-wenkai-tc@5.3.2/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/wdxl-lubrifont-tc@5.3.2/400.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0d0b);--ink:light-dark(#1c0d0a,#fff3e6);--soft:light-dark(#ffeccb,#3a1a14);--line:light-dark(#1c0d0a,#7a4a3c);--red:#e3261b;--yel:#ffd51f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Chiron GoRound TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2{font-weight:900;line-height:1.1;margin:0}h2{font-size:22px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px}
+button[aria-pressed=true]{background:var(--yel);color:#1c0d0a;border-color:#1c0d0a}
+:focus-visible{outline:3px solid #1b7cff;outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:sticky;top:0;z-index:5;height:clamp(230px,42vh,460px);overflow:hidden;display:grid;place-items:center;background:#e3261b center/cover;border-bottom:4px solid #1c0d0a}
+#stage canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#stage h1{position:absolute;left:max(16px,3vw);top:14px;font-size:20px;color:#fff;background:#1c0d0a;padding:8px 12px;border-radius:8px;z-index:1}
+#stage.burst::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(#ffb21a 0 9deg,#e3261b 9deg 18deg)}
+#stage.burst::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff6 0,#fff0 55%),radial-gradient(#7c0d0855 28%,#0000 30%) 0 0/12px 12px;-webkit-mask:linear-gradient(#0000 35%,#000);mask:linear-gradient(#0000 35%,#000)}
+#stage.burst canvas{z-index:1}
+#stage.check{background:repeating-conic-gradient(#c9c9c9 0 25%,#fff 0 50%) 0 0/24px 24px}
+#stage.dark{background:#15121c}#stage.green{background:#00b140}
+#sb{position:absolute;right:max(16px,3vw);bottom:12px;z-index:2}#tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;max-width:92%;background:#1c0d0a;color:#fff;padding:8px 14px;border-radius:8px;font-size:15px}#tip:empty{display:none}#sb button{background:var(--yel);color:#1c0d0a;border-color:#1c0d0a;font-weight:900}
+</style>
+<div id="stage" class="burst"><h1>綜藝字卡機</h1><canvas id="big" role="img" aria-label="字卡預覽"></canvas><div id="sb" class="row"><button id="save">透明 PNG</button><button id="savev">下載動態 GIF</button></div><div id="tip" aria-hidden="true"></div></div>
+<style>
+#type{background:var(--yel);color:#1c0d0a;padding-block:18px;--ink:#1c0d0a;--line:#1c0d0a}
+#type textarea{width:100%;font-size:24px;font-weight:900;line-height:1.3;padding:10px 14px;border:3px solid #1c0d0a;border-radius:12px;background:#fff;color:#1c0d0a;resize:vertical;display:block}
+#type button{background:#fff;border-width:2px}#type p{margin:8px 0 10px;font-size:14px}
+</style>
+<section id="type"><div class="w"><label for="txt"><b>字卡文字</b></label><textarea id="txt" rows="2" maxlength="60"></textarea><p>可換行。用星號包住的字會放大，例如：真的*超扯*</p><div class="row" id="words"></div></div></section>
+<style>
+#pick{padding-block:28px 12px}#cats{margin:14px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#grid button{padding:0;overflow:hidden;border-radius:12px;display:grid;background:var(--soft);color:var(--ink);text-align:center}
+#grid canvas{width:100%;aspect-ratio:2/1;display:block}#grid span{padding:6px;font-size:15px}
+#grid button[aria-pressed=true]{outline:4px solid var(--red);outline-offset:1px;background:var(--yel);color:#1c0d0a}
+</style>
+<section id="pick" class="w"><div class="row" style="justify-content:space-between"><h2 id="cnt">選風格</h2><button id="rand">隨機來一款</button></div><div class="row" id="cats"></div><div id="grid"></div></section>
+<style>
+#tune{padding-block:24px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+#tune h2{margin-bottom:12px}#tune label.s{display:grid;grid-template-columns:5em 1fr 3.4em;align-items:center;gap:10px;min-height:44px}
+#tune input[type=range]{width:100%;accent-color:var(--red);height:30px}output{text-align:right;font-variant-numeric:tabular-nums}
+select{min-height:44px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+#tune .row+.row,#tune p{margin-top:10px}#tune p{font-size:14px;margin-bottom:0}#msg{min-height:1.5em}
+</style>
+<section id="tune" class="w">
+<div><h2>微調</h2><div id="sl"></div><label class="s" for="font" style="grid-template-columns:5em 1fr">字型<select id="font"></select></label><div class="row" style="margin-top:10px"><button id="vert" aria-pressed="false">直排</button><button id="reset">恢復預設</button></div></div>
+<div><h2>動態</h2><div class="row" id="anims"></div><p>每段 2 秒、30 fps。匯出的 PNG 序列可直接拖進剪輯軟體疊在影片上。</p></div>
+<div><h2>預覽底圖</h2><div class="row" id="bgs"></div><div class="row"><button id="upb">放我的影片截圖</button><input id="up" type="file" accept="image/*" hidden></div><p>底圖只供預覽，不會匯出。</p>
+</div><div><h2>去背影片</h2><label class="s" for="sec" style="grid-template-columns:5em 1fr">長度<select id="sec"><option value="2">2 秒</option><option value="3">3 秒</option><option value="5">5 秒</option></select></label><label class="s" for="dir" style="grid-template-columns:5em 1fr">畫面<select id="dir"><option value="h">橫式 1920×1080</option><option value="v">直式 1080×1920</option></select></label><div class="row" style="margin-top:10px"><button id="gif">透明動態 GIF（Suila 用）</button></div><p>手機 App 請用 GIF：存到手機後，在 Suila 匯入成動態貼圖。GIF 固定循環 2 秒，不受下面的長度和畫面影響。</p><div class="row"><button id="mov">去背 MOV</button><button id="webm">去背 WebM</button></div><p id="vnote"></p>
+<h2 style="margin-top:24px">圖片匯出</h2><div class="row"><button id="png">透明 PNG</button><button id="seq">動態 PNG 序列（zip）</button><button id="all">同一句，全部風格（zip）</button></div><p id="msg" role="status"></p></div>
+</section>
+<style>
+#make{background:var(--yel);color:#1c0d0a;--bg:#fff;--line:#1c0d0a;padding-block:32px 56px}#make p{max-width:60ch;margin:8px 0 14px}
+#make pre{margin:14px 0 0;background:#fff;border:3px solid #1c0d0a;border-radius:12px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.7 "Chiron GoRound TC","PingFang TC","Microsoft JhengHei",sans-serif;max-height:460px;overflow-y:auto}
+</style>
+<section id="make"><div class="w"><h2>製作指令</h2><p>想自己做一個？複製這段指令貼給 AI，就能做出同類型的字卡網頁，風格和功能都可以自己改。</p><button id="cp">複製製作指令</button><pre id="pr" tabindex="0">請做一個單一 HTML 檔的「綜藝字卡機」網頁：輸入文字，就能產生綜藝節目風格的字卡，並下載透明背景 PNG。介面用繁體中文，電腦和手機都要能用。
+
+【畫面】
+- 最上方是固定在頂端的舞台：紅黃放射線底加網點，字卡放在正中央，右下角有「透明 PNG」和「下載動態 GIF」。
+- 舞台下方是黃色輸入區：可換行的文字框，加上 8 個常用詞按鈕（真的假的！、太扯了吧、笑到崩潰…）。
+- 再下方是風格圖庫：每格都用使用者輸入的字即時預覽，可依分類篩選，也有「隨機來一款」。
+- 最下方三欄：微調、動態、預覽底圖與匯出。
+
+【40 款風格，原創設計，不要複製現成字卡包】
+- 綜藝：招牌黃、主持人藍、大爆笑、白字黑框、雙色切半、立體積木、網點漫畫、斜紋警示
+- 金屬：黃金、鋼鐵、黑金、玫瑰金、刮痕鐵、冰霜玻璃
+- 熱血：熱血、激燃、緊急危險、攻略對戰、震撼、超速
+- 可愛：軟彈、草莓牛奶、薄荷汽水、貓掌、彩虹糖、喫茶
+- 恐怖：血滴、詭異、陰森、邪氣、毒液、幽魅
+- 優雅：優雅、凜美、霧柔、極品
+- 特效：霓虹、電波故障、像素、啤酒
+
+【繪製方式】
+- 用 Canvas 2D 分層畫，每款風格是一組資料，由下往上疊：外框描邊（可位移當陰影）→ 白邊 → 色邊 → 立體厚度 → 字身漸層 → 內描邊 → 材質（亮面、網點、斜紋、刮痕、裂紋、氣泡、掃描線）→ 光暈。
+- 每一層都先畫完所有字，再畫下一層，避免描邊蓋到隔壁的字。
+- 描邊、位移、光暈都用字高的比例計算，放大後不會變形。
+
+【字型】
+- 從 jsDelivr 的 @fontsource 載入：Chiron GoRound TC、Dela Gothic One、Noto Sans TC、Noto Serif TC、Mochiy Pop One、LXGW WenKai TC、WDXL Lubrifont TC。
+- 日系字型會缺繁中字。只要整句有一個字缺字，就整句改用 Chiron GoRound TC，不要混用兩種字型。
+
+【功能】
+- 用星號包住的字放大 1.4 倍，例如：真的*超扯*
+- 滑桿：色相、描邊、傾斜、字距、跳動。另有字型選單、直排、恢復預設。
+- 動態 8 種：逐字彈出、重砸登場、旋轉入場、打字機、驚嚇抖動、波浪、心跳、掃光。每段 2 秒，舞台上循環播放。
+- 預覽底圖：放射線、透明格、深色、綠幕、上傳自己的影片截圖。底圖不匯出。
+- 匯出：透明動態 GIF（40 格、每格 50 毫秒、裁到字卡大小，給手機剪輯 App 當動態貼圖）；去背影片（WebM 用 VP9 加透明層；MOV 用 QuickTime Animation 32 位元），可選 2、3、5 秒與橫式、直式，字卡置中；裁好邊的透明 PNG；動態 PNG 序列 zip（60 張、30 fps）；同一句套用全部風格 zip。
+- 如果環境不允許直接下載，就跳出圖片，讓使用者按右鍵或長按儲存。
+- 記住上次的設定。使用者開啟「減少動態效果」時，預設為靜態。
+
+【完成前檢查】
+- 40 款都用同一句繁中測試，確認沒有缺字、描邊沒有被切掉。
+- 8 種動態各看 5 個時間點。
+- 390px 寬的手機畫面不能左右捲動。
+- 匯出的 PNG 背景確實透明，zip 可以正常解壓縮。</pre></div></section>
+<style>#sv{border:4px solid #1c0d0a;border-radius:16px;padding:18px;width:min(92vw,720px);background:var(--bg);color:var(--ink)}#sv::backdrop{background:#000a}#shot{display:block;max-width:100%;max-height:55vh;margin:12px auto;background:repeating-conic-gradient(#c9c9c9 0 25%,#fff 0 50%) 0 0/20px 20px}#sv p{margin:10px 0}</style>
+<dialog id="sv" aria-labelledby="svh"><h2 id="svh">字卡做好了</h2><img id="shot" alt=""><p>電腦：在圖上按右鍵，選「另存圖片」。手機：長按圖片儲存。存下來的是透明背景。</p><form method="dialog"><button>關閉</button></form></dialog>
+<script>{
+const $=i=>document.getElementById(i),R='Chiron GoRound TC',D='Dela Gothic One',G='Noto Sans TC',M='Noto Serif TC',P='Mochiy Pop One',K='LXGW WenKai TC',L='WDXL Lubrifont TC';
+const W={[R]:900,[D]:400,[G]:900,[M]:900,[P]:400,[K]:700,[L]:400};
+const FN={[R]:'圓體',[D]:'綜藝厚黑',[G]:'特黑',[M]:'粗明體',[P]:'胖胖體',[K]:'楷體',[L]:'復古油墨'};
+/* 圖層由下往上：s 描邊寬(em) c 顏色或漸層 x 立體[層數,dx,dy] o 位移 glow [色,模糊]；b 字身：g 漸層 in 內描邊 p 材質 */
+const S=[
+['招牌黃','綜藝',D,'#d8442b',[{s:.36,c:'#1b0d05',o:[.02,.05]},{s:.26,c:'#fff'},{s:.13,c:'#c22a00'},{b:1,g:['#fff36b','#ffd400','#ff9a00'],p:'gloss'}]],
+['主持人藍','綜藝',D,'#ffb22e',[{s:.36,c:'#0b2a66',o:[.02,.05]},{s:.27,c:'#fff'},{s:.12,c:'#0d4fc4'},{b:1,g:['#bff0ff','#38a8ff','#0a62e8'],p:'gloss'}]],
+['大爆笑','綜藝',P,'#2b86d8',[{x:[10,.008,.012],s:.32,c:'#7a0010'},{s:.32,c:'#fff'},{s:.16,c:'#e00025'},{b:1,g:['#fff','#ffe14a']}]],
+['白字黑框','綜藝',D,'#d8442b',[{s:.3,c:'#fff'},{s:.21,c:'#111'},{b:1,g:['#fff','#fff','#d5dbe6']}]],
+['雙色切半','綜藝',G,'#ffc53d',[{s:.32,c:'#111',o:[.025,.04]},{s:.22,c:'#fff'},{s:.08,c:'#111'},{b:1,g:[[0,'#ff4d2e'],[.5,'#ff4d2e'],[.5,'#1f6bff'],[1,'#1f6bff']]}]],
+['立體積木','綜藝',D,'#5cc4ef',[{x:[16,.009,.011],s:.16,c:'#123a8a'},{s:.16,c:'#fff'},{b:1,g:['#ff7a59','#f0263c'],in:[{s:.035,c:'#ffd0b8',o:[-.008,-.012]}]}]],
+['網點漫畫','綜藝',P,'#ffd51f',[{s:.3,c:'#111',o:[.045,.05]},{s:.26,c:'#111'},{s:.17,c:'#fff'},{b:1,g:['#ff5ba0','#ff2d78'],p:'dots'}]],
+['斜紋警示','綜藝',G,'#3b3b46',[{s:.3,c:'#fff'},{s:.2,c:'#111'},{b:1,g:['#ffd91a','#ffc400'],p:'stripe'}]],
+['黃金','金屬',D,'#7a1414',[{x:[9,.004,.012],s:.2,c:'#4a2400'},{s:.2,c:'#6e3a00'},{s:.12,c:['#fffbd6','#d99a1c','#fff2a8','#a86400']},{b:1,g:[[0,'#fff9c9'],[.42,'#f7c531'],[.5,'#9a5b00'],[.56,'#e6a417'],[1,'#fff3a0']],in:[{s:.03,c:'#fffbe0'}]}]],
+['鋼鐵','金屬',G,'#8b1a22',[{s:.28,c:'#10131a',o:[.015,.04]},{s:.17,c:['#fff','#6f7a8c','#e6ecf5','#48505f']},{b:1,g:[[0,'#fdfeff'],[.45,'#aab4c4'],[.5,'#3d4656'],[.6,'#7d899c'],[1,'#f4f7fb']],in:[{s:.028,c:'#fff'}]}]],
+['黑金','金屬',M,'#5a4632',[{s:.2,c:'#160c04',o:[.012,.03]},{s:.13,c:['#fff1b5','#b27a1d','#ffe38a']},{b:1,g:['#4a3a28','#0f0a06'],in:[{s:.03,c:'#d9a640'}]}]],
+['玫瑰金','金屬',M,'#5b2740',[{s:.22,c:'#4a1428',o:[.01,.03]},{s:.12,c:'#fff0ea'},{b:1,g:[[0,'#ffe9df'],[.45,'#f0a893'],[.52,'#a8503f'],[1,'#ffd9c9']],in:[{s:.025,c:'#fff6f0'}]}]],
+['刮痕鐵','金屬',G,'#a33a1f',[{x:[10,.006,.012],s:.14,c:'#17100c'},{s:.14,c:'#3b2f28'},{b:1,g:['#d3cbc2','#7b7068','#b9aea3'],p:'scratch',in:[{s:.025,c:'#fff8'}]}]],
+['冰霜玻璃','金屬',G,'#1d4f8c',[{s:.2,c:'#bfeaff',glow:['#e6fbff',.22]},{s:.12,c:'#2a7fc9'},{b:1,g:['#f5fdff','#8fdcff','#d7f6ff'],p:'gloss',in:[{s:.035,c:'#fff'}]}]],
+['熱血','熱血',D,'#2a1512',[{s:.34,c:'#fff',glow:['#ff3b00',.3]},{s:.24,c:'#b30000'},{b:1,g:['#fff07a','#ff9d00','#ff2a00'],in:[{s:.03,c:'#fffbd0'}]}]],
+['激燃','熱血',M,'#ffcf4a',[{s:.32,c:'#5e0000',o:[.02,.04]},{s:.23,c:'#fff'},{s:.08,c:'#8c0000'},{b:1,g:['#ff4326','#c60012']}],{skew:10}],
+['緊急危險','熱血',G,'#f3e3d3',[{s:.36,c:'#1a0000'},{s:.27,c:'#ffe600'},{s:.17,c:'#1a0000'},{b:1,g:['#ff5a4a','#e3000f']}],{skew:8}],
+['攻略對戰','熱血',G,'#23314f',[{x:[14,-.009,.009],s:.14,c:'#5a0d14'},{s:.18,c:'#fff'},{b:1,g:[[0,'#ff9a8c'],[.5,'#ff5a4d'],[.5,'#e2342b'],[1,'#b8131b']]}],{skew:12}],
+['震撼','熱血',M,'#3a2a5e',[{s:.34,c:'#000',o:[.02,.05]},{s:.24,c:'#ffde3b'},{s:.13,c:'#3a1600'},{b:1,g:['#fffbe0','#ffcb2e','#d47b00'],p:'crack'}]],
+['超速','熱血',G,'#12294d',[{s:.28,c:'#05122b',o:[.02,.04]},{s:.17,c:'#fff'},{b:1,g:['#5cf2ff','#0088ff'],p:'speed'}],{skew:18}],
+['軟彈','可愛',R,'#8fd6c4',[{s:.36,c:'#7a4a12',o:[0,.045]},{s:.32,c:'#fff'},{s:.14,c:'#8a5a16'},{b:1,g:['#fff07d','#ffc62e'],p:'gloss'}],{jump:35}],
+['草莓牛奶','可愛',P,'#b9e3f7',[{s:.36,c:'#ff7fa8',o:[0,.045]},{s:.32,c:'#fff'},{s:.12,c:'#f2487f'},{b:1,g:['#fff','#ffc3d7','#ff8db3']}],{jump:30}],
+['薄荷汽水','可愛',R,'#ffd9a8',[{s:.34,c:'#0f8f8a',o:[0,.04]},{s:.3,c:'#fff'},{s:.1,c:'#17aba0'},{b:1,g:['#d8fff1','#5fe3c8'],p:'dots'}]],
+['貓掌','可愛',P,'#f6b9a0',[{s:.34,c:'#5a3422'},{s:.24,c:'#fff6e8'},{b:1,g:['#a8623c','#7b4027'],in:[{s:.03,c:'#dba27e',o:[-.01,-.014]}]}],{jump:45}],
+['彩虹糖','可愛',R,'#6d59c9',[{s:.34,c:'#3a1f6b',o:[.01,.045]},{s:.25,c:'#fff'},{b:1,cy:[['#ff8a8a','#ff3355'],['#ffd36b','#ff9500'],['#fff07a','#f5c400'],['#a0f08a','#2fbf4a'],['#9be1ff','#2a93ff'],['#dcb0ff','#9a4dff']],p:'gloss'}],{jump:40}],
+['喫茶','可愛',L,'#e9d3ae',[{s:.22,c:'#fff7e6'},{s:.1,c:'#5b2f1a'},{b:1,g:['#8f4a28','#4b2312']}]],
+['血滴','恐怖',M,'#4b4650',[{s:.2,c:'#0d0000',glow:['#a00000',.2]},{b:1,g:['#ff2a2a','#7d0000'],drip:'#8f0000'}]],
+['詭異','恐怖',K,'#2d2038',[{s:.24,c:'#fff',glow:['#a24dff',.3]},{s:.14,c:'#4a1b8c'},{b:1,g:['#eadcff','#a87bf0']}],{jump:55}],
+['陰森','恐怖',M,'#6b7270',[{s:.2,c:'#000',glow:['#000',.3]},{b:1,g:['#dfe8e2','#59655f','#121513']}]],
+['邪氣','恐怖',M,'#1c1826',[{s:.2,c:'#5a00a8',glow:['#b400ff',.34]},{s:.09,c:'#e9a6ff'},{b:1,g:['#2b0a3d','#050208']}],{skew:6}],
+['毒液','恐怖',D,'#2a2a30',[{s:.24,c:'#0c1a00',glow:['#8cff00',.18]},{b:1,g:['#eaff70','#6fdc00','#2b8a00'],drip:'#3f9d00',p:'gloss'}]],
+['幽魅','恐怖',M,'#1b2140',[{s:.1,c:'#7d8cff',glow:['#6a7bff',.4]},{s:.06,c:'#cfd6ff',glow:['#fff',.12]},{b:1,g:['#fff','#b7c0ff']}]],
+['優雅','優雅',M,'#7d5a8a',[{s:.14,c:'#fff',glow:['#c98bff',.28]},{b:1,g:['#c79bf5','#7b3fc4']}]],
+['凜美','優雅',M,'#c98a9e',[{s:.16,c:'#ff86ab',glow:['#ffd6e4',.26]},{b:1,g:['#fff','#ffe9f0']}]],
+['霧柔','優雅',K,'#8a86b8',[{s:.18,c:'#ffd9f1',glow:['#fff',.4]},{b:1,g:['#e889c8','#9a7ae8']}]],
+['極品','優雅',K,'#2c2622',[{s:.07,c:'#3a2404',glow:['#ffcf6b',.22]},{b:1,g:['#fff4c4','#e0a93a','#fff0b0']}]],
+['霓虹','特效',R,'#171322',[{s:.13,c:'#ff2bd1',glow:['#ff2bd1',.4]},{s:.08,c:'#ff9df0',glow:['#ff2bd1',.14]},{b:1,g:['#fff','#ffeafd']}]],
+['電波故障','特效',G,'#20232e',[{s:.05,c:'#00f0ff',o:[-.045,0]},{s:.05,c:'#ff0a54',o:[.045,.01]},{s:.06,c:'#0b0c12'},{b:1,g:['#fff','#fff'],p:'scan'}]],
+['像素','特效',G,'#3657a8',[{s:.34,c:'#101010'},{s:.2,c:'#fff'},{b:1,g:[[0,'#ffe34a'],[.5,'#ffe34a'],[.5,'#ff8a00'],[1,'#ff8a00']]}],{px:26}],
+['啤酒','特效',R,'#8a4a1c',[{s:.3,c:'#5a2a00',o:[.01,.045]},{s:.2,c:'#fffdf0'},{b:1,g:[[0,'#fff'],[.24,'#fff6dc'],[.3,'#ffcf3d'],[1,'#e88a00']],p:'bubble'}]]
+].map((a,i)=>({i,n:a[0],cat:a[1],f:a[2],bg:a[3],l:a[4],...a[5]}));
+const SL=[['hue','色相',-180,180,0,'°'],['out','描邊',40,170,100,'%'],['skew','傾斜',-25,25,0,'°'],['gap','字距',-20,50,0,''],['jump','跳動',0,100,0,'']];
+const AN=[['none','靜態',0],['pop','逐字彈出',.35],['slam','重砸登場',.9],['spin','旋轉入場',.5],['type','打字機',0],['shake','驚嚇抖動',.15],['wave','波浪',.3],['beat','心跳',.35],['shine','掃光',0]];
+const BG=[['burst','放射線'],['check','透明格'],['dark','深色'],['green','綠幕']],WD=['真的假的！','傻眼貓咪','太扯了吧','*神*救援','笑到崩潰','緊急狀況','重頭戲來了','好可愛喔～'];
+const def=()=>({txt:'這也太\n*誇張*了吧！',st:0,hue:0,out:100,skew:0,gap:0,jump:0,font:'',vert:false,an:'pop',bg:'burst',cat:'全部',sec:3,dir:'h'});
+let dl=null,dlp=Promise.resolve(window.claude?.use?.('downloads')).then(d=>{dl=d||null}).catch(()=>{});
+let q=def(),ok={},t0=performance.now(),raf=0,busy=false;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+const rnd=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
+const memo={};
+function hue(c,d){if(!d||c.length>7||c.length==5)return c;const k=c+d;if(memo[k])return memo[k];let h=c.slice(1);if(h.length==3)h=[...h].map(x=>x+x).join('');const[r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,D=M-m;if(!D)return memo[k]=c;const s=D/(1-Math.abs(2*l-1)),H=60*(M==r?(g-b)/D:M==g?(b-r)/D+2:(r-g)/D+4);return memo[k]=`hsl(${(H+d+720)%360} ${Math.min(100,s*100)}% ${l*100}%)`}
+function paint(x,c,e,d){if(typeof c=='string')return hue(c,d);const g=x.createLinearGradient(0,-.47*e,0,.47*e);c.forEach((s,i)=>Array.isArray(s)?g.addColorStop(s[0],hue(s[1],d)):g.addColorStop(i/(c.length-1),hue(s,d)));return g}
+const meas=mk(1,1).getContext('2d');
+const fam=s=>{const f=q.font||s.f;return ok[f]===false?R:f};
+const fs=(f,e)=>`${W[f]} ${e}px "${f}","${R}","PingFang TC","Microsoft JhengHei",sans-serif`;
+function lay(txt,f,e,o){let big=false,n=0;meas.font=fs(f,100);const J=(o.jump||0)/100,lines=[];
+ for(const ln of txt.split('\n')){const r=[];for(const ch of ln){if(ch=='*'){big=!big;continue}const k=big?1.4:1;r.push({ch,k,w:o.vert?k*e:meas.measureText(ch).width/100*k*e})}if(r.length)lines.push(r)}
+ const out=[],gp=o.gap/100*e;let p=0,max=0;const LL=lines.map(r=>({r,len:r.reduce((a,g)=>a+g.w+gp,-gp),h:Math.max(...r.map(g=>g.k))*e*1.14}));max=Math.max(1,...LL.map(l=>l.len));const tot=LL.reduce((a,l)=>a+l.h,0);
+ for(const l of LL){let a=-l.len/2;for(const g of l.r){const c=a+g.w/2,b=-tot/2+p+l.h/2;const s=n%2?1:-1,j=J*(.6+.4*rnd(n));
+  out.push({ch:g.ch,k:g.k,x:o.vert?-b:c,y:o.vert?a+g.w/2:b+(l.h/1.14-g.k*e)*.4,r:s*j*.2,dy:s*j*.09*e});n++;a+=g.w+gp}p+=l.h}
+ return{g:out,w:o.vert?tot:max,h:o.vert?max:tot}}
+function anim(a,i,n,t,e){const z={x:0,y:0,s:1,r:0,a:1},T=t*2;if(a=='pop'||a=='spin'){const u=(T-i*Math.min(.09,.7/n))/.38;if(u<=0)z.a=0;else if(u<1){const c=2.2,v=u-1;z.s=1+(c+1)*v**3+c*v*v;if(a=='spin'){z.r=(1-u)**2*-3;z.y=-(1-u)*e*.5}}}
+ if(a=='type'&&T<i*Math.min(.12,1.2/n))z.a=0;if(a=='shake'){const k=Math.floor(T*15);z.x=(rnd(k*7+i)-.5)*.1*e;z.y=(rnd(k*3+i+50)-.5)*.1*e;z.r=(rnd(k+i*9)-.5)*.13}
+ if(a=='wave')z.y=Math.sin(T*Math.PI*2-i*.7)*.13*e;return z}
+function pattern(x,p,e,W0,H0,d,o,each){x.globalCompositeOperation='source-atop';
+ if(p=='gloss')each((g,i)=>{const l=x.createLinearGradient(0,-.5*e,0,.02*e);l.addColorStop(0,'rgba(255,255,255,.85)');l.addColorStop(1,'rgba(255,255,255,.22)');x.fillStyle=l;x.beginPath();x.ellipse(0,-.42*e,.72*e,.42*e,0,0,7);x.fill()});
+ else if(p=='bubble')each((g,i)=>{x.fillStyle='rgba(255,255,255,.75)';for(let k=0;k<16;k++){x.beginPath();x.arc((rnd(i*31+k)-.5)*e,(rnd(i*17+k+9)*.66-.14)*e,(.012+rnd(k+i)*.022)*e,0,7);x.fill()}});
+ else if(p=='crack'||p=='scratch')each((g,i)=>{for(let k=0;k<(p=='crack'?5:22);k++){let a=(rnd(i*13+k)-.5)*e,b=(rnd(i*7+k+3)-.5)*e;x.beginPath();x.moveTo(a,b);if(p=='crack')for(let m=0;m<4;m++)x.lineTo(a+=(rnd(i+k*5+m)-.35)*.3*e,b+=(rnd(i*3+k*2+m)-.35)*.3*e);else x.lineTo(a+(.15+rnd(k)*.3)*e,b-(.08+rnd(k+4)*.12)*e);x.lineWidth=(p=='crack'?.016:.007+.01*rnd(k+i))*e;x.strokeStyle=p=='crack'?hue('#5a2600',d):k%2?'rgba(255,255,255,.7)':'rgba(20,10,5,.55)';x.stroke()}});
+ else{x.save();x.setTransform(1,0,0,1,0,0);if(p=='dots'){x.fillStyle='rgba(255,255,255,.6)';const s=.085*e;for(let r=0,y=0;y<H0;y+=s,r++)for(let a=(r%2)*s/2+0;a<W0;a+=s){x.beginPath();x.arc(a,y,s*.26,0,7);x.fill()}}
+  if(p=='stripe'){x.strokeStyle='#141414';x.lineWidth=.1*e;for(let a=-H0;a<W0;a+=.3*e){x.beginPath();x.moveTo(a,H0);x.lineTo(a+H0,0);x.stroke()}}
+  if(p=='scan'){x.fillStyle='rgba(20,30,60,.35)';for(let y=0;y<H0;y+=.06*e)x.fillRect(0,y,W0,.025*e)}
+  if(p=='speed'){for(let k=0;k<H0/e*16;k++){x.fillStyle=k%3?'rgba(255,255,255,.6)':'rgba(0,30,110,.4)';x.fillRect(rnd(k)*W0-.5*e,rnd(k+70)*H0,(.4+rnd(k+5)*1.1)*e,(.008+.018*rnd(k+8))*e)}}x.restore()}
+ x.globalCompositeOperation='source-over'}
+/* 主渲染：e = 字高 px，t = 動畫進度 0..1（null = 靜態） */
+function render(s,txt,e,o,t=null,an='none'){
+ if(s.px&&e>s.px){const c=render({...s,px:0},txt,s.px,o,t,an),k=Math.round(e/s.px),r=mk(c.width*k,c.height*k),x=r.getContext('2d'),cx=c.getContext('2d'),d=cx.getImageData(0,0,c.width,c.height);for(let i=3;i<d.data.length;i+=4)d.data[i]=d.data[i]>110?255:0;cx.putImageData(d,0,0);x.imageSmoothingEnabled=false;x.drawImage(c,0,0,r.width,r.height);return r}
+ const f=fam(s),O={...o,jump:Math.min(100,(o.jump||0)+(s.jump||0))},A=lay(txt,f,e,O),sk=Math.tan(((o.skew||0)+(s.skew||0))*Math.PI/180),m=o.out/100;
+ const ex=t==null?0:(AN.find(a=>a[0]==an)||[0,0,0])[2],pad=e*(.55+(an=='slam'||an=='beat'?0:ex)),z=an=='slam'?ex:an=='beat'?.12:0,W0=A.w*(1+z)+A.h*Math.abs(sk)+pad*2,H0=A.h*(1+z)+pad*2;
+ const c=mk(W0,H0),x=c.getContext('2d'),n=A.g.length;let gs=1,ga=1,gx=0,gy=0;
+ if(t!=null){const T=t*2;if(an=='slam'){const u=Math.min(1,T/.22);gs=1+(1-u*u)*.85;ga=Math.min(1,u*1.6);if(T>.22&&T<.6){const k=(1-(T-.22)/.38)*.09*e,j=Math.floor(T*30);gx=(rnd(j)-.5)*2*k;gy=(rnd(j+9)-.5)*2*k}}if(an=='beat'){const u=T%1;gs=1+.11*(Math.exp(-((u-.12)**2)/.004)+.7*Math.exp(-((u-.34)**2)/.004))}}
+ const mv=A.g.map((g,i)=>t==null?{x:0,y:0,s:1,r:0,a:1}:anim(an,i,n,t,e));
+ const each=(x,fn,ox=0,oy=0)=>A.g.forEach((g,i)=>{const a=mv[i];if(a.a<=0||a.s<=0)return;x.save();x.translate(W0/2+gx,H0/2+gy);x.scale(gs,gs);x.transform(1,0,-sk,1,0,0);x.translate(g.x+a.x+ox*e,g.y+g.dy+a.y+oy*e);x.rotate(g.r+a.r);x.scale(g.k*a.s,g.k*a.s);x.font=fs(f,e);x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';x.lineCap='round';fn(g,i);x.restore()});
+ const by=.37*e,d=o.hue,st=(x,l,c)=>g=>{x.lineWidth=l.s*e*m;x.strokeStyle=c;x.strokeText(g.ch,0,by);x.fillStyle=c;x.fillText(g.ch,0,by)};
+ x.globalAlpha=ga;
+ for(const l of s.l){if(l.b){const b=mk(W0,H0),y=b.getContext('2d',l.drip?{willReadFrequently:true}:undefined);
+   each(y,(g,i)=>{y.fillStyle=paint(y,l.cy?l.cy[i%l.cy.length]:l.g,e,d);y.fillText(g.ch,0,by)});
+   if(l.p)pattern(y,l.p,e,W0,H0,d,o,fn=>each(y,fn));
+   if(l.in){y.globalCompositeOperation='source-atop';for(const k of l.in)each(y,g=>{y.lineWidth=k.s*e;y.strokeStyle=hue(k.c,d);y.strokeText(g.ch,0,by)},...(k.o||[0,0]));y.globalCompositeOperation='source-over'}
+   if(l.drip){const I=y.getImageData(0,0,b.width,b.height).data,w=b.width;y.fillStyle=hue(l.drip,d);A.g.forEach((g,i)=>{if(mv[i].a<=0)return;for(let k=0;k<5;k++){const cx=Math.round(W0/2+(g.x+(rnd(i*5+k)-.5)*.8*e*g.k)),y1=Math.min(b.height-1,Math.round(H0/2+g.y+.5*e*g.k)),y0=Math.max(0,Math.round(H0/2+g.y-.1*e));let r=y1;while(r>y0&&I[(r*w+cx)*4+3]<200)r--;if(r<=y0)continue;const L=(.1+rnd(i+k*3)*.2)*e*(t==null?1:Math.min(1,.3+t)),q=(.014+rnd(k+i*2)*.013)*e;y.beginPath();y.moveTo(cx-q*2,r-q);y.quadraticCurveTo(cx-q,r,cx-q,r+L*.5);y.lineTo(cx-q*1.5,r+L);y.arc(cx,r+L,q*1.5,Math.PI,0,true);y.lineTo(cx+q,r+L*.5);y.quadraticCurveTo(cx+q,r,cx+q*2,r-q);y.fill()}})}
+   x.drawImage(b,0,0)}
+  else if(l.x){for(let k=l.x[0];k>0;k--)each(x,g=>st(x,l,hue(l.c,d))(g),l.x[1]*k,l.x[2]*k)}
+  else each(x,g=>{if(l.glow){x.shadowColor=hue(l.glow[0],d);x.shadowBlur=l.glow[1]*e;st(x,l,paint(x,l.c,e,d))(g)}st(x,l,paint(x,l.c,e,d))(g)},...(l.o||[0,0]))}
+ if(t!=null&&an=='shine'){const u=(t*2%1)*1.5-.25,w=.5*e,a=u*(W0+H0);x.globalCompositeOperation='source-atop';x.globalAlpha=.85;const g=x.createLinearGradient(a-w,0,a+w*.7,w*.7);g.addColorStop(0,'#fff0');g.addColorStop(.5,'#fff');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,W0,H0)}
+ return c}
+function trim(c){const x=c.getContext('2d'),w=c.width,h=c.height,D=x.getImageData(0,0,w,h).data;let a=w,b=h,r=-1,u=-1;for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(D[(y*w+i)*4+3]>2){if(i<a)a=i;if(i>r)r=i;if(y<b)b=y;u=y}if(r<0)return c;const o=mk(r-a+9,u-b+9);o.getContext('2d').drawImage(c,4-a,4-b);return o}
+const plain=()=>q.txt.replace(/\*/g,'').trim()?q.txt:'字卡';
+function fit(max,mh){const A=lay(plain(),fam(S[q.st]),100,{...q});return Math.max(30,Math.min(300,100*Math.min(max/(A.w+130),mh/(A.h+130))))}
+function show(now){raf=0;const b=$('big'),st=$('stage'),k=Math.min(2,devicePixelRatio||1),e=fit(st.clientWidth*k,st.clientHeight*k),an=q.an,t=an=='none'?null:((now-t0)/2000%1.25);
+ const c=render(S[q.st],plain(),e,q,t==null?null:Math.min(.999,t),an);b.width=c.width;b.height=c.height;b.getContext('2d').drawImage(c,0,0);b.style.width=c.width/k+'px';if(an!='none'&&!busy)kick()}
+let still=false;const RM=matchMedia('(prefers-reduced-motion:reduce)');
+function kick(){if(!raf)raf=requestAnimationFrame(show)}
+function big(re){if(re)t0=performance.now();kick()}
+let tq=[],tr=0;
+function thumbs(){tq=S.filter(s=>q.cat=='全部'||s.cat==q.cat);if(!tr)tr=requestAnimationFrame(step)}
+function step(){tr=0;const end=performance.now()+12;while(tq.length&&performance.now()<end){const s=tq.shift(),c=$('t'+s.i);if(!c)continue;const x=c.getContext('2d');c.width=360;c.height=180;x.fillStyle=s.bg;x.fillRect(0,0,360,180);const w=[...plain().replace(/\*/g,'').split('\n').sort((a,b)=>b.length-a.length)[0]].slice(0,4).join(''),r=render(s,w,96,{hue:q.hue,out:q.out,skew:q.skew,gap:0,jump:0}),k=Math.min(350/(r.width-50),172/(r.height-40),1);x.drawImage(r,180-r.width*k/2,90-r.height*k/2,r.width*k,r.height*k)}if(tq.length)tr=requestAnimationFrame(step)}
+const btn=(o,on,a='')=>`<button aria-pressed="${on}" ${a}>${o}</button>`;
+const CT=['全部',...new Set(S.map(s=>s.cat))];
+function ui(){$('cats').innerHTML=CT.map(c=>btn(c,c==q.cat,`data-c="${c}"`)).join('');$('anims').innerHTML=AN.map(a=>btn(a[1],a[0]==q.an,`data-a="${a[0]}"`)).join('');$('bgs').innerHTML=BG.map(a=>btn(a[1],a[0]==q.bg,`data-b="${a[0]}"`)).join('');
+ for(const[k,,,,,u]of SL){$(k).value=q[k];$('o-'+k).textContent=q[k]+u}$('font').value=q.font;$('sec').value=q.sec;$('dir').value=q.dir;$('vert').setAttribute('aria-pressed',q.vert);if($('txt').value!=q.txt)$('txt').value=q.txt;if(q.bg!='img'){$('stage').className=q.bg;$('stage').style.backgroundImage=''}
+ document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==q.st))}
+function grid(){const l=S.filter(s=>q.cat=='全部'||s.cat==q.cat);$('cnt').textContent=`選風格（${l.length} 款）`;$('grid').innerHTML=l.map(s=>btn(`<canvas id="t${s.i}" width="360" height="180"></canvas><span>${s.n}</span>`,s.i==q.st,`data-i="${s.i}"`)).join('');thumbs()}
+const keep=()=>{try{localStorage.vcard=JSON.stringify(q)}catch{}};
+let fv=0;async function fonts(){const v=++fv,T=[...new Set(plain().replace(/[*\s]/g,''))],r={};await Promise.all(Object.keys(W).map(async f=>{try{const a=await Promise.all(T.map(c=>document.fonts.load(`${W[f]} 40px "${f}"`,c)));r[f]=a.every((x,i)=>x.length||T[i].codePointAt(0)<0x3400)}catch{r[f]=f==R}}));if(v==fv){ok=r;big();thumbs()}}
+function put(o,all){Object.assign(q,o);ui();keep();big(true);if(all)thumbs()}
+$('words').innerHTML=WD.map(w=>`<button data-w="${w}">${w.replace(/\*/g,'')}</button>`).join('');
+$('sl').innerHTML=SL.map(([k,n,a,b,d])=>`<label class="s" for="${k}">${n}<input type="range" id="${k}" min="${a}" max="${b}" value="${d}"><output id="o-${k}"></output></label>`).join('');
+$('font').innerHTML='<option value="">依風格自動</option>'+Object.keys(FN).map(f=>`<option value="${f}">${FN[f]}</option>`).join('');
+let deb=0;const typed=()=>{clearTimeout(deb);deb=setTimeout(fonts,180)};
+$('txt').oninput=e=>{q.txt=e.target.value;keep();big();typed()};
+$('words').onclick=e=>{const w=e.target.dataset.w;if(w){put({txt:w});fonts()}};
+$('cats').onclick=e=>{const c=e.target.dataset.c;if(c){q.cat=c;ui();grid();keep()}};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)put({st:+b.dataset.i})};
+$('anims').onclick=e=>{const a=e.target.dataset.a;if(a)put({an:a})};
+$('bgs').onclick=e=>{const a=e.target.dataset.b;if(a)put({bg:a})};
+$('rand').onclick=()=>{let i;do i=Math.floor(Math.random()*S.length);while(i==q.st);put({st:i})};
+for(const[k,,,,,u]of SL)$(k).oninput=e=>{q[k]=+e.target.value;$('o-'+k).textContent=q[k]+u;keep();big();if(k!='gap'&&k!='jump')thumbs()};
+$('font').onchange=e=>put({font:e.target.value},1);$('vert').onclick=()=>put({vert:!q.vert});
+$('reset').onclick=()=>put({hue:0,out:100,skew:0,gap:0,jump:0,font:'',vert:false},1);
+$('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText($('pr').textContent);b.textContent='已複製'}catch{const r=document.createRange();r.selectNodeContents($('pr'));const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='已選取，請按 Ctrl+C'}setTimeout(()=>b.textContent='複製製作指令',2500)};
+$('upb').onclick=()=>$('up').click();$('up').onchange=e=>{const f=e.target.files[0];if(f){$('stage').className='';$('stage').style.backgroundImage=`url(${URL.createObjectURL(f)})`;q.bg='img';ui()}};
+let tipT=0;const say=m=>{$('msg').textContent=$('tip').textContent=m;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').textContent='',6000)},blob=c=>new Promise(r=>c.toBlob(r,'image/png')),name=()=>plain().replace(/[^\p{L}\p{N}]/gu,'').slice(0,12)||'字卡';
+const crcT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function zip(F){const te=new TextEncoder(),P=[],C=[];let off=0,cs=0;for(const[n,d]of F){let c=~0;for(const b of d)c=crcT[(c^b)&255]^(c>>>8);c=~c>>>0;const N=te.encode(n),h=new DataView(new ArrayBuffer(30)),z=new DataView(new ArrayBuffer(46));h.setUint32(0,0x04034b50,true);z.setUint32(0,0x02014b50,true);z.setUint16(4,20,true);for(const[v,o]of[[h,4],[z,6]]){v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+8,0x21,true);v.setUint32(o+10,c,true);v.setUint32(o+14,d.length,true);v.setUint32(o+18,d.length,true);v.setUint16(o+22,N.length,true)}z.setUint32(42,off,true);P.push(h,N,d);C.push(z,N);off+=30+N.length+d.length;cs+=46+N.length}const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,F.length,true);e.setUint16(10,F.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...P,...C,e],{type:'application/zip'})}
+async function out(filename,data){if(LOCAL){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return say('已下載：'+filename)}if(!dl)await Promise.race([dlp,new Promise(r=>setTimeout(r,2500))]);
+ if(!dl&&data.type=='image/png'){const u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(data)});$('shot').src=u;$('shot').alt=filename;$('sv').showModal();return say('')}
+ try{if(!dl)throw 0;await dl.save({filename,data});say('已送出下載：'+filename)}catch(e){say(dl?(e?.code=='declined'?'已取消下載。':'下載沒有完成，請再按一次。'):'公開連結的訪客無法下載影片和 zip，請改用「透明 PNG」逐張儲存。')}}
+async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){say('匯出失敗，請縮短文字再試。')}busy=false;big()}
+const png=()=>run(async()=>{const e=Math.min(400,3600/(lay(plain(),fam(S[q.st]),1,q).w+1));await out(`${name()}_${S[q.st].n}.png`,await blob(trim(render(S[q.st],plain(),e,q))))});
+$('png').onclick=$('save').onclick=png;
+$('seq').onclick=()=>run(async()=>{if(q.an=='none')return say('請先在「動態」選一種動作。');const F=[],e=Math.min(220,1700/(lay(plain(),fam(S[q.st]),1,q).w+1));for(let i=0;i<60;i++){F.push([`${name()}_${String(i).padStart(3,'0')}.png`,new Uint8Array(await(await blob(render(S[q.st],plain(),e,q,i/60,q.an))).arrayBuffer())]);say(`輸出影格 ${i+1} / 60`)}await out(`${name()}_${S[q.st].n}_${AN.find(a=>a[0]==q.an)[1]}.zip`,zip(F))});
+$('all').onclick=()=>run(async()=>{const F=[];for(const s of S){const e=Math.min(260,2200/(lay(plain(),fam(s),1,q).w+1));F.push([`${String(s.i+1).padStart(2,'0')}_${s.n}.png`,new Uint8Array(await(await blob(trim(render(s,plain(),e,q)))).arrayBuffer())]);say(`輸出風格 ${F.length} / ${S.length}`);await new Promise(r=>setTimeout(r))}await out(`${name()}_全部風格.zip`,zip(F))});
+/* ===== 去背影片：WebM（VP9＋透明層）與 MOV（QuickTime Animation 32 位元） ===== */
+const LOCAL=!window.claude,FPS=30,SIZE={h:[1920,1080],v:[1080,1920]};
+const join=a=>{let n=0;for(const b of a)n+=b.length;const o=new Uint8Array(n);n=0;for(const b of a){o.set(b,n);n+=b.length}return o};
+const be=(v,n)=>{const o=new Uint8Array(n);for(let i=n-1;i>=0;i--){o[i]=v%256;v=Math.floor(v/256)}return o};
+const asc=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+/* 逐格畫到固定大小的透明畫面，字卡置中；i 是第幾格 */
+function framer(W,H){const s=S[q.st],O={...q,jump:Math.min(100,q.jump+(s.jump||0))},A=lay(plain(),fam(s),100,O),sk=Math.abs(Math.tan((q.skew+(s.skew||0))*Math.PI/180));
+ let e=Math.min(420,100*Math.min(W*.9/(A.w+A.h*sk+60),H*.86/(A.h+60)));if(s.px&&e>s.px)e=Math.floor(e/s.px)*s.px;
+ const c=mk(W,H),x=c.getContext('2d',{willReadFrequently:true});
+ return i=>{const r=render(s,plain(),e,q,q.an=='none'?null:i/60,q.an);x.clearRect(0,0,W,H);x.drawImage(r,Math.round((W-r.width)/2),Math.round((H-r.height)/2));return x.getImageData(0,0,W,H).data}}
+/* 透明處先填外框色，壓縮後邊緣才不會出現黑邊 */
+function edge(){const l=S[q.st].l[0],x=mk(1,1).getContext('2d');x.fillStyle=hue(l.glow?l.glow[0]:l.c,q.hue);x.fillRect(0,0,1,1);return x.getImageData(0,0,1,1).data}
+function yuv(D,W,H,E){const n=W*H,o=new Uint8Array(n*1.5),al=new Uint8Array(n*1.5).fill(128),cw=W/2,V=n+n/4;
+ for(let y=0,p=0,j=0;y<H;y++)for(let x=0;x<W;x++,p++,j+=4){const a=D[j+3],r=a?D[j]:E[0],g=a?D[j+1]:E[1],b=a?D[j+2]:E[2];al[p]=a;o[p]=16.5+.1826*r+.6142*g+.062*b;
+  if(!(x&1)&&!(y&1)){const k=(y>>1)*cw+(x>>1);o[n+k]=128.5-.1006*r-.3386*g+.4392*b;o[V+k]=128.5+.4392*r-.3989*g-.0403*b}}
+ return[o,al]}
+function webm(F,W,H){const el=(id,...c)=>{const b=join(c),z=be(b.length,8);z[0]=1;return join([be(id,id>0xffffff?4:id>0xffff?3:id>0xff?2:1),z,b])},u=(id,v,n=4)=>el(id,be(v,n)),ms=i=>Math.round(i*1000/FPS);
+ const d=new DataView(new ArrayBuffer(8));d.setFloat64(0,ms(F.length));
+ const head=el(0x1A45DFA3,u(0x4286,1),u(0x42F7,1),u(0x42F2,4),u(0x42F3,8),el(0x4282,asc('webm')),u(0x4287,4),u(0x4285,2));
+ const info=el(0x1549A966,u(0x2AD7B1,1e6),el(0x4489,new Uint8Array(d.buffer)),el(0x4D80,asc('zika')),el(0x5741,asc('zika')));
+ const trk=el(0x1654AE6B,el(0xAE,u(0xD7,1),u(0x73C5,1),u(0x83,1),el(0x86,asc('V_VP9')),u(0x23E383,Math.round(1e9/FPS)),u(0x55EE,1),el(0xE0,u(0xB0,W),u(0xBA,H),u(0x53C0,1),el(0x55B0,u(0x55B1,1),u(0x55B9,1),u(0x55BA,1),u(0x55BB,1)))));
+ const cl=[];for(let i=0;i<F.length;i+=FPS)cl.push([ms(i),el(0x1F43B675,u(0xE7,ms(i)),...F.slice(i,i+FPS).map(([c,a],k)=>el(0xA0,el(0xA1,be(0x81,1),be(ms(i+k)-ms(i),2),be(0,1),c),el(0x75A1,el(0xA6,u(0xEE,1),el(0xA5,a))),...(k?[el(0xFB,be(256-33,1))]:[]))))]);
+ const cues=at=>{let p=at;return el(0x1C53BB6B,...cl.map(([t,b])=>{const r=el(0xBB,u(0xB3,t),el(0xB7,u(0xF7,1),u(0xF1,p)));p+=b.length;return r}))};
+ const pre=info.length+trk.length,cu=cues(pre+cues(0).length);
+ return new Blob([head,el(0x18538067,info,trk,cu,...cl.map(c=>c[1]))],{type:'video/webm'})}
+async function makeWebm(W,H,N,tell){if(!window.VideoEncoder)throw{say:'這個瀏覽器不能製作影片，請改用電腦版 Chrome 或 Edge。'};
+ const cfg={codec:'vp09.00.40.08',width:W,height:H,framerate:FPS,bitrate:14e6,latencyMode:'quality'};if(!(await VideoEncoder.isConfigSupported(cfg)).supported)throw{say:'這個瀏覽器不能製作影片，請改用電腦版 Chrome 或 Edge。'};
+ const out=[[],[]];let bad=null;const en=out.map(o=>{const v=new VideoEncoder({output:c=>{const b=new Uint8Array(c.byteLength);c.copyTo(b);o.push(b)},error:e=>bad=e});v.configure(cfg);return v});
+ try{const get=framer(W,H),E=edge();for(let i=0;i<N;i++){const pl=yuv(get(i),W,H,E);
+  en.forEach((v,k)=>{const f=new VideoFrame(pl[k],{format:'I420',codedWidth:W,codedHeight:H,timestamp:Math.round(i*1e6/FPS),colorSpace:{matrix:'bt709',primaries:'bt709',transfer:'bt709',fullRange:false}});v.encode(f,{keyFrame:i%FPS==0});f.close()});
+  tell((i+1)/N);do await new Promise(r=>setTimeout(r));while(!bad&&en.some(v=>v.encodeQueueSize>3));if(bad)throw bad}
+ await Promise.all(en.map(v=>v.flush()))}finally{en.forEach(v=>v.state!='closed'&&v.close())}
+ if(out.some(o=>o.length!=N))throw 0;return webm(out[0].map((c,i)=>[c,out[1][i]]),W,H)}
+/* QuickTime Animation：每列用 RLE 壓縮 ARGB，無失真 */
+function rle(D,W,H){const P=new Uint32Array(W*H);for(let i=0,j=0;i<P.length;i++,j+=4)P[i]=D[j+3]?((D[j+3]<<24)|(D[j]<<16)|(D[j+1]<<8)|D[j+2])>>>0:0;
+ const o=new Uint8Array(W*H*4+H*(W/60+8)+16);let n=6;const px=v=>{o[n++]=v>>>24;o[n++]=v>>>16;o[n++]=v>>>8;o[n++]=v};
+ for(let y=0;y<H;y++){let i=y*W;const end=i+W;o[n++]=1;while(i<end){let r=1;while(i+r<end&&r<128&&P[i+r]==P[i])r++;if(r>1){o[n++]=256-r;px(P[i]);i+=r;continue}
+   let l=1;while(i+l<end&&l<127&&!(i+l+1<end&&P[i+l]==P[i+l+1]))l++;o[n++]=l;for(let k=0;k<l;k++)px(P[i+k]);i+=l}o[n++]=255}
+ o.set(be(n,4));return o.slice(0,n)}
+async function makeMov(W,H,N,tell){const get=framer(W,H),F=[];for(let i=0;i<N;i++){F.push(i&&q.an=='none'?F[0]:rle(get(i),W,H));tell((i+1)/N);await new Promise(r=>setTimeout(r))}
+ const at=(t,...c)=>{const b=join(c);return join([be(b.length+8,4),asc(t),b])},w=(...v)=>join(v.map(x=>be(x,4))),z=n=>new Uint8Array(n),T=600,du=N*T/FPS,mat=w(65536,0,0,0,65536,0,0,0,0x40000000);
+ const ft=at('ftyp',asc('qt  '),w(0),asc('qt  ')),size=F.reduce((a,f)=>a+f.length,0);let off=ft.length+8;const offs=F.map(f=>{const o=off;off+=f.length;return o});
+ const stsd=at('stsd',w(0,1),at('rle ',z(6),be(1,2),z(4),asc('appl'),w(0,1023),be(W,2),be(H,2),w(0x480000,0x480000,0),be(1,2),be(9,1),asc('Animation'),z(22),be(32,2),be(65535,2)));
+ const stbl=at('stbl',stsd,at('stts',w(0,1,N,T/FPS)),at('stsc',w(0,1,1,1,1)),at('stsz',w(0,0,N),...F.map(f=>be(f.length,4))),at('stco',w(0,N),...offs.map(o=>be(o,4))));
+ const hd=(a,b,n)=>at('hdlr',w(0),asc(a),asc(b),z(12),be(n.length,1),asc(n));
+ const minf=at('minf',at('vmhd',w(1),be(64,2),z(6)),hd('dhlr','url ','DataHandler'),at('dinf',at('dref',w(0,1),at('url ',w(1)))),stbl);
+ const moov=at('moov',at('mvhd',w(0,0,0,T,du,65536),be(256,2),z(10),mat,z(24),w(2)),at('trak',at('tkhd',w(15,0,0,1,0,du),z(8),z(8),mat,w(W*65536,H*65536)),at('mdia',at('mdhd',w(0,0,0,T,du,0)),hd('mhlr','vide','VideoHandler'),minf)));
+ return new Blob([ft,be(size+8,4),asc('mdat'),...F,moov],{type:'video/quicktime'})}
+const video=mov=>run(async()=>{const[W,H]=SIZE[q.dir]||SIZE.h,b=$('savev'),t=b.textContent,fn=mov?makeMov:makeWebm;
+ try{const d=await fn(W,H,q.sec*FPS,p=>{const m=`製作影片 ${Math.round(p*100)}%`;b.textContent=m;$('msg').textContent=m});await out(`${name()}_${S[q.st].n}_去背.${mov?'mov':'webm'}`,d)}
+ catch(e){if(!e||!e.say)throw e;say(e.say)}finally{b.textContent=t}});
+$('webm').onclick=()=>video(false);
+$('mov').onclick=()=>video(true);$('mov').hidden=!LOCAL;
+$('vnote').textContent=LOCAL?'MOV 適合多數剪輯軟體，檔案較大。WebM 檔案小，但有些軟體會把透明處變成黑色。':'WebM 是透明背景。如果剪輯軟體把透明處變成黑色，請改用「動態 PNG 序列」。';
+$('sec').onchange=e=>put({sec:+e.target.value});$('dir').onchange=e=>put({dir:e.target.value});
+/* ===== 透明動態 GIF（給 Suila 等手機剪輯 App 當動態貼圖） ===== */
+function lzw(px,out){let size=9,next=258,buf=0,bits=0,T=new Map();const bytes=[],put=c=>{buf|=c<<bits;bits+=size;while(bits>=8){bytes.push(buf&255);buf>>>=8;bits-=8}};
+ put(256);let p=px[0];for(let i=1;i<px.length;i++){const c=px[i],k=p*256+c,v=T.get(k);if(v!==undefined){p=v;continue}put(p);
+  if(next<4096){if(next==1<<size)size++;T.set(k,next++)}else{put(256);T=new Map();size=9;next=258}p=c}
+ put(p);put(257);if(bits)bytes.push(buf&255);out.push(8);for(let i=0;i<bytes.length;i+=255){const b=bytes.slice(i,i+255);out.push(b.length,...b)}out.push(0)}
+function palette(H){const cols=[];for(let k=0;k<32768;k++)if(H[k])cols.push([k>>10,(k>>5)&31,k&31,H[k],k]);
+ const info=b=>{let ch=0,range=0,n=0;for(const c of b)n+=c[3];for(let i=0;i<3;i++){let a=31,z=0;for(const c of b){if(c[i]<a)a=c[i];if(c[i]>z)z=c[i]}if(z-a>range){range=z-a;ch=i}}return{b,ch,n,score:range*Math.sqrt(n)}};
+ const boxes=[info(cols)];while(boxes.length<255){let m=0;boxes.forEach((x,i)=>{if(x.score>boxes[m].score)m=i});const x=boxes[m];if(!x.score)break;x.b.sort((a,b)=>a[x.ch]-b[x.ch]);let half=0,i=0;while(i<x.b.length-1&&half<x.n/2)half+=x.b[i++][3];boxes.splice(m,1,info(x.b.slice(0,i)),info(x.b.slice(i)))}
+ const pal=new Uint8Array(768),map=new Uint8Array(32768);boxes.forEach(({b,n},j)=>{const s=[0,0,0];for(const c of b){for(let i=0;i<3;i++)s[i]+=c[i]*c[3];map[c[4]]=j+1}for(let i=0;i<3;i++)pal[(j+1)*3+i]=Math.round(s[i]/n*255/31)});return{pal,map}}
+async function makeGif(tell){const s=S[q.st],O={...q,jump:Math.min(100,q.jump+(s.jump||0))},A=lay(plain(),fam(s),100,O);
+ let e=Math.min(200,100*Math.min(660/(A.w+30),660/(A.h+30)));if(s.px&&e>s.px)e=Math.floor(e/s.px)*s.px;
+ const N=q.an=='none'?1:40,F=[];let x0=1e9,y0=1e9,x1=-1,y1=-1,W=0;
+ for(let i=0;i<N;i++){const c=render(s,plain(),e,q,N==1?null:i/N,q.an),D=c.getContext('2d').getImageData(0,0,c.width,c.height).data;W=c.width;F.push(D);
+  for(let y=0,j=3;y<c.height;y++)for(let x=0;x<W;x++,j+=4)if(D[j]>=128){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  tell((i+1)/N*.6);await new Promise(r=>setTimeout(r))}
+ if(x1<0)throw{say:'畫面是空的，請換一種風格再試。'};
+ const w=x1-x0+1,h=y1-y0+1,key=(D,j)=>((D[j]>>3)<<10)|((D[j+1]>>3)<<5)|(D[j+2]>>3),each=(D,f)=>{for(let y=0,p=0;y<h;y++)for(let x=0,j=((y+y0)*W+x0)*4;x<w;x++,p++,j+=4)if(D[j+3]>=128)f(p,key(D,j))};
+ const hist=new Uint32Array(32768);for(const D of F)each(D,(p,k)=>hist[k]++);const{pal,map}=palette(hist);
+ const le=v=>[v&255,v>>8],head=Uint8Array.from([...asc('GIF89a'),...le(w),...le(h),0xf7,0,0,...pal,0x21,0xff,11,...asc('NETSCAPE2.0'),3,1,0,0,0]),parts=[head];
+ for(let i=0;i<N;i++){const px=new Uint8Array(w*h);each(F[i],(p,k)=>px[p]=map[k]);const o=[0x21,0xf9,4,9,5,0,0,0,0x2c,0,0,0,0,...le(w),...le(h),0];lzw(px,o);parts.push(Uint8Array.from(o));tell(.6+(i+1)/N*.4);await new Promise(r=>setTimeout(r))}
+ parts.push(Uint8Array.of(0x3b));return new Blob(parts,{type:'image/gif'})}
+const gif=()=>run(async()=>{const b=$('savev'),t=b.textContent;try{const d=await makeGif(p=>{const m=`製作 GIF ${Math.round(p*100)}%`;b.textContent=m;$('msg').textContent=m});await out(`${name()}_${S[q.st].n}.gif`,d)}catch(e){if(!e||!e.say)throw e;say(e.say)}finally{b.textContent=t}});
+$('gif').onclick=$('savev').onclick=gif;
+const ro=new ResizeObserver(()=>big());ro.observe($('stage'));
+function start(d){try{d=d&&d.txt!=null?d:JSON.parse(localStorage.vcard||'null')}catch{d=null}if(d)Object.assign(q,d);else if(RM.matches)q.an='none';if(!S[q.st])q.st=0;if(q.bg=='img')q.bg='burst';ui();grid();big(true);fonts()}
+const h=window.claude?.hot;h?.snapshot?.(()=>q);if(h?.ready)h.ready(start);else start(h?.data);
+
+}</script></body></html>
