@@ -189,7 +189,7 @@ const S=[
 const SL=[['hue','色相',-180,180,0,'°'],['out','描邊',40,170,100,'%'],['skew','傾斜',-25,25,0,'°'],['gap','字距',-20,50,0,''],['jump','跳動',0,100,0,'']];
 const AN=[['none','靜態',0],['pop','逐字彈出',.35],['slam','重砸登場',.9],['spin','旋轉入場',.5],['type','打字機',0],['shake','驚嚇抖動',.15],['wave','波浪',.3],['beat','心跳',.35],['shine','掃光',0]];
 const BG=[['burst','放射線'],['check','透明格'],['dark','深色'],['green','綠幕']],WD=['真的假的！','傻眼貓咪','太扯了吧','*神*救援','笑到崩潰','緊急狀況','重頭戲來了','好可愛喔～'];
-const def=()=>({txt:'這也太\n*誇張*了吧！',st:0,hue:0,out:100,skew:0,gap:0,jump:0,font:'',vert:false,an:'pop',bg:'burst',cat:'全部',sec:3,dir:'h'});
+const def=()=>({txt:'康樂國小\n*太誇張*了吧！',st:0,hue:0,out:100,skew:0,gap:0,jump:0,font:'',vert:false,an:'pop',bg:'burst',cat:'全部',sec:3,dir:'h'});
 let dl=null,dlp=Promise.resolve(window.claude?.use?.('downloads')).then(d=>{dl=d||null}).catch(()=>{});
 let q=def(),ok={},t0=performance.now(),raf=0,busy=false;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
