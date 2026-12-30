@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>校園公文轉公告系統</title>
+<meta name="description" content="匯入公文 PDF，在自己的裝置上產製簽辦稿、校內轉知、學校網站公告與 LINE 圖文訊息。檔案不上傳。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f4e8c'/%3E%3Cpath d='M8 7h11l5 5v13H8z' fill='%23fff'/%3E%3Cpath d='M11 15h10M11 19h10' stroke='%231f4e8c' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <button type="button" class="brand" data-go="home">校園公文轉公告系統</button>
+  <nav><button type="button" class="nav" data-go="home" id="navHome">🏠 回首頁</button><button type="button" class="nav" data-go="work" id="navWork" hidden>回到編輯</button><button type="button" class="nav" id="bHelp">使用說明</button></nav>
+</div></header>
+<div class="inapp" id="inapp" hidden><div class="wrap">LINE 內建瀏覽器可能無法選檔或複製圖片。<a id="inappGo" href="?openExternalBrowser=1">改用手機瀏覽器開啟</a></div></div>
+
+<main class="wrap">
+<section id="home">
+  <div class="lead"><h1>匯入公文，產製校內外公告</h1><p>支援 PDF、掃描檔、公文照片與純文字，可一次匯入多份。</p></div>
+  <div class="folder" id="drop">
+    <div class="ftab">來文</div>
+    <div class="fbody">
+      <div class="acts"><button type="button" class="btn main big" data-pick>選擇公文檔案</button><button type="button" class="btn big" id="bPaste">貼上公文文字</button><button type="button" class="link" id="bSample">載入範例公文</button></div>
+      <p class="hint">也可以把檔案拖曳到這裡，或直接按 Ctrl＋V。</p>
+    </div>
+  </div>
+  <dl class="outs">
+    <div><dt>簽辦稿</dt><dd>呈核用。主旨、說明改寫完成，擬辦提供建議用語。</dd></div>
+    <div><dt>校內轉知</dt><dd>給同仁。機關用語改為本校立場，保留公假與課務資訊。</dd></div>
+    <div><dt>學校網站</dt><dd>給學生與家長。標題與內文分開複製，刪去校內行政事項。</dd></div>
+    <div><dt>LINE 訊息</dt><dd>給群組。重點條列文字，另附可直接傳送的公告圖片。</dd></div>
+  </dl>
+  <p class="safe"><b>資料不上傳。</b>公文只在這台裝置的瀏覽器內處理，系統不含統計與回報功能，並已設定禁止連線到其他網站。</p>
+</section>
+
+<section id="work" hidden>
+  <aside>
+    <div class="box">
+      <div class="bh"><h2>來文清單</h2><button type="button" class="btn sm" data-pick>＋ 加入檔案</button><button type="button" class="btn sm" id="bPaste2">貼上文字</button></div>
+      <ul id="queue"></ul>
+      <div class="qfoot"><span id="qstat"></span><button type="button" class="link" id="bClear">清空清單</button></div>
+    </div>
+    <div class="box" id="info">
+      <h2>來文資訊</h2>
+      <label class="fld"><span>來文單位</span><input id="org" autocomplete="off" placeholder="例：臺東縣政府"></label>
+      <label class="fld"><span>公告單位（會記住）</span><input id="unit" autocomplete="off" placeholder="例：○○國小教務處"></label>
+      <dl class="meta" id="meta"></dl>
+    </div>
+    <div class="box" id="factbox"><h2>重點摘要</h2><dl class="facts" id="facts"></dl><p class="hint" id="calNote">按「加入 Google 行事曆」才會開啟 Google，並帶入活動名稱、時間與地點。</p></div>
+    <div class="box"><details id="srcBox"><summary>來文原文</summary><button type="button" class="btn sm" id="bView" hidden>檢視原始檔案</button><textarea id="src" spellcheck="false" aria-label="來文原文，可修改"></textarea><p class="hint">辨識有誤時可直接修改，右側內容會重新產製。</p></details></div>
+  </aside>
+
+  <div class="desk">
+    <div class="tabs" role="tablist" aria-label="產製內容">
+      <button role="tab" type="button" data-t="sign">簽辦稿<small>呈核</small></button><button role="tab" type="button" data-t="in">校內轉知<small>同仁</small></button><button role="tab" type="button" data-t="web">學校網站<small>學生家長</small></button><button role="tab" type="button" data-t="line">LINE 訊息<small>圖文</small></button>
+    </div>
+    <div class="paper">
+      <div class="warn" id="warn" hidden></div>
+      <div id="v-sign" class="view">
+        <div class="ph"><h3>主旨</h3><button type="button" class="btn" data-copy="signSubject">複製主旨</button></div><div class="sheet" data-ed="signSubject"></div>
+        <div class="ph"><h3>說明</h3><label class="chk"><input type="checkbox" id="verbatim"> 照抄原文</label><button type="button" class="btn" data-copy="signDesc">複製說明</button></div><div class="sheet" data-ed="signDesc"></div>
+        <div class="ph"><h3>擬辦</h3><button type="button" class="btn" data-copy="signDo">複製擬辦</button></div><textarea id="signDo" rows="4" placeholder="請自行填寫，或點選下方用語帶入" spellcheck="false"></textarea>
+        <div class="says" id="says"></div>
+        <div class="bar"><button type="button" class="btn main" data-copy="signAll">複製整份簽辦稿</button></div>
+      </div>
+      <div id="v-in" class="view" hidden>
+        <div class="ph"><h3>公告標題</h3><button type="button" class="btn" data-copy="inTitle">複製標題</button></div><div class="sheet tt" data-ed="inTitle"></div>
+        <div class="ph"><h3>公告內文</h3></div><div class="sheet" data-ed="in"></div>
+        <div class="bar"><button type="button" class="btn main" data-copy="in">複製內文</button></div>
+      </div>
+      <div id="v-web" class="view" hidden>
+        <div class="ph"><h3>公告標題</h3><button type="button" class="btn" data-copy="webTitle">複製標題</button></div><div class="sheet tt" data-ed="webTitle"></div>
+        <div class="ph"><h3>公告內文</h3></div><div class="sheet" data-ed="web"></div>
+        <div class="bar"><button type="button" class="btn main" data-copy="web">複製內文</button></div>
+      </div>
+      <div id="v-line" class="view" hidden>
+        <div class="ph"><h3>公告圖片</h3></div>
+        <div class="cardrow">
+          <div class="cardpv"><img id="cardImg" alt="LINE 公告圖片預覽"><p class="hint" id="cardNote" hidden></p></div>
+          <div class="carded">
+            <div class="cardacts"><button type="button" class="btn main" id="cCopy">複製圖片</button><button type="button" class="btn" id="cShare" hidden>分享到 LINE</button><button type="button" class="btn" id="cSave">下載圖片</button></div>
+            <p class="hint" id="cHow">複製後，到 LINE 群組按 Ctrl＋V 就能送出。</p>
+            <label class="fld"><span>圖片標題</span><textarea id="cTitle" rows="3" spellcheck="false"></textarea></label>
+            <label class="fld"><span>圖片內容（一行一項，「項目：內容」）</span><textarea id="cLines" rows="7" spellcheck="false"></textarea></label>
+            <label class="fld"><span>頁尾</span><input id="cFoot" autocomplete="off"></label>
+            <label class="fld" id="qrFld"><span>QR code 連結</span><select id="cQr"></select></label>
+            <div class="fld"><span>版型</span><div class="seg" id="cSize"><button type="button" data-v="auto">長圖</button><button type="button" data-v="tall">直式</button><button type="button" data-v="square">方形</button></div></div>
+            <div class="fld"><span>色系</span><div class="sw" id="cTheme"></div></div>
+          </div>
+        </div>
+        <div class="ph"><h3>文字訊息</h3><label class="chk"><input type="checkbox" id="emoji"> 使用圖示符號</label></div><div class="sheet" data-ed="line"></div>
+        <div class="bar"><button type="button" class="btn main" data-copy="line">複製文字訊息</button></div>
+      </div>
+      <div class="pfoot"><span class="lg"><mark>黃底</mark> 是系統改寫處，文字可直接點選修改。</span><button type="button" class="link" id="bRevert" hidden>還原為自動產製內容</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>波波魚工作室 | pOpoYu Studio</footer>
+
+<div class="over" id="over" hidden><div>放開滑鼠，開始讀取公文</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" multiple hidden accept=".pdf,.txt,.jpg,.jpeg,.png,.webp,application/pdf,text/plain,image/*">
+
+<dialog id="dPaste"><form method="dialog"><h2>貼上公文文字</h2><textarea id="pasteText" rows="12" placeholder="把整份公文貼在這裡，發文字號、受文者、正副本一起貼也可以。" spellcheck="false"></textarea><div class="dacts"><button class="btn" value="no">取消</button><button class="btn main" value="ok">開始轉換</button></div></form></dialog>
+<dialog id="dPass"><form method="dialog"><h2>檔案有密碼保護</h2><p id="passMsg"></p><input type="password" id="passIn" autocomplete="off" aria-label="PDF 密碼"><p class="hint">密碼只用來在這台裝置開啟檔案，不會儲存。</p><div class="dacts"><button class="btn" value="no">略過這份</button><button class="btn main" value="ok">開啟</button></div></form></dialog>
+<dialog id="dView" class="wide"><div class="vh"><button type="button" class="btn sm" id="vPrev">上一頁</button><span id="vNo"></span><button type="button" class="btn sm" id="vNext">下一頁</button><button type="button" class="btn sm main" id="vClose">關閉，回到編輯</button></div><div class="vb"><canvas id="vCv"></canvas><img id="vImg" alt="公文照片" hidden></div></dialog>
+<dialog id="dHelp"><h2>使用說明</h2>
+<ol><li>選擇、拖曳或貼上公文，系統會自動讀取並產製四種內容。</li><li>核對左側的來文單位與重點摘要，再切換上方分頁檢查文字。</li><li>按「複製」後，貼到公文系統、學校網站或 LINE。</li></ol>
+<h3>LINE 公告圖片</h3><p>電腦按「複製圖片」，到 LINE 群組貼上。手機或平板按「分享到 LINE」，直接選擇群組。</p>
+<h3>掃描檔與照片</h3><p>沒有文字的 PDF 或照片會自動進行文字辨識，全程在本機執行。首次使用需下載約 6 MB 的辨識元件，每頁約需數秒到半分鐘。辨識結果可能有錯字，請核對日期、電話與網址。</p>
+<h3>資料安全</h3><p>公文內容不會離開這台裝置。關閉分頁後，匯入的公文即消失；只有「公告單位」與版面偏好會記在瀏覽器。</p>
+<h3>提醒</h3><p>改寫採固定規則，不是人工智慧。能否公開、是否核假、會辦單位，仍請承辦人判斷。</p>
+<div class="dacts"><button type="button" class="btn main" id="hClose">關閉說明</button></div></dialog>
+<script src="vendor/qrcode.js"></script><script src="rules.js"></script><script src="engine.js"></script><script src="card.js"></script><script src="app.js"></script>
+</body>
+</html>
