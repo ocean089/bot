@@ -368,7 +368,7 @@ async function makeGif(tell){const s=S[q.st],O={...q,jump:Math.min(100,q.jump+(s
 const gif=()=>run(async()=>{const b=$('savev'),t=b.textContent;try{const d=await makeGif(p=>{const m=`製作 GIF ${Math.round(p*100)}%`;b.textContent=m;$('msg').textContent=m});await out(`${name()}_${S[q.st].n}.gif`,d)}catch(e){if(!e||!e.say)throw e;say(e.say)}finally{b.textContent=t}});
 $('gif').onclick=$('savev').onclick=gif;
 const ro=new ResizeObserver(()=>big());ro.observe($('stage'));
-function start(d){try{d=d&&d.txt!=null?d:JSON.parse(localStorage.vcard||'null')}catch{d=null}if(d)Object.assign(q,d);else if(RM.matches)q.an='none';if(!S[q.st])q.st=0;if(q.bg=='img')q.bg='burst';ui();grid();big(true);fonts()}
+function start(d){try{d=d&&d.txt!=null?d:JSON.parse(localStorage.vcard||'null')}catch{d=null}if(d)Object.assign(q,d);else if(RM.matches)q.an='none';if(q.txt=='這也太\n*誇張*了吧！')q.txt=def().txt;if(!S[q.st])q.st=0;if(q.bg=='img')q.bg='burst';ui();grid();big(true);fonts()}
 const h=window.claude?.hot;h?.snapshot?.(()=>q);if(h?.ready)h.ready(start);else start(h?.data);
 
 }</script></body></html>
