@@ -69,7 +69,7 @@ select{min-height:44px;width:100%;border:2px solid var(--line);border-radius:10p
 #make{background:var(--yel);color:#1c0d0a;--bg:#fff;--line:#1c0d0a;padding-block:32px 56px}#make p{max-width:60ch;margin:8px 0 14px}
 #make pre{margin:14px 0 0;background:#fff;border:3px solid #1c0d0a;border-radius:12px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.7 "Chiron GoRound TC","PingFang TC","Microsoft JhengHei",sans-serif;max-height:460px;overflow-y:auto}
 </style>
-<section id="make"><div class="w"><h2>製作指令</h2><p>想自己做一個？複製這段指令貼給 AI，就能做出同類型的字卡網頁，風格和功能都可以自己改。</p><button id="cp">複製製作指令</button><pre id="pr" tabindex="0">請做一個單一 HTML 檔的「綜藝字卡機」網頁：輸入文字，就能產生綜藝節目風格的字卡，並下載透明背景 PNG。介面用繁體中文，電腦和手機都要能用。
+<section id="make"><div class="w"><details><summary style="cursor:pointer"><h2 style="display:inline">製作指令</h2></summary><p>想自己做一個？複製這段指令貼給 AI，就能做出同類型的字卡網頁，風格和功能都可以自己改。</p><button id="cp">複製製作指令</button><pre id="pr" tabindex="0">請做一個單一 HTML 檔的「綜藝字卡機」網頁：輸入文字，就能產生綜藝節目風格的字卡，並下載透明背景 PNG。介面用繁體中文，電腦和手機都要能用。
 
 【畫面】
 - 最上方是固定在頂端的舞台：紅黃放射線底加網點，字卡放在正中央，右下角有「透明 PNG」和「下載動態 GIF」。
@@ -112,7 +112,7 @@ select{min-height:44px;width:100%;border:2px solid var(--line);border-radius:10p
 - 64 款都用同一句繁中測試，確認沒有缺字、描邊沒有被切掉。
 - 8 種動態各看 5 個時間點。
 - 390px 寬的手機畫面不能左右捲動。
-- 匯出的 PNG 背景確實透明，zip 可以正常解壓縮。</pre></div></section>
+- 匯出的 PNG 背景確實透明，zip 可以正常解壓縮。</pre></details></div></section>
 <style>#sv{border:4px solid #1c0d0a;border-radius:16px;padding:18px;width:min(92vw,720px);background:var(--bg);color:var(--ink)}#sv::backdrop{background:#000a}#shot{display:block;max-width:100%;max-height:55vh;margin:12px auto;background:repeating-conic-gradient(#c9c9c9 0 25%,#fff 0 50%) 0 0/20px 20px}#sv p{margin:10px 0}</style>
 <dialog id="sv" aria-labelledby="svh"><h2 id="svh">字卡做好了</h2><img id="shot" alt=""><p>電腦：在圖上按右鍵，選「另存圖片」。手機：長按圖片儲存。存下來的是透明背景。</p><form method="dialog"><button>關閉</button></form></dialog>
 <script>{
