@@ -3,6 +3,7 @@
 'use strict';
 const $ = i => document.getElementById(i), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ic = n => '<span class="ic">' + Card.svg(n) + '</span>'; $$('[data-ic]').forEach(e => { e.innerHTML = Card.svg(e.dataset.ic); });
 const PKEY = 'notice-prefs-v1', DKEY = 'notice-draft-v1';
 const load = (st, k, d) => { try { return JSON.parse(st.getItem(k)) || d; } catch (e) { return d; } };
 const pref = Object.assign({ unit: '', emoji: false, verbatim: false, theme: 0, size: 'auto' }, load(localStorage, PKEY, {}));
@@ -35,12 +36,12 @@ const SAMPLE = `臺東縣政府 函
 
 /* ---------- 共用 ---------- */
 let toastT; function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
-function flash(b, t) { if (!b.dataset.l) b.dataset.l = b.textContent; b.textContent = t; b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = b.dataset.l; b.classList.remove('ok'); }, 1800); }
+function flash(b, t) { if (!b.dataset.l) b.dataset.l = b.innerHTML; b.textContent = t; b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(() => { b.innerHTML = b.dataset.l; b.classList.remove('ok'); }, 1800); }
 async function copyText(t, b) {
   let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (x) {} a.remove(); }
   if (ok) flash(b, '✓ 已複製'); else toast('瀏覽器不允許複製，請手動選取文字'); return ok;
 }
-function go(v) { const w = v === 'work' && docs.length; $('home').hidden = !!w; $('work').hidden = !w; $('navHome').hidden = !w; $('navWork').hidden = !!w || !docs.length; scrollTo(0, 0); }
+function go(v) { const w = v === 'work' && docs.length; $('home').hidden = !!w; $('work').hidden = !w; document.body.classList.toggle('w', !!w); $('navHome').hidden = !w; $('navWork').hidden = !!w || !docs.length; scrollTo(0, 0); }
 $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 
 /* ---------- 匯入 ---------- */
@@ -176,7 +177,7 @@ function calUrl(f) {
   const q = new URLSearchParams({ action: 'TEMPLATE', text: (dl ? '【' + f.k + '】' : '') + (f.g ? f.g + '｜' : '') + out.lineTitle.replace(/，歡迎.*$/, ''), dates: a, ctz: 'Asia/Taipei' }); if (pl && !dl) q.set('location', pl.v); return 'https://calendar.google.com/calendar/render?' + q;
 }
 function drawFacts() {
-  let g = ''; $('facts').innerHTML = out.facts.map(f => { let h = ''; if (f.g !== g) { g = f.g; if (g) h = '<div class="g">' + esc(g) + '</div>'; } return h + '<div><dt>' + esc(f.k) + '</dt><dd>' + esc(f.v).replace(/https?:\/\/[^\s（）()，。]+/g, u => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>') + (f.when ? '<br><a class="cal" href="' + esc(calUrl(f)) + '" target="_blank" rel="noopener noreferrer">加入 Google 行事曆</a>' : '') + '</dd></div>'; }).join('') || '<p class="hint">沒有找到日期、地點或網址。</p>';
+  let g = ''; $('facts').innerHTML = out.facts.map(f => { let h = ''; if (f.g !== g) { g = f.g; if (g) h = '<div class="g">' + esc(g) + '</div>'; } return h + '<div>' + (f.when ? '<span class="leaf" aria-hidden="true"><i>' + f.when.m + '月</i>' + f.when.d + '</span>' : ic(Card.iconOf(f.k, f.v))) + '<dt>' + esc(f.k) + '</dt><dd>' + esc(f.v).replace(/https?:\/\/[^\s（）()，。]+/g, u => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>') + (f.when ? '<br><a class="cal" href="' + esc(calUrl(f)) + '" target="_blank" rel="noopener noreferrer">' + ic('cal') + '加入 Google 行事曆</a>' : '') + '</dd></div>'; }).join('') || '<p class="hint">沒有找到日期、地點或網址。</p>';
   $('calNote').hidden = !out.facts.some(f => f.when);
 }
 
