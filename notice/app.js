@@ -95,11 +95,11 @@ function drawQueue() {
   $('queue').innerHTML = docs.map(d => {
     const sp = d.speed && /速/.test(d.speed) ? '<span class="spd' + (/最/.test(d.speed) ? '' : ' b') + '">' + esc(d.speed) + '</span>' : '';
     const m = d.state === 'ok' ? (d.done ? '已複製使用' : d.ocr ? '文字辨識完成，請核對' : '讀取完成') : d.msg;
-    return '<li class="qi' + (d === cur ? ' on' : '') + (d.state === 'bad' ? ' bad' : '') + '" data-id="' + d.id + '"><button type="button" class="go"' + (d === cur ? ' aria-current="true"' : '') + '><b>' + esc(d.title || d.name) + '</b><small>' + sp + '<span class="m">' + esc(m) + '</span></small></button>' + (d.state === 'bad' && d.file ? '<button type="button" class="x re">重試</button>' : '') + '<button type="button" class="x del" aria-label="' + (d.state === 'read' ? '取消讀取 ' : '移除 ') + esc(d.name) + '">' + (d.state === 'read' ? '取消' : '移除') + '</button>' + (d.state === 'read' ? '<i style="width:' + Math.round(d.p * 100) + '%"></i>' : '') + '</li>';
+    return '<li class="qi' + (d === cur ? ' on' : '') + (d.state === 'bad' ? ' bad' : '') + '" data-id="' + d.id + '"><button type="button" class="go"' + (d === cur ? ' aria-current="true"' : '') + '><b>' + esc(d.title || d.name) + '</b><small>' + sp + '<span class="m">' + esc(m) + '</span></small></button>' + (d.state === 'bad' && d.file ? '<button type="button" class="x re">重試</button>' : '') + '<button type="button" class="x del" aria-label="' + (d.state === 'read' ? '取消讀取 ' : '移除 ') + esc(d.name) + '">' + (d.state === 'read' ? '取消' : '移除') + '</button>' + (d.state === 'read' ? '<i style="transform:scaleX(' + (d.p || 0).toFixed(2) + ')"></i>' : '') + '</li>';
   }).join('');
   const w = docs.filter(d => d.state === 'wait' || d.state === 'read').length; $('qstat').textContent = '共 ' + docs.length + ' 份' + (w ? '，' + w + ' 份處理中' : '');
 }
-function tick(d) { const li = document.querySelector('.qi[data-id="' + d.id + '"]'); if (!li) return; const m = li.querySelector('.m'), i = li.querySelector('i'); if (m) m.textContent = d.msg; if (i) i.style.width = Math.round(d.p * 100) + '%'; if (d === cur) $('waitMsg') && ($('waitMsg').textContent = d.msg); }
+function tick(d) { const li = document.querySelector('.qi[data-id="' + d.id + '"]'); if (!li) return; const m = li.querySelector('.m'), i = li.querySelector('i'); if (m) m.textContent = d.msg; if (i) i.style.transform = 'scaleX(' + (d.p || 0).toFixed(2) + ')'; if (d === cur) $('waitMsg') && ($('waitMsg').textContent = d.msg); }
 $('queue').onclick = e => {
   const li = e.target.closest('.qi'); if (!li) return; const d = docs.find(x => x.id === +li.dataset.id);
   if (e.target.closest('.del')) { if (d.ac) d.ac.abort(); docs = docs.filter(x => x !== d); saveDraft(); if (!docs.length) { cur = null; return go('home'); } if (cur === d) select(docs.find(x => x.state === 'ok') || docs[0]); else drawQueue(); return; }
@@ -220,7 +220,27 @@ $('bView').onclick = async () => {
 async function vPage() { const my = V; if (!my || !my.S || my.b) return; my.b = true; $('vNo').textContent = '第 ' + my.n + '／' + my.N + ' 頁'; $('vPrev').disabled = my.n < 2; $('vNext').disabled = my.n >= my.N; try { const c = await Engine.render(my.S, my.n, 1500); if (V === my) { const t = $('vCv'); t.width = c.width; t.height = c.height; t.getContext('2d').drawImage(c, 0, 0); } } catch (e) { if (V === my) $('vNo').textContent = '這一頁無法顯示'; } my.b = false; }
 $('vPrev').onclick = () => { if (V && !V.b && V.n > 1) { V.n--; vPage(); } }; $('vNext').onclick = () => { if (V && !V.b && V.n < V.N) { V.n++; vPage(); } };
 $('vClose').onclick = () => $('dView').close(); $('dView').onclose = vEnd;
-$('bHelp').onclick = () => $('dHelp').showModal(); $('hClose').onclick = () => $('dHelp').close();
+$('bHelp').onclick = () => { $('dHelp').showModal(); $('dHelp').scrollTop = 0; }; $('hClose').onclick = () => $('dHelp').close();
+
+/* ---------- 首頁範例：同一份來文，切換看五種樣子 ---------- */
+(() => {
+  const o = GW.build(SAMPLE, { org: '', unit: '範例國小教務處', emoji: false, verbatim: false }), mk = t => esc(t).replace(/\uE000/g, '<mark>').replace(/\uE001/g, '</mark>');
+  const g = k => (SAMPLE.match(new RegExp(k + '：(.*)')) || [])[1], bl = '<div class="bl" aria-hidden="true"><i>裝</i><i>訂</i><i>線</i></div>', sec = (k, t) => '<p class="hg"><b>' + k + '：</b>' + t + '</p>';
+  const list = t => t.split('\n').map(l => '<p class="' + (/^[\s\u3000]*[（(]/.test(l) ? 'l2' : 'l1') + '">' + mk(l.trim()) + '</p>').join('');
+  const P = {
+    src: [bl + '<h2>臺東縣政府　函</h2><div class="mt"><p>發文日期：' + g('發文日期') + '</p><p>發文字號：' + g('發文字號') + '</p><p>速別：' + g('速別') + '</p></div>' + sec('主旨', g('主旨')) + '<p><b>說明：</b></p>' + list(SAMPLE.split('說明：\n')[1].split('\n正本')[0].replace(/^\(([一二三四五])\)/gm, '（$1）')), '機關來函原文。點上方標籤，看它變成什麼。'],
+    sign: [bl + '<h2>簽</h2>' + sec('主旨', mk(o.signSubject)) + '<p><b>說明：</b></p>' + list(o.signDesc) + sec('擬辦', esc((o.says.find(s => s.hit) || o.says[0]).t)), '呈核用。主旨、說明改寫完成，擬辦提供建議用語。'],
+    in: ['<h2 class="lt">' + mk(o.inTitle) + '</h2>' + list(o.in), '給同仁。改為本校立場，保留公假與課務資訊。'],
+    web: ['<h2 class="lt">' + mk(o.webTitle) + '</h2>' + list(o.web), '給學生與家長。刪去校內行政事項，標題與內文分開複製。'],
+    line: ['<canvas role="img" aria-label="LINE 公告圖片範例"></canvas>', '給群組。圖片可直接貼上或分享，另附重點條列文字。'],
+  };
+  $('dp').innerHTML = Object.keys(P).map(k => '<div class="pn bind-' + k + '" data-p="' + k + '" role="tabpanel">' + P[k][0] + '</div>').join('');
+  Card.draw($('dp').querySelector('canvas'), { tag: o.tag, title: o.lineTitle, lines: GW.cardLines(o.facts), foot: '範例國小教務處', url: 'https://example.edu.tw/reading/signup', urlName: '前往線上報名', theme: 0, size: 'auto' });
+  const B = $$('#demo [data-d]'), show = k => { B.forEach(b => { const s = b.dataset.d === k; b.setAttribute('aria-selected', s); b.tabIndex = s ? 0 : -1; }); $$('#dp .pn').forEach(p => p.classList.toggle('on', p.dataset.p === k)); $('dn').textContent = P[k][1]; };
+  let auto = 0; const stop = () => clearTimeout(auto);
+  B.forEach((b, i) => { b.onclick = () => { stop(); show(b.dataset.d); }; b.onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { stop(); const n = B[(i + k + B.length) % B.length]; n.focus(); show(n.dataset.d); } }; });
+  show('src'); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) auto = setTimeout(() => show('sign'), 2200);
+})();
 
 /* ---------- 啟動 ---------- */
 if (/\bLine\//i.test(navigator.userAgent)) $('inapp').hidden = false;
