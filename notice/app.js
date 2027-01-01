@@ -222,26 +222,6 @@ $('vPrev').onclick = () => { if (V && !V.b && V.n > 1) { V.n--; vPage(); } }; $(
 $('vClose').onclick = () => $('dView').close(); $('dView').onclose = vEnd;
 $('bHelp').onclick = () => { $('dHelp').showModal(); $('dHelp').scrollTop = 0; }; $('hClose').onclick = () => $('dHelp').close();
 
-/* ---------- 首頁範例：同一份來文，切換看五種樣子 ---------- */
-(() => {
-  const o = GW.build(SAMPLE, { org: '', unit: '範例國小教務處', emoji: false, verbatim: false }), mk = t => esc(t).replace(/\uE000/g, '<mark>').replace(/\uE001/g, '</mark>');
-  const g = k => (SAMPLE.match(new RegExp(k + '：(.*)')) || [])[1], bl = '<div class="bl" aria-hidden="true"><i>裝</i><i>訂</i><i>線</i></div>', sec = (k, t) => '<p class="hg"><b>' + k + '：</b>' + t + '</p>';
-  const list = t => t.split('\n').map(l => '<p class="' + (/^[\s\u3000]*[（(]/.test(l) ? 'l2' : 'l1') + '">' + mk(l.trim()) + '</p>').join('');
-  const P = {
-    src: [bl + '<h2>臺東縣政府　函</h2><div class="mt"><p>發文日期：' + g('發文日期') + '</p><p>發文字號：' + g('發文字號') + '</p><p>速別：' + g('速別') + '</p></div>' + sec('主旨', g('主旨')) + '<p><b>說明：</b></p>' + list(SAMPLE.split('說明：\n')[1].split('\n正本')[0].replace(/^\(([一二三四五])\)/gm, '（$1）')), '機關來函原文。點上方標籤，看它變成什麼。'],
-    sign: [bl + '<h2>簽</h2>' + sec('主旨', mk(o.signSubject)) + '<p><b>說明：</b></p>' + list(o.signDesc) + sec('擬辦', esc((o.says.find(s => s.hit) || o.says[0]).t)), '呈核用。主旨、說明改寫完成，擬辦提供建議用語。'],
-    in: ['<h2 class="lt">' + mk(o.inTitle) + '</h2>' + list(o.in), '給同仁。改為本校立場，保留公假與課務資訊。'],
-    web: ['<h2 class="lt">' + mk(o.webTitle) + '</h2>' + list(o.web), '給學生與家長。刪去校內行政事項，標題與內文分開複製。'],
-    line: ['<canvas role="img" aria-label="LINE 公告圖片範例"></canvas>', '給群組。圖片可直接貼上或分享，另附重點條列文字。'],
-  };
-  $('dp').innerHTML = Object.keys(P).map(k => '<div class="pn bind-' + k + '" data-p="' + k + '" role="tabpanel">' + P[k][0] + '</div>').join('');
-  Card.draw($('dp').querySelector('canvas'), { tag: o.tag, title: o.lineTitle, lines: GW.cardLines(o.facts), foot: '範例國小教務處', url: 'https://example.edu.tw/reading/signup', urlName: '前往線上報名', theme: 0, size: 'auto' });
-  const B = $$('#demo [data-d]'), show = k => { B.forEach(b => { const s = b.dataset.d === k; b.setAttribute('aria-selected', s); b.tabIndex = s ? 0 : -1; }); $$('#dp .pn').forEach(p => p.classList.toggle('on', p.dataset.p === k)); $('dn').textContent = P[k][1]; };
-  let auto = 0; const stop = () => clearTimeout(auto);
-  B.forEach((b, i) => { b.onclick = () => { stop(); show(b.dataset.d); }; b.onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { stop(); const n = B[(i + k + B.length) % B.length]; n.focus(); show(n.dataset.d); } }; });
-  show('src'); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) auto = setTimeout(() => show('sign'), 2200);
-})();
-
 /* ---------- 啟動 ---------- */
 if (/\bLine\//i.test(navigator.userAgent)) $('inapp').hidden = false;
 marks(); const old = load(sessionStorage, DKEY, []);

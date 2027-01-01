@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <title>校園公文轉公告系統</title>
 <meta name="description" content="匯入公文 PDF，在自己的裝置上產製簽辦稿、校內轉知、學校網站公告與 LINE 圖文訊息。檔案不上傳。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b92f1e'/%3E%3Cpath d='M8 7h11l5 5v13H8z' fill='%23fff'/%3E%3Cpath d='M11 15h10M11 19h10' stroke='%23b92f1e' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f4e8c'/%3E%3Cpath d='M8 7h11l5 5v13H8z' fill='%23fff'/%3E%3Cpath d='M11 15h10M11 19h10' stroke='%231f4e8c' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -18,18 +18,30 @@
 <div class="inapp" id="inapp" hidden><div class="wrap">LINE 內建瀏覽器可能無法選檔或複製圖片。<a id="inappGo" href="?openExternalBrowser=1">改用手機瀏覽器開啟</a></div></div>
 
 <main>
-<section id="home" class="wrap">
-  <div class="lead" id="drop">
-    <h1>匯入公文，產製校內外公告</h1>
-    <p class="sub">支援 PDF、掃描檔、公文照片與純文字，可一次匯入多份。</p>
-    <div class="acts"><button type="button" class="btn main big" data-pick><span class="ic" data-ic="folder"></span>選擇公文檔案</button><button type="button" class="btn big" id="bPaste"><span class="ic" data-ic="paste"></span>貼上公文文字</button></div>
-    <p class="hint">也可以把檔案拖曳到這個畫面，或直接按 Ctrl＋V。</p>
-    <p class="safe"><span class="ic" data-ic="lock"></span><span><b>公文不會上傳。</b>只在這台裝置的瀏覽器內處理，並已設定禁止連線到其他網站。</span></p>
-  </div>
-  <div class="demo" id="demo">
-    <div class="dt" role="tablist" aria-label="範例公文的轉換結果"><button role="tab" type="button" data-d="src">來文</button><button role="tab" type="button" data-d="sign">簽辦稿</button><button role="tab" type="button" data-d="in">校內轉知</button><button role="tab" type="button" data-d="web">學校網站</button><button role="tab" type="button" data-d="line">LINE 訊息</button></div>
-    <div class="dp" id="dp"></div>
-    <div class="dn"><p id="dn" aria-live="polite"></p><button type="button" class="btn" id="bSample">用這份範例試做</button></div>
+<section id="home">
+  <div class="hero"><div class="wrap">
+    <div class="lead"><h1>匯入公文，<span>產製校內外公告</span></h1><p>支援 PDF、掃描檔、公文照片與純文字，可一次匯入多份。</p></div>
+    <div class="folder" id="drop">
+      <div class="sheets" aria-hidden="true">
+        <div class="pg p1"></div><div class="pg p2"></div>
+        <div class="pg p3"><b>○○縣政府　函</b><s></s><s class="h"></s><em>主旨：</em><s></s><s></s><s class="h"></s><span class="seal">公<br>告</span></div>
+      </div>
+      <div class="ftab">來文</div>
+      <div class="fbody">
+        <div class="acts"><button type="button" class="btn main big" data-pick><span class="ic" data-ic="folder"></span>選擇公文檔案</button><button type="button" class="btn big" id="bPaste"><span class="ic" data-ic="paste"></span>貼上公文文字</button><button type="button" class="link" id="bSample">載入範例公文</button></div>
+        <p class="hint">也可以把檔案拖曳到這裡，或直接按 Ctrl＋V。</p>
+      </div>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <h2 class="kh">一份來文，四種成品</h2>
+    <ul class="outs">
+      <li><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#f6e2dc"/><path d="M58 18h124v132H58z" fill="#fff"/><path d="M70 26v124" stroke="#c8402f" stroke-width="1.600" stroke-dasharray="1.600 5" stroke-linecap="round"/><g font-size="12" font-weight="700" fill="#1a2632"><text x="80" y="42">主旨</text><text x="80" y="78">說明</text><text x="80" y="122">擬辦</text></g><path d="M112 38h56M80 52h72M112 74h56M80 88h88M80 100h60" stroke="#c9d2da" stroke-width="4"/><path d="M112 118h34" stroke="#1f4e8c" stroke-width="4"/><g transform="rotate(-8 166 128)"><rect x="152" y="112" width="30" height="30" rx="3" fill="none" stroke="#c8402f" stroke-width="2.500"/><text x="167" y="133" text-anchor="middle" font-size="16" font-weight="700" fill="#c8402f">簽</text></g></svg><h3>簽辦稿</h3><p>呈核用。主旨、說明改寫完成，擬辦提供建議用語。</p></li>
+      <li><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#e9cf9c"/><path d="M0 0h240v150H0z" fill="none" stroke="#b98d4a" stroke-width="12"/><g transform="rotate(-3 90 82)"><path d="M38 34h100v96H38z" fill="#fff"/><path d="M50 52h62" stroke="#1f4e8c" stroke-width="7"/><path d="M50 70h76M50 83h76M50 96h52M50 109h66" stroke="#c9d2da" stroke-width="4"/><circle cx="88" cy="36" r="6" fill="#c8402f"/></g><g transform="rotate(5 176 76)"><path d="M150 40h54v66h-54z" fill="#fff6cf"/><path d="M158 60h38M158 72h38M158 84h24" stroke="#cbb566" stroke-width="4"/><circle cx="177" cy="42" r="5" fill="#1d6b45"/></g></svg><h3>校內轉知</h3><p>給同仁。機關用語改為本校立場，保留公假與課務資訊。</p></li>
+      <li><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#cfe0f3"/><rect x="26" y="22" width="188" height="140" rx="7" fill="#fff"/><path d="M26 42V29a7 7 0 0 1 7-7h174a7 7 0 0 1 7 7v13z" fill="#1f4e8c"/><g fill="#fff"><circle cx="38" cy="32" r="3"/><circle cx="48" cy="32" r="3"/><circle cx="58" cy="32" r="3"/><rect x="72" y="27" width="110" height="10" rx="5" opacity=".35"/></g><path d="M40 60h96" stroke="#1a2632" stroke-width="8"/><path d="M40 80h160M40 94h160M40 108h112" stroke="#c9d2da" stroke-width="5"/><rect x="40" y="122" width="52" height="16" rx="4" fill="#f0b83c"/></svg><h3>學校網站</h3><p>給學生與家長。標題與內文分開複製，刪去校內行政事項。</p></li>
+      <li><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#bfe5cd"/><circle cx="40" cy="36" r="15" fill="#1d6b45"/><circle cx="40" cy="32" r="5" fill="#fff"/><path d="M31 44c1-6 17-6 18 0" fill="#fff"/><rect x="66" y="20" width="112" height="112" rx="10" fill="#fff"/><path d="M66 58V30a10 10 0 0 1 10-10h92a10 10 0 0 1 10 10v28z" fill="#1f4e8c"/><rect x="76" y="28" width="26" height="8" rx="4" fill="#ffd166"/><path d="M76 46h80" stroke="#fff" stroke-width="6"/><g fill="#1f4e8c"><circle cx="80" cy="74" r="4"/><circle cx="80" cy="90" r="4"/><circle cx="80" cy="106" r="4"/></g><path d="M92 74h48M92 90h38M92 106h42" stroke="#c9d2da" stroke-width="5"/><path d="M144 96h26v26h-26z" fill="none" stroke="#1a2632" stroke-width="3"/><path d="M149 101h6v6h-6zM159 101h6v6h-6zM149 111h6v6h-6zM160 112h4v4h-4z" fill="#1a2632"/><text x="186" y="130" font-size="11" fill="#1d6b45">已讀</text></svg><h3>LINE 訊息</h3><p>給群組。重點條列文字，另附可直接傳送的公告圖片。</p></li>
+    </ul>
+    <div class="safe"><span class="ic" data-ic="lock"></span><p><b>資料不上傳</b>公文只在這台裝置的瀏覽器內處理，系統不含統計與回報功能，並已設定禁止連線到其他網站。</p></div>
   </div>
 </section>
 
@@ -112,6 +124,6 @@
 <h3>資料安全</h3><p>公文內容不會離開這台裝置。關閉分頁後，匯入的公文即消失；只有「公告單位」與版面偏好會記在瀏覽器。</p>
 <h3>提醒</h3><p>改寫採固定規則，不是人工智慧。能否公開、是否核假、會辦單位，仍請承辦人判斷。</p>
 <div class="dacts"><button type="button" class="btn main" id="hClose">關閉說明</button></div></dialog>
-<script src="vendor/qrcode.js"></script><script src="rules.js"></script><script src="engine.js"></script><script src="card.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="vendor/qrcode.js"></script><script src="rules.js"></script><script src="engine.js"></script><script src="card.js?v=5"></script><script src="app.js?v=4"></script>
 </body>
 </html>
